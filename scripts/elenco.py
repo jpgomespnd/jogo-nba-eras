@@ -27,27 +27,50 @@ FROM player_games p JOIN games g USING (game_id)
 WHERE g.season = ? AND g.season_type = 'regular'
 """
 
-CONSULTA_TIME = """
-SELECT SUM(t.ast) AS ast, SUM(t.stl) AS stl, SUM(t.blk) AS blk, SUM(t.pf) AS pf, COUNT(*) AS jogos
+# Somas de cada time na temporada regular. O banco enxuto guarda o resultado pronto na tabela TABELA_SOMAS_TIME.
+CONSULTA_SOMAS_TIME = """
+SELECT g.season, t.team_id, SUM(t.ast) AS ast, SUM(t.stl) AS stl, SUM(t.blk) AS blk, SUM(t.pf) AS pf, COUNT(*) AS jogos
 FROM team_games t JOIN games g USING (game_id)
-WHERE g.season = ? AND g.season_type = 'regular' AND t.team_id = ?
+WHERE g.season_type = 'regular'
+GROUP BY g.season, t.team_id
 """
 
 
-def rotacao(jogos_temporada, team_id):
-    do_time = jogos_temporada[jogos_temporada.team_id == team_id]
-    ultimo_no_time = do_time.groupby("player_id").game_date.max()
-    # Trocado: jogou por outro time depois do último jogo por este.
-    depois = jogos_temporada[jogos_temporada.player_id.isin(ultimo_no_time.index) & (jogos_temporada.team_id != team_id)]
-    trocados = {j for j, data in zip(depois.player_id, depois.game_date) if data > ultimo_no_time[j]}
+ESTATISTICAS = ["minutes", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov",
+                "pf"]
+# Tabelas do banco enxuto (scripts/banco_enxuto.py): somar_jogadores de todas as temporadas e CONSULTA_SOMAS_TIME.
+TABELA_SOMAS = "somas_jogador"
+TABELA_SOMAS_TIME = "somas_time"
 
-    somas = do_time.groupby(["player_id", "player_name"]).agg(
-        jogos=("minutes", "size"), **{c: (c, "sum") for c in ["minutes", "pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta",
-                                                              "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]}
+
+def tem_tabela(conexao, nome):
+    return conexao.execute("SELECT 1 FROM sqlite_master WHERE name = ?", (nome,)).fetchone() is not None
+
+
+def somar_jogadores(jogos_temporada):
+    """Uma linha por jogador e time na temporada: jogos, somas das estatísticas e se ele foi trocado depois."""
+    somas = jogos_temporada.groupby(["team_id", "player_id", "player_name"]).agg(
+        jogos=("minutes", "size"), ultimo_jogo=("game_date", "max"), **{c: (c, "sum") for c in ESTATISTICAS}
     ).reset_index()
-    somas = somas[(somas.jogos >= MINIMO_JOGOS) & ~somas.player_id.isin(trocados) & (somas.minutes > 0)]
-    somas["mpg"] = somas.minutes / somas.jogos
-    return somas.nlargest(TAMANHO_ROTACAO, "mpg").reset_index(drop=True)
+    # Trocado: jogou por outro time depois do último jogo por este.
+    ultimo_na_temporada = jogos_temporada.groupby("player_id").game_date.max()
+    somas["trocado"] = somas.ultimo_jogo < somas.player_id.map(ultimo_na_temporada)
+    return somas.drop(columns="ultimo_jogo")
+
+
+def carregar_somas(conexao, temporada):
+    """somar_jogadores da temporada: pronto no banco enxuto ou calculado jogo a jogo no banco completo."""
+    if tem_tabela(conexao, TABELA_SOMAS):
+        return pd.read_sql(f"SELECT * FROM {TABELA_SOMAS} WHERE season = ?", conexao, params=(temporada,)).drop(
+            columns="season").astype({"trocado": bool})
+    return somar_jogadores(pd.read_sql(CONSULTA_JOGADORES, conexao, params=(temporada,)))
+
+
+def rotacao(somas, team_id):
+    """Os 10 com mais minutos por jogo; somas vem de somar_jogadores (ou carregar_somas)."""
+    do_time = somas[(somas.team_id == team_id) & (somas.jogos >= MINIMO_JOGOS) & ~somas.trocado & (somas.minutes > 0)]
+    do_time = do_time.drop(columns=["team_id", "trocado"]).assign(mpg=lambda r: r.minutes / r.jogos)
+    return do_time.nlargest(TAMANHO_ROTACAO, "mpg").reset_index(drop=True)
 
 
 def distribuir_minutos(mpg, contexto="playoffs", total=240.0):
@@ -66,10 +89,10 @@ def distribuir_minutos(mpg, contexto="playoffs", total=240.0):
     return minutos
 
 
-def montar_elenco(conexao, temporada, team_id, jogos_temporada=None, contexto="playoffs"):
-    if jogos_temporada is None:
-        jogos_temporada = pd.read_sql(CONSULTA_JOGADORES, conexao, params=(temporada,))
-    r = rotacao(jogos_temporada, team_id)
+def montar_elenco(conexao, temporada, team_id, somas=None, contexto="playoffs"):
+    if somas is None:
+        somas = carregar_somas(conexao, temporada)
+    r = rotacao(somas, team_id)
     r["fg2a"] = r.fga - r.fg3a
     r["fg2m"] = r.fgm - r.fg3m
     r["minutos"] = distribuir_minutos(r.mpg.to_numpy(), contexto)
@@ -94,7 +117,9 @@ def montar_elenco(conexao, temporada, team_id, jogos_temporada=None, contexto="p
 
 def taxas_do_time(conexao, temporada, team_id, fatores):
     """Taxas de eventos que não estão nos quatro fatores: assistências, roubos, tocos e faltas."""
-    time = pd.read_sql(CONSULTA_TIME, conexao, params=(temporada, int(team_id))).iloc[0]
+    origem = TABELA_SOMAS_TIME if tem_tabela(conexao, TABELA_SOMAS_TIME) else f"({CONSULTA_SOMAS_TIME})"
+    time = pd.read_sql(f"SELECT * FROM {origem} WHERE season = ? AND team_id = ?", conexao,
+                       params=(temporada, int(team_id))).iloc[0]
     f = fatores.loc[(temporada, team_id)]
     return {
         "assistencia_por_cesta": float(time.ast / f.fgm),

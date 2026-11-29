@@ -10,8 +10,8 @@ import sys
 import numpy as np
 import pandas as pd
 
-from banco import conectar
-from elenco import CONSULTA_JOGADORES, montar_elenco, taxas_do_time
+from banco import conectar_leitura
+from elenco import carregar_somas, montar_elenco, taxas_do_time
 from eras import ERAS, ambiente, carregar, traduzir
 from jogo_detalhado import jogar_detalhado
 from simulador import FORMATOS, simular_series
@@ -71,10 +71,10 @@ def estilo_na_era(time, liga):
 
 def carregar_elenco(dados, chave):
     """Rotação e taxas de eventos (assistências, roubos, tocos, faltas) de um time-temporada."""
-    conexao = conectar()
+    conexao = conectar_leitura()
     try:
-        jogos_temporada = pd.read_sql(CONSULTA_JOGADORES, conexao, params=(chave[0],))
-        elencos = {contexto: montar_elenco(conexao, chave[0], chave[1], jogos_temporada, contexto)
+        somas = carregar_somas(conexao, chave[0])
+        elencos = {contexto: montar_elenco(conexao, chave[0], chave[1], somas, contexto)
                    for contexto in ("playoffs", "decisivo")}
         return elencos, taxas_do_time(conexao, chave[0], chave[1], dados["times"])
     finally:
@@ -254,7 +254,7 @@ def main():
     if len(sys.argv) < 5:
         print(__doc__)
         return
-    conexao = conectar()
+    conexao = conectar_leitura()
     try:
         dados = carregar(conexao)
     finally:

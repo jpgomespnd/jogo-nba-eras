@@ -21,8 +21,10 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt pip-audit
-      # Sem o banco (fora do Git), os testes da API e das eras reais são pulados; os do simulador usam dados fabricados.
+      # O banco completo fica fora do Git; os testes da API e das eras reais rodam no banco enxuto de produção.
       - run: python -m pytest tests -rs
+        env:
+          BANCO_NBA: deploy/nba_eras_api.db
       - name: Dependências com vulnerabilidade conhecida
         run: pip-audit -r requirements.txt
 

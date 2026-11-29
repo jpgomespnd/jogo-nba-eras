@@ -1,0 +1,31 @@
+# Blueprint do Render: a API do What If Hoops no plano grátis. Veja "Deploy" no README.
+services:
+  - type: web
+    name: what-if-hoops-api
+    runtime: python
+    plan: free
+    # Virgínia (leste dos EUA): a região do Render mais perto do Brasil.
+    region: virginia
+    branch: main
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn --app-dir scripts api:app --host 0.0.0.0 --port $PORT --no-server-header
+    healthCheckPath: /saude
+    # Só refaz o deploy quando muda algo que a API usa.
+    buildFilter:
+      paths:
+        - scripts/**
+        - deploy/**
+        - requirements-api.txt
+        - .python-version
+        - render.yaml
+    envVars:
+      - key: AMBIENTE
+        value: producao
+      - key: BANCO_NBA
+        value: deploy/nba_eras_api.db
+      - key: PROXIES_NA_FRENTE
+        value: "1"
+      # Endereço do site no Cloudflare Pages (e o domínio próprio, se houver), separados por vírgula.
+      # Fica de fora daqui: o Render pede o valor no painel na primeira vez.
+      - key: ORIGENS_DO_FRONT
+        sync: false

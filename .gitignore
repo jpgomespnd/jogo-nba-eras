@@ -12,3 +12,6 @@ notebooks/
 .ipynb_checkpoints/
 Thumbs.db
 Desktop.ini
+
+# O banco enxuto da API (scripts/banco_enxuto.py) vai para o Git: é o que o Render publica.
+!deploy/nba_eras_api.db

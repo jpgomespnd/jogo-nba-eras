@@ -1,6 +1,6 @@
 """Checagens de coerência das eras com os times reais (as de scripts/testes_eras.py).
 
-Precisam do banco: sem ele (como no CI), são puladas.
+Precisam do banco (o completo ou o enxuto de deploy/): sem nenhum dos dois, são puladas.
 """
 
 from confronto import simular_confronto

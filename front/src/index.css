@@ -299,6 +299,11 @@ code {
   color: var(--texto-suave);
 }
 
+.aviso-espera {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .painel {
   padding: 20px 24px;
   background: var(--painel);

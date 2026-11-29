@@ -93,3 +93,64 @@ def test_trocar_o_mando_favorece_quem_joga_em_casa(cliente):
     com_mando = cliente.post("/revelar", json=CONFRONTO).json()["chance_a"]
     sem_mando = cliente.post("/revelar", json={**CONFRONTO, "mando": "b"}).json()["chance_a"]
     assert com_mando > sem_mando
+
+
+# Proteções para produção: limites nos campos, limite de pedidos por IP, cabeçalhos e CORS.
+
+def test_campos_fora_do_formato_dao_422(cliente):
+    for errado in ({"temporada_a": "2009"}, {"semente": -1}, {"semente": 2**40}, {"era": "x" * 50},
+                   {"time_a": 10**20}, {"campo_extra": 1}):
+        assert cliente.post("/serie", json={**CONFRONTO, **errado}).status_code == 422, errado
+
+
+def test_limite_por_ip_devolve_429(cliente, monkeypatch):
+    import api
+
+    monkeypatch.setattr(api, "LIMITE_SIMULACOES", 0)
+    r = cliente.post("/revelar", json=CONFRONTO)
+    assert r.status_code == 429
+    assert 1 <= int(r.headers["Retry-After"]) <= 60
+    assert cliente.get("/saude").status_code == 200  # as rotas leves têm o próprio limite
+
+
+def test_limite_conta_por_ip_e_por_minuto():
+    from api import LimitePorIp
+
+    limite = LimitePorIp()
+    assert [limite.permitir("1.1.1.1", "simulacoes", 2) for _ in range(3)] == [True, True, False]
+    assert limite.permitir("2.2.2.2", "simulacoes", 2)
+    assert limite.permitir("1.1.1.1", "geral", 2)
+
+
+def test_ip_atras_do_proxy_ignora_o_que_o_cliente_inventou(monkeypatch):
+    import api
+
+    pedido = type("Pedido", (), {"headers": {"x-forwarded-for": "6.6.6.6, 203.0.113.9"}, "client": None})()
+    monkeypatch.setattr(api, "PROXIES_NA_FRENTE", 1)
+    assert api.ip_do_cliente(pedido) == "203.0.113.9"
+
+
+def test_cabecalhos_de_seguranca_e_cache(cliente):
+    r = cliente.get("/temporadas")
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["X-Frame-Options"] == "DENY"
+    assert "max-age" in r.headers["Cache-Control"]
+
+
+def test_cors_so_libera_o_front_configurado(cliente):
+    def preflight(origem):
+        return cliente.options("/serie", headers={"Origin": origem, "Access-Control-Request-Method": "POST",
+                                                  "Access-Control-Request-Headers": "content-type"})
+
+    assert preflight("http://localhost:5173").headers.get("access-control-allow-origin") == "http://localhost:5173"
+    assert "access-control-allow-origin" not in preflight("https://site-qualquer.example").headers
+
+
+def test_serie_repetida_vem_do_cache(cliente):
+    import api
+
+    pedido = {**CONFRONTO, "semente": 11}
+    primeira = cliente.post("/serie", json=pedido).content
+    acertos = api.serie_pronta.cache_info().hits
+    assert cliente.post("/serie", json=pedido).content == primeira
+    assert api.serie_pronta.cache_info().hits == acertos + 1

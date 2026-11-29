@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ContextoInicio } from "../navegacao.js";
 import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
@@ -56,14 +56,38 @@ export function Rodape({ children }) {
   );
 }
 
+// O servidor grátis dorme quando fica parado e leva até um minuto para acordar: depois de uns segundos
+// carregando, o aviso explica a espera.
+const ESPERA_PARA_EXPLICAR = 4000;
+
+function Carregando({ children }) {
+  const [demorando, setDemorando] = useState(false);
+  useEffect(() => {
+    const relogio = setTimeout(() => setDemorando(true), ESPERA_PARA_EXPLICAR);
+    return () => clearTimeout(relogio);
+  }, []);
+  return (
+    <div className="aviso carregando" role="status">
+      {children}
+      {demorando && (
+        <p className="aviso-espera">Waking up the simulator. After a quiet spell this can take up to a minute.</p>
+      )}
+    </div>
+  );
+}
+
 export function Aviso({ erro, aoTentar, children }) {
   if (erro) {
     return (
       <div className="aviso" role="alert">
-        <p>
-          The API didn't respond ({erro}). Make sure it is running with{" "}
-          <code>.venv\Scripts\uvicorn --app-dir scripts api:app --reload</code> and try again.
-        </p>
+        {import.meta.env.DEV ? (
+          <p>
+            The API didn't respond ({erro}). Make sure it is running with{" "}
+            <code>.venv\Scripts\uvicorn --app-dir scripts api:app --reload</code> and try again.
+          </p>
+        ) : (
+          <p>Couldn't reach the simulator ({erro}). Give it a moment and try again.</p>
+        )}
         {aoTentar && (
           <button className="botao" onClick={aoTentar}>
             Try again
@@ -72,9 +96,5 @@ export function Aviso({ erro, aoTentar, children }) {
       </div>
     );
   }
-  return (
-    <div className="aviso carregando" role="status">
-      {children}
-    </div>
-  );
+  return <Carregando>{children}</Carregando>;
 }

@@ -82,11 +82,51 @@ Abre em http://localhost:5173. Para apontar para outra API, defina `VITE_API_URL
 ```
 
 - `tests/test_simulador.py`: propriedades do simulador com dados fabricados, sem precisar do banco: um time contra ele mesmo dá ~50%, a ordem dos times não importa, o mando ajuda, o box score soma o placar, a série acaba com 4 vitórias, traduzir um time para a própria temporada não muda nada.
-- `tests/test_api.py` e `tests/test_eras_banco.py`: API e coerência das eras com os times reais. Precisam do banco e são pulados sem ele.
+- `tests/test_api.py` e `tests/test_eras_banco.py`: API (inclusive as proteções de produção: limites nos campos, limite por IP, CORS, cabeçalhos e cache) e coerência das eras com os times reais. Precisam de um banco, o completo ou o enxuto de `deploy/`, e são pulados sem nenhum.
 
-O [GitHub Actions](.github/workflows/ci.yml) roda a cada push e pull request: testes, lint e build do front, e `pip-audit` e `npm audit` contra vulnerabilidades conhecidas. O banco (~140 MB) não vai para o GitHub, então lá rodam só os testes que não dependem dele. O Dependabot propõe atualizações de pip, npm e GitHub Actions.
+O [GitHub Actions](.github/workflows/ci.yml) roda a cada push e pull request: testes, lint e build do front, e `pip-audit` e `npm audit` contra vulnerabilidades conhecidas. O banco completo (~140 MB) não vai para o GitHub, então lá os testes rodam no banco enxuto de produção (`BANCO_NBA=deploy/nba_eras_api.db`). O Dependabot propõe atualizações de pip, npm e GitHub Actions.
 
 Validações completas, com o banco: `validar_playoffs.py`, `validar_jogadores.py`, `conferir_jogadores.py` e `testes_eras.py` (que também mostra os 10 mais fortes em cada era). Pela linha de comando: `confronto.py 2009-10 LAL 2016-17 GSW "anos 90"`.
+
+## Deploy
+
+A API roda no [Render](https://render.com) (plano grátis) e o site no [Cloudflare Pages](https://pages.cloudflare.com) (grátis).
+
+| | Plano grátis | Atenção |
+|---|---|---|
+| Render (API) | 512 MB de RAM, 0,1 CPU, 750 horas por mês | Dorme depois de 15 minutos sem uso; o primeiro pedido depois disso leva cerca de um minuto (o site explica a espera). Uma instância paga (~US$ 7/mês) não dorme. |
+| Cloudflare Pages (site) | 500 builds por mês | Nada relevante para um site estático. |
+
+**Banco enxuto.** A API não lê o banco completo: `scripts/banco_enxuto.py` gera `deploy/nba_eras_api.db` (~4 MB, no Git) com as tabelas do modelo, os jogos de playoff que apontam os campeões e as somas da temporada regular de cada jogador e de cada time (`somas_jogador`, `somas_time`). Gere de novo sempre que o banco completo mudar e faça o commit:
+
+```powershell
+.venv\Scripts\python scripts\banco_enxuto.py
+```
+
+A API abre o banco só para leitura, e as respostas são idênticas nos dois bancos.
+
+**API no Render.** New → Blueprint → escolha este repositório; o [`render.yaml`](render.yaml) configura tudo. O Render pede `ORIGENS_DO_FRONT`: o endereço do site (por exemplo `https://what-if-hoops.pages.dev`, mais o domínio próprio, se houver, separados por vírgula). Cada push na `main` que mexe na API refaz o deploy.
+
+| Variável | O que faz |
+|---|---|
+| `AMBIENTE=producao` | Desliga `/docs` e `/openapi.json` e liga HSTS e a política de conteúdo fechada |
+| `BANCO_NBA` | Caminho do banco, a partir da raiz do projeto |
+| `ORIGENS_DO_FRONT` | Origens liberadas no CORS |
+| `LIMITE_SIMULACOES`, `LIMITE_GERAL` | Pedidos por minuto e por IP em `POST /serie` e `/revelar` (padrão 20) e no resto (padrão 120) |
+| `PROXIES_NA_FRENTE` | Quantos proxies acrescentam o IP em `X-Forwarded-For` (1 no Render). Vale o IP que o proxy mais próximo acrescentou, então o cliente não escapa do limite mandando o próprio cabeçalho |
+| `SIMULACOES_SIMULTANEAS` | Simulações pesadas ao mesmo tempo (padrão 2; com 0,1 CPU, mais que isso só enfileira) |
+| `DIAGNOSTICO_IP=1` | Liga `GET /diagnostico/ip`, para conferir `PROXIES_NA_FRENTE` depois do deploy. Desligue em seguida |
+
+A API também comprime as respostas (uma série cai de ~330 KB para ~35 KB) e guarda na memória as determinísticas: as chances de cada confronto (semente fixa), cada série por confronto e semente e os times de cada temporada. O HTTPS vem do Render.
+
+**Site no Cloudflare Pages.** Workers & Pages → Create → Pages → conectar o repositório, com:
+
+- Root directory: `front`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Variável de ambiente: `VITE_API_URL` = endereço da API no Render (por exemplo `https://what-if-hoops-api.onrender.com`). Sem ela, o build falha de propósito.
+
+O build gera um `_headers` com os cabeçalhos de segurança e uma política de conteúdo que só deixa a página falar com ela mesma, com as fontes do Google e com a API.
 
 ## Dados
 

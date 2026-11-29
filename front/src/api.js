@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 
 // Endereço da API; em produção vem da variável VITE_API_URL. Sem ela, a API é procurada na porta 8000 da mesma
 // máquina que serviu o site (localhost no computador, o IP do computador quando aberto no celular).
-const BASE = import.meta.env.VITE_API_URL ?? `${location.protocol}//${location.hostname}:8000`;
+const BASE = (import.meta.env.VITE_API_URL ?? `${location.protocol}//${location.hostname}:8000`).replace(/\/+$/, "");
 
 async function pedir(caminho, opcoes) {
   const resposta = await fetch(`${BASE}${caminho}`, opcoes);
-  const corpo = await resposta.json();
+  // Enquanto o servidor acorda, o proxy da hospedagem pode responder uma página de erro em vez de JSON.
+  const corpo = await resposta.json().catch(() => ({}));
   if (!resposta.ok) {
-    const detalhe = typeof corpo.detail === "string" ? corpo.detail : "Invalid request";
+    if (resposta.status === 429) throw new Error("too many requests, wait a minute");
+    const detalhe = typeof corpo.detail === "string" ? corpo.detail : `error ${resposta.status}`;
     throw new Error(detalhe);
   }
   return corpo;

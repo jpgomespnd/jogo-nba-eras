@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from banco import conectar
-from elenco import CONSULTA_JOGADORES, montar_elenco, rotacao, taxas_do_time
+from elenco import carregar_somas, montar_elenco, rotacao, taxas_do_time
 from eras import carregar
 from jogo_detalhado import jogar_detalhado
 from simulador import simular_jogos
@@ -26,9 +26,9 @@ def main():
     linhas, placares = [], []
     try:
         for temporada in TEMPORADAS:
-            jogos_temporada = pd.read_sql(CONSULTA_JOGADORES, conexao, params=(temporada,))
+            somas = carregar_somas(conexao, temporada)
             ids = list(times.loc[temporada].index)
-            elencos = {t: montar_elenco(conexao, temporada, t, jogos_temporada, contexto="regular") for t in ids}
+            elencos = {t: montar_elenco(conexao, temporada, t, somas, contexto="regular") for t in ids}
             taxas = {t: taxas_do_time(conexao, temporada, t, times) for t in ids}
             liga = dados["liga"].loc[temporada]
             acumulado = {t: [] for t in ids}
@@ -47,7 +47,7 @@ def main():
 
             for t in ids:
                 box = pd.concat(acumulado[t]).groupby("Jogador")[["MIN", "PTS", "REB", "AST"]].sum()
-                real = rotacao(jogos_temporada, t).set_index("player_name")
+                real = rotacao(somas, t).set_index("player_name")
                 for nome, linha in box.iterrows():
                     r = real.loc[nome]
                     linhas.append({

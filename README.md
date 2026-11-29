@@ -84,11 +84,51 @@ Opens at http://localhost:5173. Set `VITE_API_URL` to point it at another API.
 ```
 
 - `tests/test_simulador.py`: simulator properties on fabricated data, no database needed: a team against itself wins ~50%, the order of the teams doesn't matter, home court helps, the box score adds up to the final score, a series ends at 4 wins, translating a team to its own season changes nothing.
-- `tests/test_api.py` and `tests/test_eras_banco.py`: the API and era consistency with real teams. They need the database and are skipped without it.
+- `tests/test_api.py` and `tests/test_eras_banco.py`: the API (including the production protections: field limits, per-IP rate limit, CORS, headers and cache) and era consistency with real teams. They need a database, the full one or the lean one in `deploy/`, and are skipped without one.
 
-[GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request: tests, front-end lint and build, and `pip-audit` and `npm audit` for known vulnerabilities. The database (~140 MB) is not on GitHub, so only the tests that don't depend on it run there. Dependabot proposes updates for pip, npm and GitHub Actions.
+[GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request: tests, front-end lint and build, and `pip-audit` and `npm audit` for known vulnerabilities. The full database (~140 MB) is not on GitHub, so CI runs the tests on the lean production database (`BANCO_NBA=deploy/nba_eras_api.db`). Dependabot proposes updates for pip, npm and GitHub Actions.
 
 Full validations, with the database: `validar_playoffs.py`, `validar_jogadores.py`, `conferir_jogadores.py` and `testes_eras.py` (which also lists the 10 strongest teams in each era). From the command line: `confronto.py 2009-10 LAL 2016-17 GSW "anos 90"`.
+
+## Deploy
+
+The API runs on [Render](https://render.com) (free plan) and the site on [Cloudflare Pages](https://pages.cloudflare.com) (free).
+
+| | Free plan | Watch out for |
+|---|---|---|
+| Render (API) | 512 MB of RAM, 0.1 CPU, 750 hours a month | Sleeps after 15 minutes without traffic; the first request then takes about a minute (the site explains the wait). A paid instance (~US$ 7/month) never sleeps. |
+| Cloudflare Pages (site) | 500 builds a month | Nothing relevant for a static site. |
+
+**Lean database.** The API doesn't read the full database: `scripts/banco_enxuto.py` builds `deploy/nba_eras_api.db` (~4 MB, in Git) with the model tables, the playoff games used to find the champions and each player's and team's regular-season totals, already summed (`somas_jogador`, `somas_time`). Rebuild it whenever the full database changes, then commit it:
+
+```powershell
+.venv\Scripts\python scripts\banco_enxuto.py
+```
+
+The API opens the database read-only, and its responses are identical on both databases.
+
+**API on Render.** New → Blueprint → pick this repository; [`render.yaml`](render.yaml) sets everything up. Render asks for `ORIGENS_DO_FRONT`: the site address (for example `https://what-if-hoops.pages.dev`, plus the custom domain if there is one, comma-separated). Every push to `main` that touches the API redeploys it.
+
+| Variable | What it does |
+|---|---|
+| `AMBIENTE=producao` | Turns off `/docs` and `/openapi.json` and adds HSTS and a strict content policy |
+| `BANCO_NBA` | Database path, relative to the project root |
+| `ORIGENS_DO_FRONT` | Origins allowed by CORS |
+| `LIMITE_SIMULACOES`, `LIMITE_GERAL` | Requests per minute per IP on `POST /serie` and `/revelar` (default 20) and on everything else (default 120) |
+| `PROXIES_NA_FRENTE` | How many proxies append to `X-Forwarded-For` (1 on Render). The client IP is the entry the nearest proxy added, so a client can't dodge the limit by sending its own header |
+| `SIMULACOES_SIMULTANEAS` | Heavy simulations running at once (default 2; on 0.1 CPU more just queue up) |
+| `DIAGNOSTICO_IP=1` | Turns on `GET /diagnostico/ip` to check `PROXIES_NA_FRENTE` after a deploy. Turn it off afterwards |
+
+The API also compresses responses (a series drops from ~330 KB to ~35 KB) and keeps the deterministic ones in memory: the odds of each matchup (fixed seed), each series by matchup and seed, and each season's teams. HTTPS comes from Render.
+
+**Site on Cloudflare Pages.** Workers & Pages → Create → Pages → connect the repository, with:
+
+- Root directory: `front`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variable: `VITE_API_URL` = the API address on Render (for example `https://what-if-hoops-api.onrender.com`). Without it the build fails on purpose.
+
+The build writes a `_headers` file with the security headers and a content policy that only lets the page talk to itself, Google Fonts and the API.
 
 ## Data
 
