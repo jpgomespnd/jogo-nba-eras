@@ -418,3 +418,76 @@
     background: repeating-linear-gradient(90deg, var(--cor) 0 6px, transparent 6px 7px);
   }
 }
+
+/* Identidade da marca: um degradê laranja logo abaixo do topo, atrás do herói da era, que some antes das
+   cartas dos times. O topo continua liso (osso ou preto) para a logo manter as cores dela.
+   O degradê ocupa a largura toda da janela, mesmo com o conteúdo centralizado. */
+:is([data-era="claro"], [data-era="escuro"]) {
+  & .tela {
+    overflow-x: clip;
+  }
+
+  & .era-heroi {
+    position: relative;
+    isolation: isolate;
+  }
+
+  & .era-heroi::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -32px;
+    left: 50%;
+    width: 100vw;
+    height: calc(100% + 32px + 140px);
+    transform: translateX(-50%);
+    background: var(--degrade-heroi);
+    pointer-events: none;
+  }
+
+  & :is(.era-heroi-kicker, .era-heroi-descricao) {
+    color: var(--sobre-degrade-forte);
+  }
+
+  & .seletor-era {
+    color: var(--sobre-degrade);
+  }
+
+  & .seletor-era:hover,
+  & .seletor-era[aria-checked="true"] {
+    color: var(--texto);
+  }
+
+  & .era-heroi-chips li {
+    border-color: var(--sobre-degrade);
+  }
+
+  & .seletor-era[aria-checked="true"]::after {
+    background: var(--led-heroi);
+    box-shadow: var(--brilho-led-heroi);
+  }
+}
+
+[data-era="claro"] {
+  --degrade-heroi: linear-gradient(180deg, #ff8452 0%, #ffb08c 30%, #f6d9c8 58%, transparent 100%);
+  --sobre-degrade: #6b3a22;
+  --sobre-degrade-forte: #3d1a0a;
+  /* Led laranja sumiria no laranja: no claro ele fica em tinta. */
+  --led-heroi: var(--tinta);
+  --brilho-led-heroi: none;
+}
+
+[data-era="escuro"] {
+  --degrade-heroi: linear-gradient(180deg, #d9480f 0%, #9a330a 22%, #4a1a07 48%, #1a0d07 72%, transparent 100%);
+  --sobre-degrade: #e0b9a5;
+  --sobre-degrade-forte: #ffd2bd;
+  --led-heroi: var(--laranja);
+  --brilho-led-heroi: 0 0 6px var(--laranja), 0 0 16px color-mix(in srgb, var(--laranja) 70%, transparent);
+}
+
+@media (max-width: 900px) {
+  :is([data-era="claro"], [data-era="escuro"]) .era-heroi::before {
+    top: -20px;
+    height: calc(100% + 20px + 100px);
+  }
+}
