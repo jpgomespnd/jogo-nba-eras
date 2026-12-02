@@ -1,4 +1,5 @@
 import { api, usePedido } from "../api.js";
+import BotaoCompartilhar from "../componentes/BotaoCompartilhar.jsx";
 import { Nome } from "../componentes/Nome.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { comSinal, numero, porcento, rotuloDaEra } from "../formato.js";
@@ -191,6 +192,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
           <button className="botao botao-principal" onClick={aoNovaSerie}>
             {t("jogar_de_novo")}
           </button>
+          <BotaoCompartilhar serie={serie} />
           <button className="botao" onClick={aoOutraEra}>
             {t("outra_era")}
           </button>

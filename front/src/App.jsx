@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { limparLink, serieDoLink } from "./compartilhar.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Escolha from "./telas/Escolha.jsx";
@@ -14,10 +15,13 @@ const ESCOLHA_INICIAL = {
   mando: "a",
 };
 
+// Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
+const LINK = serieDoLink();
+
 export default function App() {
-  const [tela, setTela] = useState("escolha");
-  const [escolha, setEscolha] = useState(ESCOLHA_INICIAL);
-  const [semente, setSemente] = useState(0);
+  const [tela, setTela] = useState(LINK ? "serie" : "escolha");
+  const [escolha, setEscolha] = useState(LINK?.escolha ?? ESCOLHA_INICIAL);
+  const [semente, setSemente] = useState(LINK?.semente ?? 0);
   const [serie, setSerie] = useState(null);
   const [focarEra, setFocarEra] = useState(false);
   const [visual, setVisual] = useState(visualSalvo);
@@ -35,6 +39,9 @@ export default function App() {
     document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
     salvarIdioma(idioma);
   }, [idioma]);
+
+  // O endereço volta a ser o do site: recarregar a página não reabre a série do link.
+  useEffect(limparLink, []);
 
   function irPara(proxima, era = false) {
     setFocarEra(era);
