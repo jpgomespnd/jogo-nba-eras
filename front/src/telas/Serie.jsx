@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, usePedido } from "../api.js";
+import BotaoCompartilhar from "../componentes/BotaoCompartilhar.jsx";
 import BoxScore from "../componentes/BoxScore.jsx";
 import CartaoJogo from "../componentes/CartaoJogo.jsx";
 import FinalNarrado, { EscolhaDoFinal } from "../componentes/FinalNarrado.jsx";
@@ -159,9 +160,12 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
             {palco}
             <aside className="controles" aria-label={t("controles")}>
               {terminou ? (
-                <button className="botao botao-principal" onClick={() => aoTerminar(serie)}>
-                  {t("revelar")}
-                </button>
+                <>
+                  <button className="botao botao-principal" onClick={() => aoTerminar(serie)}>
+                    {t("revelar")}
+                  </button>
+                  <BotaoCompartilhar serie={serie} />
+                </>
               ) : (
                 <>
                   <button className="botao botao-principal" onClick={() => avancar(false)} disabled={automatico || !!final}>
