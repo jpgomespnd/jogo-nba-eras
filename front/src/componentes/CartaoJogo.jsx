@@ -1,36 +1,34 @@
+import { useTexto } from "../idioma.js";
 import { Nome, Texto } from "./Nome.jsx";
 
 const ESTATISTICAS = [
-  ["PTS", "points"],
-  ["REB", "rebounds"],
-  ["AST", "assists"],
+  ["PTS", "pontos"],
+  ["REB", "rebotes"],
+  ["AST", "assistencias"],
 ];
 
-function localDoJogo(jogo, serie) {
-  if (serie.mando === "neutro") return "Neutral court";
-  return (
-    <>
-      At <Nome>{jogo.a_em_casa ? serie.time_a.sigla : serie.time_b.sigla}</Nome>
-    </>
-  );
+function localDoJogo(jogo, serie, t) {
+  if (serie.mando === "neutro") return t("quadra_neutra");
+  return t("quadra_de", { time: <Nome>{jogo.a_em_casa ? serie.time_a.sigla : serie.time_b.sigla}</Nome> });
 }
 
 export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
+  const t = useTexto();
   const { time_a: a, time_b: b } = serie;
   const venceuA = jogo.pts_a > jogo.pts_b;
   const prorrogacao = jogo.prorrogacoes
     ? jogo.prorrogacoes === 1
-      ? "OT"
-      : `${jogo.prorrogacoes}OT`
+      ? t("prorrogacao")
+      : t("prorrogacoes", { n: jogo.prorrogacoes })
     : null;
 
   return (
-    <article className="cartao-jogo" aria-label={`Game ${jogo.numero}`}>
+    <article className="cartao-jogo" aria-label={t("jogo_n", { n: jogo.numero })}>
       <div className="cartao-topo">
         <span>
-          Game {jogo.numero} · {localDoJogo(jogo, serie)}
+          {t("jogo_n", { n: jogo.numero })} · {localDoJogo(jogo, serie, t)}
         </span>
-        {jogo.decisivo && <span className="selo-decisivo">Elimination game</span>}
+        {jogo.decisivo && <span className="selo-decisivo">{t("jogo_decisivo")}</span>}
       </div>
 
       <div className="placar">
@@ -38,7 +36,7 @@ export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
           <span className={`placar-sigla led ${venceuA ? "aceso" : ""}`} translate="no">{a.sigla}</span>
           <span className="placar-numero placar-grande">{jogo.pts_a}</span>
         </div>
-        <span className="placar-final">{prorrogacao ? `Final/${prorrogacao}` : "Final"}</span>
+        <span className="placar-final">{prorrogacao ? `${t("final")}/${prorrogacao}` : t("final")}</span>
         <div className={`placar-lado lado-b ${venceuA ? "" : "vencedor"}`}>
           <span className="placar-numero placar-grande">{jogo.pts_b}</span>
           <span className={`placar-sigla led ${venceuA ? "" : "aceso"}`} translate="no">{b.sigla}</span>
@@ -50,7 +48,7 @@ export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
       </h2>
 
       <table className="lideres">
-        <caption className="rotulo">Game leaders</caption>
+        <caption className="rotulo">{t("lideres_do_jogo")}</caption>
         <tbody>
           {ESTATISTICAS.map(([chave, nome]) => {
             const [la, lb] = jogo.lideres.map((l) => l[chave]);
@@ -59,7 +57,7 @@ export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
                 <td className="lider-a">
                   <Nome>{la.jogador}</Nome> <b className="placar-numero">{la.valor}</b>
                 </td>
-                <th scope="row" title={nome}>
+                <th scope="row" title={t(nome)}>
                   {chave}
                 </th>
                 <td className="lider-b">
@@ -72,7 +70,7 @@ export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
       </table>
 
       {jogo.destaques.length > 0 && (
-        <ul className="destaques" aria-label="Standout performances">
+        <ul className="destaques" aria-label={t("destaques")}>
           {jogo.destaques.map((d) => (
             <li key={d.texto}>
               <span aria-hidden="true">★</span> <Texto>{d.texto}</Texto>
@@ -82,7 +80,7 @@ export default function CartaoJogo({ jogo, serie, aoAbrirBox }) {
       )}
 
       <button className="botao abrir-box" onClick={aoAbrirBox}>
-        Full box score
+        {t("box_completo")}
       </button>
     </article>
   );

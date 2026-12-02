@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from elenco import escolher
+from textos import texto as t
 from simulador import AMORTECIMENTO, DESVIO_RITMO, ataque, ritmo_do_jogo, saldo_por_posse, vantagem_da_casa
 
 LIMITE_FALTAS = 6
@@ -17,8 +18,9 @@ ESTATISTICAS = ["pts", "fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb
 
 
 class Lado:
-    def __init__(self, sigla, time, adversario, liga, elenco, taxas):
+    def __init__(self, sigla, time, adversario, liga, elenco, taxas, idioma="en"):
         self.sigla = sigla
+        self.idioma = idioma
         self.ataque = ataque(time, adversario, liga)
         self.elenco = elenco
         self.taxas = taxas
@@ -46,12 +48,12 @@ def falta(defesa, segundo, lances, rng):
     defesa.box["pf"][i] += 1
     if defesa.box["pf"][i] == LIMITE_FALTAS:
         defesa.eliminado_em[i] = segundo
-        lances.append(f"{defesa.nomes[i]} ({defesa.sigla}) fouls out")
+        lances.append(t(defesa.idioma, "eliminado", a=defesa.nomes[i], sigla=defesa.sigla))
 
 
 def posse(atk, defesa, fator, segundo, rng):
-    """Joga uma posse; devolve os pontos e o texto do lance."""
-    a = atk.ataque
+    """Joga uma posse; devolve os pontos, os textos dos lances e quem fez a cesta (ou None)."""
+    a, idioma = atk.ataque, atk.idioma
     atk.segundo = defesa.segundo = segundo
     lances = []
     if rng.random() < defesa.taxas["faltas_extras_por_posse"]:
@@ -60,12 +62,12 @@ def posse(atk, defesa, fator, segundo, rng):
     if rng.random() < a.tov:
         i = escolher(atk.peso("tov"), rng)
         atk.box["tov"][i] += 1
-        texto = f"Turnover by {atk.nomes[i]}"
+        texto = t(idioma, "perda", a=atk.nomes[i])
         if rng.random() < defesa.taxas["roubo_por_desperdicio"]:
             j = escolher(defesa.peso("stl"), rng)
             defesa.box["stl"][j] += 1
-            texto += f", stolen by {defesa.nomes[j]}"
-        return 0, lances + [texto]
+            texto += t(idioma, "roubo", b=defesa.nomes[j])
+        return 0, lances + [texto], None
 
     while True:
         if rng.random() < a.lance_livre:
@@ -76,40 +78,40 @@ def posse(atk, defesa, fator, segundo, rng):
             atk.box["fta"][i] += 2
             atk.box["ftm"][i] += acertos
             atk.box["pts"][i] += acertos
-            return acertos, lances + [f"{atk.nomes[i]} makes {acertos} of 2 free throws"]
+            return acertos, lances + [t(idioma, "lances_livres", a=atk.nomes[i], n=acertos)], atk.nomes[i] if acertos else None
 
         de_3 = rng.random() < a.tentativa_3
         i = escolher(atk.peso("fg3a" if de_3 else "fg2a"), rng)
         base = a.acerto_3 * atk.elenco["rel_3"][i] if de_3 else a.acerto_2 * atk.elenco["rel_2"][i]
         atk.box["fga"][i] += 1
         atk.box["fg3a"][i] += de_3
-        tipo = "3-pointer" if de_3 else "2-pointer"
+        tipo = "3" if de_3 else "2"
         if rng.random() < min(base * fator, 0.95):
             valor = 3 if de_3 else 2
             atk.box["fgm"][i] += 1
             atk.box["fg3m"][i] += de_3
             atk.box["pts"][i] += valor
-            texto = f"{atk.nomes[i]} makes a {tipo}"
+            texto = t(idioma, f"acerta_{tipo}", a=atk.nomes[i])
             if rng.random() < atk.taxas["assistencia_por_cesta"]:
                 j = escolher(atk.peso("ast"), rng, excluir=i)
                 if j is not None:
                     atk.box["ast"][j] += 1
-                    texto += f" (assist: {atk.nomes[j]})"
-            return valor, lances + [texto]
+                    texto += t(idioma, "assistencia", b=atk.nomes[j])
+            return valor, lances + [texto], atk.nomes[i]
 
-        texto = f"{atk.nomes[i]} misses a {tipo}"
+        texto = t(idioma, f"erra_{tipo}", a=atk.nomes[i])
         if rng.random() < defesa.taxas["toco_por_erro"]:
             j = escolher(defesa.peso("blk"), rng)
             defesa.box["blk"][j] += 1
-            texto += f", blocked by {defesa.nomes[j]}"
+            texto += t(idioma, "toco", b=defesa.nomes[j])
         if rng.random() < a.rebote_of:
             j = escolher(atk.peso("oreb"), rng)
             atk.box["oreb"][j] += 1
-            lances.append(texto + f"; offensive rebound by {atk.nomes[j]}")
+            lances.append(texto + t(idioma, "rebote_ofensivo", b=atk.nomes[j]))
             continue
         j = escolher(defesa.peso("dreb"), rng)
         defesa.box["dreb"][j] += 1
-        return 0, lances + [texto + f"; rebound by {defesa.nomes[j]}"]
+        return 0, lances + [texto + t(idioma, "rebote", b=defesa.nomes[j])], None
 
 
 def relogio(segundo):
@@ -150,10 +152,10 @@ def montar_box(lado, duracao_minutos):
 
 
 def jogar_detalhado(casa, fora, liga, elenco_casa, elenco_fora, taxas_casa, taxas_fora, rng,
-                    neutro=False, peso_mando=1.0, siglas=("CASA", "FORA")):
+                    neutro=False, peso_mando=1.0, siglas=("CASA", "FORA"), idioma="en"):
     vantagem = vantagem_da_casa(casa, fora, liga, neutro, peso_mando)
-    lado_casa = Lado(siglas[0], casa, fora, liga, elenco_casa, taxas_casa)
-    lado_fora = Lado(siglas[1], fora, casa, liga, elenco_fora, taxas_fora)
+    lado_casa = Lado(siglas[0], casa, fora, liga, elenco_casa, taxas_casa, idioma)
+    lado_fora = Lado(siglas[1], fora, casa, liga, elenco_fora, taxas_fora, idioma)
     esperado = saldo_por_posse(lado_casa.ataque, lado_fora.ataque, vantagem)
     ritmo = ritmo_do_jogo(casa, fora, liga)
 
@@ -169,14 +171,15 @@ def jogar_detalhado(casa, fora, liga, elenco_casa, elenco_fora, taxas_casa, taxa
                 sorte = (placar["casa"] - placar["fora"] - diferenca_inicial - k * esperado) / 100
                 ajuste = vantagem - AMORTECIMENTO * sorte
                 fator = 1 + ajuste if quem == "casa" else 1 - ajuste
-                pontos, textos = posse(atk, defesa, fator, segundo, rng)
+                pontos, textos, autor = posse(atk, defesa, fator, segundo, rng)
                 placar[quem] += pontos
                 segundo = min(segundo, inicio + segundos - 1)
                 periodo, tempo = relogio(segundo)
                 for n, texto in enumerate(textos, start=1):
-                    # Os pontos da posse ficam no último texto (o lance que a encerrou).
+                    # Os pontos e o autor da cesta ficam no último texto (o lance que encerrou a posse).
+                    ultimo = n == len(textos)
                     lances.append({"segundo": segundo, "periodo": periodo, "relogio": tempo, "time": atk.sigla, "texto": texto,
-                                   "pontos": pontos if n == len(textos) else 0,
+                                   "pontos": pontos if ultimo else 0, "autor": autor if ultimo else None,
                                    "placar_casa": placar["casa"], "placar_fora": placar["fora"]})
 
     posses = max(int(round(rng.normal(ritmo, DESVIO_RITMO))), 60)

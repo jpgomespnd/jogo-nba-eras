@@ -4,7 +4,6 @@ Uso: confronto.py TEMPORADA_A TIME_A TEMPORADA_B TIME_B [ERA]
 Exemplo: confronto.py 2009-10 LAL 2016-17 GSW "anos 90"
 """
 
-import re
 import sys
 
 import numpy as np
@@ -15,6 +14,7 @@ from elenco import carregar_somas, montar_elenco, taxas_do_time
 from eras import ERAS, ambiente, carregar, traduzir
 from jogo_detalhado import jogar_detalhado
 from simulador import FORMATOS, simular_series
+from textos import texto
 
 SEGUNDOS_REGULAMENTO = 48 * 60
 # Final apertado: até 5 pontos de diferença com 2 minutos para acabar.
@@ -81,38 +81,41 @@ def carregar_elenco(dados, chave):
         conexao.close()
 
 
-def atuacoes(box, sigla):
+def atuacoes(box, sigla, idioma="en"):
     """Atuações raras num jogo de playoff (cortes escolhidos pela frequência real desde 1990-91).
 
     Devolve (prioridade, selo, texto); quanto menor a prioridade, mais rara a atuação.
     """
+    def achado(prioridade, chave, **campos):
+        return prioridade, texto(idioma, f"selo_{chave}"), texto(idioma, chave, **campos)
+
     achados = []
     for _, j in box.iterrows():
         bolas_de_3 = int(j["3P"].split("-")[0])
         dois_digitos = sum(v >= 10 for v in (j.PTS, j.REB, j.AST, j.ROB, j.TOC))
         quem = f"{j.Jogador} ({sigla})"
         if j.PTS >= 50:
-            achados.append((0, "50 points", f"{quem} erupts for {j.PTS} points"))
+            achados.append(achado(0, "50_pontos", quem=quem, pts=j.PTS))
         elif j.PTS >= 40:
-            achados.append((2, "40 points", f"{j.PTS}-point night for {quem}"))
+            achados.append(achado(2, "40_pontos", quem=quem, pts=j.PTS))
         if dois_digitos >= 3:
-            achados.append((1, "triple-double", f"Triple-double for {quem}: {j.PTS} pts, {j.REB} reb, {j.AST} ast"))
+            achados.append(achado(1, "triplo_duplo", quem=quem, pts=j.PTS, reb=j.REB, ast=j.AST))
         elif j.PTS >= 20 and j.REB >= 20:
-            achados.append((1, "20-20", f"{quem} owns the paint: {j.PTS} points and {j.REB} rebounds"))
+            achados.append(achado(1, "20_20", quem=quem, pts=j.PTS, reb=j.REB))
         elif j.REB >= 20:
-            achados.append((3, "20 rebounds", f"{quem} grabs {j.REB} rebounds"))
+            achados.append(achado(3, "20_rebotes", quem=quem, reb=j.REB))
         if j.AST >= 15:
-            achados.append((3, "assists", f"{quem} dishes out {j.AST} assists"))
+            achados.append(achado(3, "assistencias", quem=quem, ast=j.AST))
         if bolas_de_3 >= 7:
-            achados.append((3, "from downtown", f"{quem} drains {bolas_de_3} threes"))
+            achados.append(achado(3, "bolas_de_3", quem=quem, n=bolas_de_3))
         if j.TOC >= 5:
-            achados.append((4, "blocks", f"{quem} swats {j.TOC} shots"))
+            achados.append(achado(4, "tocos", quem=quem, n=j.TOC))
         if j.ROB >= 6:
-            achados.append((4, "steals", f"{quem} racks up {j.ROB} steals"))
+            achados.append(achado(4, "roubos", quem=quem, n=j.ROB))
     return achados
 
 
-def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor):
+def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor, idioma="en"):
     """Quem fez a cesta que colocou o vencedor na frente de vez, se foi no último minuto."""
     sigla_vencedor = siglas[0] if a_venceu else siglas[1]
     virada = None
@@ -123,19 +126,17 @@ def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor):
         elif virada is None and lance["pontos"]:
             virada = lance
     fim = lances[-1]["segundo"]
-    if virada is None or fim - virada["segundo"] > 60:
+    if virada is None or fim - virada["segundo"] > 60 or not virada.get("autor"):
         return None
-    autor = re.match(r"^(.*?) makes ", virada["texto"])
-    if not autor:
-        return None
-    curto = autor.group(1)
+    curto = virada["autor"]
     nome = next((n for n in box_vencedor.Jogador if n == curto or n.endswith(" " + curto)), curto)
-    return (0, "clutch", f"{nome} ({sigla_vencedor}) puts it away with {virada['relogio']} left")
+    return (0, texto(idioma, "selo_decisivo"),
+            texto(idioma, "decisivo", a=nome, sigla=sigla_vencedor, relogio=virada["relogio"]))
 
 
-def destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, maximo=3):
-    achados = atuacoes(box_a, siglas[0]) + atuacoes(box_b, siglas[1])
-    no_fim = decidiu_no_fim(lances, a_venceu, siglas, box_a if a_venceu else box_b)
+def destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, maximo=3, idioma="en"):
+    achados = atuacoes(box_a, siglas[0], idioma) + atuacoes(box_b, siglas[1], idioma)
+    no_fim = decidiu_no_fim(lances, a_venceu, siglas, box_a if a_venceu else box_b, idioma)
     if no_fim:
         achados.append(no_fim)
     return [(selo, texto) for _, selo, texto in sorted(achados, key=lambda a: a[0])[:maximo]]
@@ -169,20 +170,20 @@ def mvp_da_serie(jogos, a_venceu):
             "assistencias": round(float(m.AST), 1)}
 
 
-def manchete(numero, vencedor, box_vencedor, prorrogacoes):
+def manchete(numero, vencedor, box_vencedor, prorrogacoes, idioma="en"):
     destaque = box_vencedor.loc[box_vencedor.PTS.idxmax()]
     bolas_de_3 = int(destaque["3P"].split("-")[0])
-    feito = f"{destaque.Jogador} scores {destaque.PTS}"
+    feito = texto(idioma, "marca", a=destaque.Jogador, pts=destaque.PTS)
     if bolas_de_3 >= 5:
-        feito += f" with {bolas_de_3} threes"
+        feito += texto(idioma, "com_bolas_de_3", n=bolas_de_3)
     elif destaque.REB >= 12:
-        feito += f" and grabs {destaque.REB} rebounds"
+        feito += texto(idioma, "com_rebotes", n=destaque.REB)
     elif destaque.AST >= 10:
-        feito += f" and dishes out {destaque.AST} assists"
-    texto = f"{feito} as {vencedor} win Game {numero}"
+        feito += texto(idioma, "com_assistencias", n=destaque.AST)
+    titulo = texto(idioma, "vence_jogo", feito=feito, time=vencedor, numero=numero)
     if prorrogacoes:
-        texto += " in overtime" if prorrogacoes == 1 else f" in {prorrogacoes} overtimes"
-    return texto
+        titulo += texto(idioma, "prorrogacao") if prorrogacoes == 1 else texto(idioma, "prorrogacoes", n=prorrogacoes)
+    return titulo
 
 
 def inicio_do_final(lances):
@@ -195,7 +196,7 @@ def inicio_do_final(lances):
     return None
 
 
-def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B"), seed=None):
+def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B"), seed=None, idioma="en"):
     """Uma série possível, jogo a jogo, com box score, lances e manchete de cada jogo.
 
     elencos: ((elenco_a, taxas_a), (elenco_b, taxas_b)), de carregar_elenco.
@@ -213,15 +214,15 @@ def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B
         contexto = "decisivo" if decisivo else "playoffs"
         ea, eb = elenco_a[contexto], elenco_b[contexto]
         if a_em_casa:
-            j = jogar_detalhado(a, b, liga, ea, eb, taxas_a, taxas_b, rng, neutro, peso, siglas)
+            j = jogar_detalhado(a, b, liga, ea, eb, taxas_a, taxas_b, rng, neutro, peso, siglas, idioma)
             pts_a, pts_b, box_a, box_b = j["pts_casa"], j["pts_fora"], j["box_casa"], j["box_fora"]
         else:
-            j = jogar_detalhado(b, a, liga, eb, ea, taxas_b, taxas_a, rng, neutro, peso, siglas[::-1])
+            j = jogar_detalhado(b, a, liga, eb, ea, taxas_b, taxas_a, rng, neutro, peso, siglas[::-1], idioma)
             pts_a, pts_b, box_a, box_b = j["pts_fora"], j["pts_casa"], j["box_fora"], j["box_casa"]
         a_venceu = pts_a > pts_b
         vitorias_a += a_venceu
         vitorias_b += not a_venceu
-        titulo = manchete(numero, siglas[0] if a_venceu else siglas[1], box_a if a_venceu else box_b, j["prorrogacoes"])
+        titulo = manchete(numero, siglas[0] if a_venceu else siglas[1], box_a if a_venceu else box_b, j["prorrogacoes"], idioma)
         lances = [{**l, "pts_a": l["placar_casa"] if a_em_casa else l["placar_fora"],
                    "pts_b": l["placar_fora"] if a_em_casa else l["placar_casa"]} for l in j["lances"]]
         jogos.append({"jogo": numero, "a_em_casa": None if neutro else a_em_casa, "pts_a": pts_a, "pts_b": pts_b,
@@ -229,7 +230,7 @@ def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B
                       "lances": lances, "inicio_final": inicio_do_final(lances),
                       "prorrogacoes": j["prorrogacoes"], "manchete": titulo,
                       "decisivo": decisivo, "lideres": (lideres(box_a), lideres(box_b)),
-                      "destaques": destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas)})
+                      "destaques": destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, idioma=idioma)})
         if 4 in (vitorias_a, vitorias_b):
             break
     return jogos

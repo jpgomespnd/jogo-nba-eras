@@ -1,10 +1,24 @@
 import { useEffect, useRef } from "react";
+import { useIdioma, useTexto } from "../idioma.js";
 import { Nome } from "./Nome.jsx";
 
 const COLUNAS = ["MIN", "PTS", "REB", "AST", "ROB", "TOC", "ERR", "FAL", "ARR", "3P", "LL"];
-// As chaves vêm da API em português; na tela aparecem as siglas e os nomes em inglês.
-const SIGLAS = { ROB: "STL", TOC: "BLK", ERR: "TOV", FAL: "PF", ARR: "FG", "3P": "3PT", LL: "FT" };
-const NOMES_DAS_COLUNAS = {
+// As chaves vêm da API em português e já são as siglas do box score em português; em inglês, troca as que mudam.
+const SIGLAS_EN = { ROB: "STL", TOC: "BLK", ERR: "TOV", FAL: "PF", ARR: "FG", "3P": "3PT", LL: "FT" };
+const NOMES_DAS_COLUNAS_PT = {
+  MIN: "Minutos",
+  PTS: "Pontos",
+  REB: "Rebotes",
+  AST: "Assistências",
+  ROB: "Roubos de bola",
+  TOC: "Tocos",
+  ERR: "Erros (desperdícios)",
+  FAL: "Faltas",
+  ARR: "Arremessos de quadra",
+  "3P": "Bolas de 3",
+  LL: "Lances livres",
+};
+const NOMES_DAS_COLUNAS_EN = {
   MIN: "Minutes",
   PTS: "Points",
   REB: "Rebounds",
@@ -19,6 +33,8 @@ const NOMES_DAS_COLUNAS = {
 };
 
 function Tabela({ time, linhas, lado }) {
+  const t = useTexto();
+  const pt = useIdioma() === "pt";
   return (
     <div className="box-tabela">
       <table>
@@ -27,10 +43,10 @@ function Tabela({ time, linhas, lado }) {
         </caption>
         <thead>
           <tr>
-            <th scope="col">Player</th>
+            <th scope="col">{t("jogador")}</th>
             {COLUNAS.map((c) => (
-              <th key={c} scope="col" title={NOMES_DAS_COLUNAS[c]}>
-                {SIGLAS[c] ?? c}
+              <th key={c} scope="col" title={(pt ? NOMES_DAS_COLUNAS_PT : NOMES_DAS_COLUNAS_EN)[c]}>
+                {pt ? c : SIGLAS_EN[c] ?? c}
               </th>
             ))}
           </tr>
@@ -40,7 +56,7 @@ function Tabela({ time, linhas, lado }) {
             <tr key={l.Jogador}>
               <th scope="row">
                 <Nome>{l.Jogador}</Nome>
-                {l.eliminado && <span className="etiqueta-falta">Fouled out</span>}
+                {l.eliminado && <span className="etiqueta-falta">{t("eliminado")}</span>}
               </th>
               {COLUNAS.map((c) => (
                 <td key={c}>{l[c]}</td>
@@ -63,6 +79,7 @@ export default function BoxScore({ jogo, serie, aoFechar }) {
   }, []);
 
   const { time_a: a, time_b: b } = serie;
+  const t = useTexto();
   return (
     <dialog
       ref={caixa}
@@ -73,10 +90,10 @@ export default function BoxScore({ jogo, serie, aoFechar }) {
     >
       <div className="dialogo-cabeca">
         <h2 id="titulo-box">
-          Game {jogo.numero}: <Nome>{a.sigla}</Nome> {jogo.pts_a}–{jogo.pts_b} <Nome>{b.sigla}</Nome>
+          {t("titulo_box", { n: jogo.numero, placar: <><Nome>{a.sigla}</Nome> {jogo.pts_a}–{jogo.pts_b} <Nome>{b.sigla}</Nome></> })}
         </h2>
         <button className="botao botao-discreto" onClick={aoFechar} autoFocus>
-          Close
+          {t("fechar")}
         </button>
       </div>
       <Tabela time={a} linhas={jogo.box_a} lado="a" />

@@ -2,20 +2,22 @@ import { api, usePedido } from "../api.js";
 import { Nome } from "../componentes/Nome.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { comSinal, numero, porcento, rotuloDaEra } from "../formato.js";
+import { useTexto } from "../idioma.js";
 import { useCoresDosTimes } from "../visual.js";
 
 const RESULTADOS = ["4-0", "4-1", "4-2", "4-3"];
+// Campo de /revelar e formato; o nome de cada linha vem do dicionário (estilo_<campo>).
 const ESTILOS = [
-  ["ritmo", "Possessions per game", (v) => numero(v, 1)],
-  ["efg", "Effective field goal % (eFG)", (v) => porcento(v, 1)],
-  ["volume_de_3", "Share of shots from 3", (v) => porcento(v)],
-  ["desperdicios", "Turnover rate", (v) => porcento(v, 1)],
-  ["rebote_ofensivo", "Offensive rebound rate", (v) => porcento(v)],
-  ["lances_livres", "Free throws per shot", (v) => numero(v, 2)],
-  ["efg_cedido", "Opponent eFG allowed", (v) => porcento(v, 1)],
-  ["desperdicios_forcados", "Turnovers forced", (v) => porcento(v, 1)],
-  ["rebote_defensivo", "Defensive rebound rate", (v) => porcento(v)],
-  ["forca_extra", "Strength beyond the stats (points)", (v) => comSinal(v)],
+  ["ritmo", (v) => numero(v, 1)],
+  ["efg", (v) => porcento(v, 1)],
+  ["volume_de_3", (v) => porcento(v)],
+  ["desperdicios", (v) => porcento(v, 1)],
+  ["rebote_ofensivo", (v) => porcento(v)],
+  ["lances_livres", (v) => numero(v, 2)],
+  ["efg_cedido", (v) => porcento(v, 1)],
+  ["desperdicios_forcados", (v) => porcento(v, 1)],
+  ["rebote_defensivo", (v) => porcento(v)],
+  ["forca_extra", (v) => comSinal(v)],
 ];
 
 // Médias de cada jogador na série, a partir dos box scores.
@@ -39,6 +41,7 @@ function lideresDaSerie(jogos, lado) {
 
 export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, aoTrocarTimes }) {
   const cores = useCoresDosTimes(serie.time_a, serie.time_b);
+  const t = useTexto();
   const { dados: chances, erro, tentarDeNovo } = usePedido(api.revelar, JSON.stringify(confronto));
 
   const { time_a: a, time_b: b, jogos } = serie;
@@ -52,29 +55,32 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
   return (
     <div className="tela" style={cores}>
       <Topo>
-        <span className="topo-info">Series over · {rotuloDaEra(serie.era)}</span>
+        <span className="topo-info">{t("serie_encerrada", { era: rotuloDaEra(serie.era) })}</span>
       </Topo>
       <main className="conteudo revelacao">
         <header className="cartao-resultado">
-          <p className="cartao-resultado-rotulo">Series result</p>
+          <p className="cartao-resultado-rotulo">{t("resultado_da_serie")}</p>
           <h1 className="revelacao-titulo">
             <span className="resultado-placar placar-numero">{resultado.replace("-", "–")}</span>
             <span className="resultado-linha">
-              <Nome>{vencedor.nome}</Nome> {vencedor.temporada} over <Nome>{perdedor.nome}</Nome> {perdedor.temporada}
+              {t("venceu_sobre", {
+                vencedor: <><Nome>{vencedor.nome}</Nome> {vencedor.temporada}</>,
+                perdedor: <><Nome>{perdedor.nome}</Nome> {perdedor.temporada}</>,
+              })}
             </span>
           </h1>
           <p className="revelacao-sub">
-            {jogos.length} games under <span className="era-rotulo">{rotuloDaEra(serie.era)}</span> conditions.
+            {t("jogos_na_era", { n: jogos.length, era: <span className="era-rotulo">{rotuloDaEra(serie.era)}</span> })}
           </p>
           <p className="cartao-resultado-assinatura">
             <span translate="no">What If Hoops</span>
-            <span>One simulated series</span>
+            <span>{t("uma_serie")}</span>
           </p>
         </header>
 
         {serie.mvp && (
-          <section className={`painel mvp lado-${lado}`} aria-label="Series MVP">
-            <p className="titulo-secao">Series MVP</p>
+          <section className={`painel mvp lado-${lado}`} aria-label={t("mvp")}>
+            <p className="titulo-secao">{t("mvp")}</p>
             <p className="mvp-nome">
               <Nome>{serie.mvp.jogador}</Nome> <span className="mvp-sigla" translate="no">{vencedor.sigla}</span>
             </p>
@@ -82,45 +88,45 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
               <span><b className="placar-numero">{numero(serie.mvp.pontos, 1)}</b> PTS</span>
               <span><b className="placar-numero">{numero(serie.mvp.rebotes, 1)}</b> REB</span>
               <span><b className="placar-numero">{numero(serie.mvp.assistencias, 1)}</b> AST</span>
-              <span className="rotulo">per game</span>
+              <span className="rotulo">{t("por_jogo")}</span>
             </p>
           </section>
         )}
 
         {!chances ? (
           <Aviso erro={erro} aoTentar={tentarDeNovo}>
-            Simulating 10,000 series to find out who was favored…
+            {t("simulando")}
           </Aviso>
         ) : (
           <>
-            <Zebrometro chances={chances} lado={lado} vencedor={vencedor} />
+            <Zebrometro chances={chances} lado={lado} vencedor={vencedor} t={t} />
             <div className="revelacao-grade">
-              <Distribuicao chances={chances} a={a} b={b} lado={lado} resultado={resultado} />
+              <Distribuicao chances={chances} a={a} b={b} lado={lado} resultado={resultado} t={t} />
               <section className="painel">
-                <h2 className="titulo-secao">Average score</h2>
+                <h2 className="titulo-secao">{t("placar_medio")}</h2>
                 <div className="comparacao">
                   <span className="lado-a" translate="no">{a.sigla}</span>
-                  <span>Across {numero(chances.simulacoes)} series</span>
+                  <span>{t("em_n_series", { n: numero(chances.simulacoes) })}</span>
                   <span className="lado-b" translate="no">{b.sigla}</span>
                   <b className="placar-numero">{numero(chances.media_pts_a, 1)}</b>
                   <span />
                   <b className="placar-numero">{numero(chances.media_pts_b, 1)}</b>
                   <b className="placar-numero">{numero(media("pts_a"), 1)}</b>
-                  <span>This series</span>
+                  <span>{t("esta_serie")}</span>
                   <b className="placar-numero">{numero(media("pts_b"), 1)}</b>
                 </div>
-                <p className="nota">A series lasts {numero(chances.jogos_medios, 1)} games on average.</p>
+                <p className="nota">{t("duracao_media", { n: numero(chances.jogos_medios, 1) })}</p>
               </section>
             </div>
 
             <section className="painel">
-              <h2 className="titulo-secao">How each team plays in the <span className="era-rotulo">{rotuloDaEra(serie.era)}</span></h2>
+              <h2 className="titulo-secao">{t("como_joga", { era: <span className="era-rotulo">{rotuloDaEra(serie.era)}</span> })}</h2>
               <div className="tabela-rolavel">
                 <table className="estilos">
                   <thead>
                     <tr>
                       <th scope="col">
-                        <span className="visualmente-oculto">Stat</span>
+                        <span className="visualmente-oculto">{t("estatistica")}</span>
                       </th>
                       <th scope="col" className="lado-a">
                         <Nome>{a.sigla}</Nome> {a.temporada}
@@ -131,9 +137,9 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
                     </tr>
                   </thead>
                   <tbody>
-                    {ESTILOS.map(([campo, nome, formato]) => (
+                    {ESTILOS.map(([campo, formato]) => (
                       <tr key={campo}>
-                        <th scope="row">{nome}</th>
+                        <th scope="row">{t(`estilo_${campo}`)}</th>
                         <td className="placar-numero">{formato(chances.estilos.a[campo])}</td>
                         <td className="placar-numero">{formato(chances.estilos.b[campo])}</td>
                       </tr>
@@ -146,7 +152,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
         )}
 
         <section className="painel">
-          <h2 className="titulo-secao">Who carried the series</h2>
+          <h2 className="titulo-secao">{t("quem_carregou")}</h2>
           <div className="lideres-serie">
             {[
               ["a", a],
@@ -154,11 +160,11 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
             ].map(([l, time]) => (
               <table key={l}>
                 <caption className={`faixa-${l}`}>
-                  <Nome>{time.sigla}</Nome> {time.temporada}, per game
+                  {t("por_jogo_do_time", { time: <><Nome>{time.sigla}</Nome> {time.temporada}</> })}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Player</th>
+                    <th scope="col">{t("jogador")}</th>
                     <th scope="col">PTS</th>
                     <th scope="col">REB</th>
                     <th scope="col">AST</th>
@@ -183,36 +189,36 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
 
         <div className="acoes acoes-fim">
           <button className="botao botao-principal" onClick={aoNovaSerie}>
-            Play again
+            {t("jogar_de_novo")}
           </button>
           <button className="botao" onClick={aoOutraEra}>
-            Play in another era
+            {t("outra_era")}
           </button>
           <button className="botao" onClick={aoTrocarTimes}>
-            Change teams
+            {t("trocar_times")}
           </button>
         </div>
       </main>
-      <Rodape>Odds from 10,000 simulated series with the same teams, era and home court.</Rodape>
+      <Rodape>{t("rodape_revelacao")}</Rodape>
     </div>
   );
 }
 
-function Zebrometro({ chances, lado, vencedor }) {
+function Zebrometro({ chances, lado, vencedor, t }) {
   const chance = lado === "a" ? chances.chance_a : chances.chance_b;
   const zebra = chance < 0.5;
   return (
     <section className={`zebrometro ${zebra ? "zebra" : "logica"}`}>
-      <p className="zebrometro-veredito">{zebra ? "Upset!" : "Chalk"}</p>
+      <p className="zebrometro-veredito">{zebra ? t("zebra") : t("logica")}</p>
       <p>
         {zebra
-          ? <>Before the series, the <Nome>{vencedor.nome}</Nome> were given only {porcento(chance)} odds.</>
-          : <>The <Nome>{vencedor.nome}</Nome> were the favorites, at {porcento(chance)}.</>}
+          ? t("era_zebra", { time: <Nome>{vencedor.nome}</Nome>, chance: porcento(chance) })
+          : t("era_favorito", { time: <Nome>{vencedor.nome}</Nome>, chance: porcento(chance) })}
       </p>
       <div
         className="medidor"
         role="img"
-        aria-label={`Each team's chance: ${porcento(chances.chance_a)} vs ${porcento(chances.chance_b)}`}
+        aria-label={t("chances", { a: porcento(chances.chance_a), b: porcento(chances.chance_b) })}
       >
         <span className="medidor-a" style={{ width: `${100 * chances.chance_a}%` }}>
           {porcento(chances.chance_a)}
@@ -223,11 +229,11 @@ function Zebrometro({ chances, lado, vencedor }) {
   );
 }
 
-function Distribuicao({ chances, a, b, lado, resultado }) {
+function Distribuicao({ chances, a, b, lado, resultado, t }) {
   const maior = Math.max(...RESULTADOS.flatMap((r) => [chances.placares.a[r], chances.placares.b[r]]));
   return (
     <section className="painel">
-      <h2 className="titulo-secao">How the series usually ends</h2>
+      <h2 className="titulo-secao">{t("como_termina")}</h2>
       <div className="distribuicao">
         {RESULTADOS.map((r) => (
           <div key={r} className="distribuicao-grupo">
@@ -248,8 +254,8 @@ function Distribuicao({ chances, a, b, lado, resultado }) {
         ))}
       </div>
       <p className="legenda">
-        <span className="ponto lado-a" /> <Nome>{a.sigla}</Nome> wins <span className="ponto lado-b" /> <Nome>{b.sigla}</Nome> wins{" "}
-        <span className="legenda-aconteceu">outlined: what happened</span>
+        <span className="ponto lado-a" /> {t("vence", { time: <Nome>{a.sigla}</Nome> })} <span className="ponto lado-b" />{" "}
+        {t("vence", { time: <Nome>{b.sigla}</Nome> })} <span className="legenda-aconteceu">{t("o_que_aconteceu")}</span>
       </p>
     </section>
   );

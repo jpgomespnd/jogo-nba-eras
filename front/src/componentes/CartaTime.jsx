@@ -1,23 +1,25 @@
 import { campanha, comSinal, numero } from "../formato.js";
+import { useTexto } from "../idioma.js";
 
 export default function CartaTime({ lado, rotulo, temporadas, temporada, times, time, aoTrocarTemporada, aoTrocarTime }) {
+  const t = useTexto();
   return (
     <section className={`carta-time lado-${lado}`} aria-label={rotulo}>
       <div className="carta-controles">
         <label>
-          Season
+          {t("temporada")}
           <select value={temporada} onChange={(e) => aoTrocarTemporada(e.target.value)}>
-            {temporadas.map((t) => (
-              <option key={t}>{t}</option>
+            {temporadas.map((temp) => (
+              <option key={temp}>{temp}</option>
             ))}
           </select>
         </label>
         <label>
-          Team
+          {t("time")}
           <select translate="no" value={time?.id ?? ""} onChange={(e) => aoTrocarTime(Number(e.target.value))} disabled={!times}>
-            {(times ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.campeao ? `${t.nome} 🏆` : t.nome}
+            {(times ?? []).map((opcao) => (
+              <option key={opcao.id} value={opcao.id}>
+                {opcao.campeao ? `${opcao.nome} 🏆` : opcao.nome}
               </option>
             ))}
           </select>
@@ -35,20 +37,19 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
                 <span className="led aceso">{time.nome}</span>
               </h2>
               <p className="carta-campanha">
-                <span className="placar-numero">{campanha(time)}</span> in {temporada}, {comSinal(time.saldo)} point
-                differential
+                {t("campanha", { campanha: <span className="placar-numero">{campanha(time)}</span>, temporada, saldo: comSinal(time.saldo) })}
               </p>
-              {time.campeao && <p className="selo-campeao">{temporada} Champions</p>}
+              {time.campeao && <p className="selo-campeao">{t("campeao", { temporada })}</p>}
             </div>
           </div>
-          <ul className="selos" aria-label="Playing style">
+          <ul className="selos" aria-label={t("estilo_de_jogo")}>
             {time.selos.length ? (
               time.selos.map((s) => <li key={s}>{s}</li>)
             ) : (
-              <li className="selo-vazio">No standout traits</li>
+              <li className="selo-vazio">{t("sem_destaques")}</li>
             )}
           </ul>
-          <p className="rotulo">Top scorers, points per game</p>
+          <p className="rotulo">{t("cestinhas")}</p>
           <ol className="cestinhas">
             {time.destaques.map((d) => (
               <li key={d.jogador}>
@@ -59,7 +60,7 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
           </ol>
         </>
       ) : (
-        <div className="carta-vazia">Loading {temporada} teams…</div>
+        <div className="carta-vazia">{t("carregando_times", { temporada })}</div>
       )}
     </section>
   );

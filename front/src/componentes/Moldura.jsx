@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { ContextoInicio } from "../navegacao.js";
+import { ContextoIdioma, IDIOMAS, useTexto } from "../idioma.js";
 import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
 
@@ -7,11 +8,27 @@ import Logo from "./Logo.jsx";
 
 function SeletorVisual() {
   const { visual, setVisual } = useContext(ContextoVisual);
+  const t = useTexto();
   return (
-    <div className="seletor-visual" role="radiogroup" aria-label="Appearance">
-      {VISUAIS.map(([valor, texto]) => (
+    <div className="seletor-visual" role="radiogroup" aria-label={t("aparencia")}>
+      {VISUAIS.map((valor) => (
         <button key={valor} role="radio" aria-checked={visual === valor} onClick={() => setVisual(valor)}>
-          {texto}
+          {t(`visual_${valor}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// EN | PT: troca todos os textos do site, inclusive a narração e as manchetes que vêm da API.
+function SeletorIdioma() {
+  const { idioma, setIdioma } = useContext(ContextoIdioma);
+  const t = useTexto();
+  return (
+    <div className="seletor-visual seletor-idioma" role="radiogroup" aria-label={t("idioma")}>
+      {IDIOMAS.map(([valor, sigla]) => (
+        <button key={valor} role="radio" aria-checked={idioma === valor} lang={valor} onClick={() => setIdioma(valor)}>
+          {sigla}
         </button>
       ))}
     </div>
@@ -20,6 +37,7 @@ function SeletorVisual() {
 
 export function Topo({ children }) {
   const irParaInicio = useContext(ContextoInicio);
+  const t = useTexto();
   return (
     <header className="topo">
       <div className="marca">
@@ -27,7 +45,7 @@ export function Topo({ children }) {
         <a
           className="logo-link"
           href="/"
-          aria-label="What If Hoops, back to the start"
+          aria-label={t("voltar_ao_inicio")}
           onClick={(e) => {
             if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
@@ -36,21 +54,22 @@ export function Topo({ children }) {
         >
           <Logo />
         </a>
-        <span className="ao-vivo">LIVE</span>
+        <span className="ao-vivo">{t("ao_vivo")}</span>
       </div>
       {children}
+      <SeletorIdioma />
       <SeletorVisual />
     </header>
   );
 }
 
 export function Rodape({ children }) {
+  const t = useTexto();
   return (
     <footer className="rodape">
       <p>{children}</p>
       <p className="rodape-marca">
-        <span className="rodape-slogan">Any team. Any era. Best of 7.</span> <span translate="no">What If Hoops</span> is an unofficial project, not
-        affiliated with the NBA.
+        <span className="rodape-slogan">{t("slogan")}</span> <span translate="no">What If Hoops</span> {t("nao_oficial")}
       </p>
     </footer>
   );
@@ -62,6 +81,7 @@ const ESPERA_PARA_EXPLICAR = 4000;
 
 function Carregando({ children }) {
   const [demorando, setDemorando] = useState(false);
+  const t = useTexto();
   useEffect(() => {
     const relogio = setTimeout(() => setDemorando(true), ESPERA_PARA_EXPLICAR);
     return () => clearTimeout(relogio);
@@ -70,27 +90,25 @@ function Carregando({ children }) {
     <div className="aviso carregando" role="status">
       {children}
       {demorando && (
-        <p className="aviso-espera">Waking up the simulator. After a quiet spell this can take up to a minute.</p>
+        <p className="aviso-espera">{t("acordando")}</p>
       )}
     </div>
   );
 }
 
 export function Aviso({ erro, aoTentar, children }) {
+  const t = useTexto();
   if (erro) {
     return (
       <div className="aviso" role="alert">
         {import.meta.env.DEV ? (
-          <p>
-            The API didn't respond ({erro}). Make sure it is running with{" "}
-            <code>.venv\Scripts\uvicorn --app-dir scripts api:app --reload</code> and try again.
-          </p>
+          <p>{t("api_local", { erro, comando: <code>.venv\Scripts\uvicorn --app-dir scripts api:app --reload</code> })}</p>
         ) : (
-          <p>Couldn't reach the simulator ({erro}). Give it a moment and try again.</p>
+          <p>{t("sem_resposta", { erro })}</p>
         )}
         {aoTentar && (
           <button className="botao" onClick={aoTentar}>
-            Try again
+            {t("tentar_de_novo")}
           </button>
         )}
       </div>

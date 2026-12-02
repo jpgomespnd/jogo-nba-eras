@@ -39,6 +39,22 @@ def test_eras(cliente):
     assert eras[0]["volume_de_3"] < eras[-1]["volume_de_3"]
 
 
+def test_textos_em_portugues(cliente):
+    eras = cliente.get("/eras", params={"idioma": "pt"}).json()
+    assert eras[0]["rotulo"] == "Anos 90" and "arremesso" in eras[0]["descricao"]
+    selos = {s for t in cliente.get("/times", params={"temporada": "2016-17", "idioma": "pt"}).json() for s in t["selos"]}
+    assert "Ataque de elite" in selos and "Elite offense" not in selos
+    en = cliente.post("/serie", json=CONFRONTO).json()
+    pt = cliente.post("/serie", json={**CONFRONTO, "idioma": "pt"}).json()
+    assert [(j["pts_a"], j["pts_b"]) for j in pt["jogos"]] == [(j["pts_a"], j["pts_b"]) for j in en["jogos"]]
+    assert "vence o jogo 1" in pt["jogos"][0]["manchete"]
+
+
+def test_idioma_desconhecido_da_422(cliente):
+    assert cliente.get("/eras", params={"idioma": "es"}).status_code == 422
+    assert cliente.post("/serie", json={**CONFRONTO, "idioma": "es"}).status_code == 422
+
+
 def test_serie_termina_quando_alguem_faz_4(cliente):
     serie = cliente.post("/serie", json=CONFRONTO).json()
     jogos = serie["jogos"]

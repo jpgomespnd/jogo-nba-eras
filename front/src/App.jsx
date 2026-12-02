@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { temaDaEra } from "./formato.js";
+import { temaDaEra, usarIdioma } from "./formato.js";
+import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Escolha from "./telas/Escolha.jsx";
 import Revelacao from "./telas/Revelacao.jsx";
 import { ContextoInicio } from "./navegacao.js";
@@ -20,6 +21,8 @@ export default function App() {
   const [serie, setSerie] = useState(null);
   const [focarEra, setFocarEra] = useState(false);
   const [visual, setVisual] = useState(visualSalvo);
+  const [idioma, setIdioma] = useState(idiomaSalvo);
+  usarIdioma(idioma);
 
   // A interface veste a era escolhida, já na tela de escolha, a não ser que o visual seja escuro ou claro.
   const tema = visual === "era" ? temaDaEra(escolha.era) : visual;
@@ -27,6 +30,11 @@ export default function App() {
     document.documentElement.dataset.era = tema;
     salvarVisual(visual);
   }, [tema, visual]);
+
+  useEffect(() => {
+    document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
+    salvarIdioma(idioma);
+  }, [idioma]);
 
   function irPara(proxima, era = false) {
     setFocarEra(era);
@@ -53,7 +61,7 @@ export default function App() {
     pagina = (
       <Serie
         key={semente}
-        pedido={{ ...confronto, semente }}
+        pedido={{ ...confronto, semente, idioma }}
         aoTerminar={(s) => {
           setSerie(s);
           irPara("revelacao");
@@ -77,8 +85,10 @@ export default function App() {
   }
 
   return (
-    <ContextoVisual value={{ visual, tema, setVisual }}>
-      <ContextoInicio value={() => irPara("escolha")}>{pagina}</ContextoInicio>
-    </ContextoVisual>
+    <ContextoIdioma value={{ idioma, setIdioma }}>
+      <ContextoVisual value={{ visual, tema, setVisual }}>
+        <ContextoInicio value={() => irPara("escolha")}>{pagina}</ContextoInicio>
+      </ContextoVisual>
+    </ContextoIdioma>
   );
 }

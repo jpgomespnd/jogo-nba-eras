@@ -1584,9 +1584,27 @@ button.mini:hover {
     width: 28px;
   }
 
-  /* Topo: logo e visual na primeira linha; o confronto e "Change teams" na segunda, menores. */
+  /* Topo: logo, idioma e visual na primeira linha; o confronto e "Change teams" na segunda, menores. */
+  .topo {
+    column-gap: 10px;
+  }
+
   .topo .seletor-visual {
     order: 1;
+  }
+
+  .topo .seletor-idioma {
+    margin-left: auto;
+  }
+
+  .topo .seletor-idioma + .seletor-visual {
+    margin-left: 0;
+  }
+
+  .topo .seletor-visual button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
   }
 
   .topo-info {

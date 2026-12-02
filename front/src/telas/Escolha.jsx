@@ -4,17 +4,19 @@ import CartaTime from "../componentes/CartaTime.jsx";
 import { Nome } from "../componentes/Nome.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { numero, porcento, rotuloDaEra } from "../formato.js";
+import { useIdioma, useTexto } from "../idioma.js";
 import { useCoresDosTimes } from "../visual.js";
 
-// Os times de cada temporada são pedidos uma vez só.
+// Os times de cada temporada são pedidos uma vez só por idioma (os selos de estilo vêm traduzidos).
 const timesPorTemporada = new Map();
-function buscarTimes(temporada) {
-  if (!timesPorTemporada.has(temporada)) {
-    const pedido = api.times(temporada);
-    pedido.catch(() => timesPorTemporada.delete(temporada));
-    timesPorTemporada.set(temporada, pedido);
+function buscarTimes(temporada, idioma) {
+  const chave = `${temporada}|${idioma}`;
+  if (!timesPorTemporada.has(chave)) {
+    const pedido = api.times(temporada, idioma);
+    pedido.catch(() => timesPorTemporada.delete(chave));
+    timesPorTemporada.set(chave, pedido);
   }
-  return timesPorTemporada.get(temporada);
+  return timesPorTemporada.get(chave);
 }
 
 const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
@@ -26,23 +28,25 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
   const secaoEras = useRef(null);
+  const idioma = useIdioma();
+  const t = useTexto();
 
   useEffect(() => {
-    Promise.all([api.temporadas(), api.eras()])
+    Promise.all([api.temporadas(), api.eras(idioma)])
       .then(([t, e]) => {
         setTemporadas(t);
         setEras(e);
       })
       .catch((e) => setErro(e.message));
-  }, [tentativa]);
+  }, [tentativa, idioma]);
 
   useEffect(() => {
     for (const temporada of [escolha.a.temporada, escolha.b.temporada]) {
-      buscarTimes(temporada)
+      buscarTimes(temporada, idioma)
         .then((lista) => setTimes((atual) => ({ ...atual, [temporada]: lista })))
         .catch((e) => setErro(e.message));
     }
-  }, [escolha.a.temporada, escolha.b.temporada, tentativa]);
+  }, [escolha.a.temporada, escolha.b.temporada, tentativa, idioma]);
 
   useEffect(() => {
     if (focarEra && eras.length) secaoEras.current?.scrollIntoView({ block: "center" });
@@ -54,7 +58,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   const cores = useCoresDosTimes(timeA && { id: timeA.id, temporada: escolha.a.temporada }, timeB && { id: timeB.id, temporada: escolha.b.temporada });
 
   function trocarTemporada(lado, temporada) {
-    buscarTimes(temporada).then((lista) => {
+    buscarTimes(temporada, idioma).then((lista) => {
       const mesmo = lista.find((t) => t.id === escolha[lado].id);
       setEscolha((e) => ({ ...e, [lado]: { temporada, id: (mesmo ?? lista[0]).id } }));
     });
@@ -64,7 +68,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     const sorteio = {};
     for (const lado of ["a", "b"]) {
       const temporada = sortear(temporadas);
-      sorteio[lado] = { temporada, id: sortear(await buscarTimes(temporada)).id };
+      sorteio[lado] = { temporada, id: sortear(await buscarTimes(temporada, idioma)).id };
     }
     setEscolha((e) => ({ ...e, ...sorteio }));
   }
@@ -78,7 +82,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
             setErro(null);
             setTentativa((n) => n + 1);
           }}>
-            Loading seasons and eras…
+            {t("carregando_temporadas")}
           </Aviso>
         </main>
       </div>
@@ -86,8 +90,8 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   }
 
   const cartas = [
-    ["a", "Team A", timeA],
-    ["b", "Team B", timeB],
+    ["a", t("time_a"), timeA],
+    ["b", t("time_b"), timeB],
   ].map(([lado, rotulo, time]) => (
     <CartaTime
       key={lado}
@@ -117,21 +121,21 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   }
 
   const opcoesDeMando = [
-    ["a", timeA ? <><Nome>{timeA.sigla}</Nome> {escolha.a.temporada}</> : "Team A"],
-    ["b", timeB ? <><Nome>{timeB.sigla}</Nome> {escolha.b.temporada}</> : "Team B"],
-    ["neutro", "Neutral court"],
+    ["a", timeA ? <><Nome>{timeA.sigla}</Nome> {escolha.a.temporada}</> : t("time_a")],
+    ["b", timeB ? <><Nome>{timeB.sigla}</Nome> {escolha.b.temporada}</> : t("time_b")],
+    ["neutro", t("quadra_neutra")],
   ];
 
   return (
     <div className="tela" style={cores}>
       <Topo>
-        <span className="topo-info">Best-of-7 series across eras</span>
+        <span className="topo-info">{t("subtitulo_escolha")}</span>
       </Topo>
       <main className="conteudo escolha">
         <section className="era-heroi" ref={secaoEras} aria-labelledby="titulo-era">
-          <h1 className="chamada-titulo">The series that never happened.</h1>
+          <h1 className="chamada-titulo">{t("chamada")}</h1>
           <p className="era-heroi-kicker" id="titulo-era">
-            Pick the era the series is played in
+            {t("escolha_a_era")}
           </p>
           <p className="era-heroi-nome era-rotulo" aria-live="polite">
             {rotuloDaEra(escolha.era)}
@@ -141,10 +145,10 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
               <p className="era-heroi-descricao">{eraAtual.descricao}</p>
               <ul className="era-heroi-chips">
                 <li>
-                  <b className="placar-numero">{numero(eraAtual.ritmo, 1)}</b> possessions per game
+                  {t("posses_por_jogo", { n: <b className="placar-numero">{numero(eraAtual.ritmo, 1)}</b> })}
                 </li>
                 <li>
-                  <b className="placar-numero">{porcento(eraAtual.volume_de_3)}</b> of shots are 3s
+                  {t("arremessos_de_3", { n: <b className="placar-numero">{porcento(eraAtual.volume_de_3)}</b> })}
                 </li>
               </ul>
             </>
@@ -176,14 +180,14 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
           {cartas[0]}
           <div className="versus" aria-hidden="true">
             <span>vs</span>
-            <small>Best of 7</small>
+            <small>{t("melhor_de_7")}</small>
           </div>
           {cartas[1]}
         </div>
 
         <div className="rodape-escolha">
           <fieldset className="mando">
-            <legend className="titulo-secao">Home court</legend>
+            <legend className="titulo-secao">{t("mando")}</legend>
             <div className="mando-opcoes">
               {opcoesDeMando.map(([valor, texto]) => (
                 <label key={valor} className="mando-opcao">
@@ -201,15 +205,15 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
           </fieldset>
           <div className="acoes">
             <button className="botao" onClick={sortearTimes}>
-              Random teams
+              {t("times_aleatorios")}
             </button>
             <button className="botao botao-principal" onClick={aoComecar} disabled={!timeA || !timeB}>
-              Start the series
+              {t("comecar_serie")}
             </button>
           </div>
         </div>
       </main>
-      <Rodape>Each team's odds are revealed only when the series ends.</Rodape>
+      <Rodape>{t("rodape_escolha")}</Rodape>
     </div>
   );
 }

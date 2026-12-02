@@ -7,6 +7,7 @@ import { Nome, NomesDaSerie } from "../componentes/Nome.jsx";
 import MiniCartoes from "../componentes/MiniCartoes.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { rotuloDaEra } from "../formato.js";
+import { useTexto } from "../idioma.js";
 import { useCoresDosTimes } from "../visual.js";
 
 const PAUSA_DO_AUTOMATICO = 2200;
@@ -30,6 +31,7 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   const [automatico, setAutomatico] = useState(false);
   // Índice do jogo com o box score aberto no pop-up.
   const [box, setBox] = useState(null);
+  const t = useTexto();
 
   // Uma série nova (outra semente) remonta a tela pelo key no App, então o estado já começa zerado.
   const { dados: serie, erro, tentarDeNovo } = usePedido(api.serie, JSON.stringify(pedido));
@@ -72,7 +74,7 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
             erro={erro}
             aoTentar={tentarDeNovo}
           >
-            Setting up the series in the {rotuloDaEra(pedido.era)}…
+            {t("montando_serie", { era: rotuloDaEra(pedido.era) })}
           </Aviso>
         </main>
       </div>
@@ -83,12 +85,12 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   const ultimo = serie.jogos[revelados - 1];
   const vitorias = { a: ultimo?.vitorias_a ?? 0, b: ultimo?.vitorias_b ?? 0 };
   const narrando = final?.modo === "narrar";
-  let situacao = "Series tied 0-0";
+  let situacao = t("serie_empatada", { a: 0, b: 0 });
   const lider = <Nome>{vitorias.a > vitorias.b ? a.sigla : b.sigla}</Nome>;
-  if (terminou) situacao = <>{lider} wins the series 4-{Math.min(vitorias.a, vitorias.b)}</>;
+  if (terminou) situacao = t("vence_serie", { lider, b: Math.min(vitorias.a, vitorias.b) });
   else if (vitorias.a !== vitorias.b)
-    situacao = <>{lider} leads {Math.max(vitorias.a, vitorias.b)}-{Math.min(vitorias.a, vitorias.b)}</>;
-  else if (revelados) situacao = `Series tied ${vitorias.a}-${vitorias.b}`;
+    situacao = t("lidera", { lider, a: Math.max(vitorias.a, vitorias.b), b: Math.min(vitorias.a, vitorias.b) });
+  else if (revelados) situacao = t("serie_empatada", { a: vitorias.a, b: vitorias.b });
 
   let palco;
   if (narrando) palco = <FinalNarrado key={final.indice} jogo={serie.jogos[final.indice]} serie={serie} aoTerminar={terminarFinal} />;
@@ -102,7 +104,7 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
           <Nome>{a.nome}</Nome> {a.temporada} vs <Nome>{b.nome}</Nome> {b.temporada}
         </p>
         <p>
-          Up to seven games, played under {rotuloDaEra(serie.era)} conditions. The series starts when you say so.
+          {t("ate_sete_jogos", { era: rotuloDaEra(serie.era) })}
         </p>
       </div>
     );
@@ -115,7 +117,7 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
             <Nome>{a.sigla}</Nome> {a.temporada} vs <Nome>{b.sigla}</Nome> {b.temporada} · {rotuloDaEra(serie.era)}
           </span>
           <button className="botao botao-discreto" onClick={aoTrocarTimes}>
-            Change teams
+            {t("trocar_times")}
           </button>
         </Topo>
 
@@ -144,26 +146,26 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
 
           <div className="serie-corpo">
             {palco}
-            <aside className="controles" aria-label="Series controls">
+            <aside className="controles" aria-label={t("controles")}>
               {terminou ? (
                 <button className="botao botao-principal" onClick={() => aoTerminar(serie)}>
-                  Reveal the odds
+                  {t("revelar")}
                 </button>
               ) : (
                 <>
                   <button className="botao botao-principal" onClick={() => avancar(false)} disabled={automatico || !!final}>
-                    {revelados ? "Next game" : "Start the series"}
+                    {revelados ? t("proximo_jogo") : t("comecar_serie")}
                   </button>
                   <button className="botao" onClick={() => setAutomatico((v) => !v)} disabled={!!final} aria-pressed={automatico}>
-                    {automatico ? "Stop autoplay" : "Autoplay"}
+                    {automatico ? t("parar_automatico") : t("automatico")}
                   </button>
                   <button className="botao" onClick={() => mostrar(total - 1)} disabled={narrando}>
-                    Skip to the end
+                    {t("pular_para_o_fim")}
                   </button>
                 </>
               )}
               <button className="botao" onClick={aoNovaSerie}>
-                Play again
+                {t("jogar_de_novo")}
               </button>
             </aside>
           </div>
@@ -180,7 +182,7 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
           />
         )}
 
-        <Rodape>One possible series; playing again gives a different one.</Rodape>
+        <Rodape>{t("rodape_serie")}</Rodape>
       </div>
     </NomesDaSerie>
   );

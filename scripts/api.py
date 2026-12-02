@@ -33,8 +33,9 @@ from banco import conectar_leitura
 from confronto import (carregar_elenco, estilo_na_era, mvp_da_serie, narrar_serie, preparar, siglas_do_confronto,
                        simular_confronto)
 from elenco import carregar_somas, rotacao
-from eras import DESCRICOES_EN, ERAS, ROTULOS_EN, ambiente, carregar
+from eras import ERAS, ambiente, carregar
 from series_reais import campeoes, montar_series
+from textos import DESCRICOES_ERAS, ESTILOS, IDIOMAS, ROTULOS_ERAS
 
 SIMULACOES = 10000
 PRODUCAO = os.environ.get("AMBIENTE", "").lower() == "producao"
@@ -51,21 +52,21 @@ ROTAS_PESADAS = {"/serie", "/revelar"}
 # Simulações ao mesmo tempo: no plano grátis há um décimo de CPU, então mais que isso só enfileira.
 SIMULACOES_SIMULTANEAS = threading.BoundedSemaphore(int(os.environ.get("SIMULACOES_SIMULTANEAS", 2)))
 ESPERA_MAXIMA = 60
-# Selos de estilo: coluna, sentido (+1 = acima da média é bom) e texto. Entram os desvios de 1 espalhamento ou mais.
+# Selos de estilo: coluna, sentido (+1 = acima da média é bom) e chave do texto (em textos.ESTILOS). Entram os desvios de 1 espalhamento ou mais.
 SELOS = [
-    ("rel_ortg", 1, "Elite offense"),
-    ("rel_drtg", -1, "Elite defense"),
-    ("rel_fg3a_rate", 1, "Three-point bombers"),
-    ("rel_fg3_pct", 1, "Deadly from deep"),
-    ("rel_orb_pct", 1, "Owns the offensive glass"),
-    ("rel_drb_pct", 1, "Locks down the defensive glass"),
-    ("rel_pace", 1, "Run and gun"),
-    ("rel_pace", -1, "Grind-it-out pace"),
-    ("rel_tov_pct", -1, "Takes care of the ball"),
-    ("rel_opp_tov_pct", 1, "Ball-hawking defense"),
-    ("rel_fta_rate", 1, "Lives at the free-throw line"),
-    ("rel_opp_fg2_pct", -1, "Wall in the paint"),
-    ("rel_opp_fg3_pct", -1, "Shuts down the arc"),
+    ("rel_ortg", 1, "ataque"),
+    ("rel_drtg", -1, "defesa"),
+    ("rel_fg3a_rate", 1, "volume_3"),
+    ("rel_fg3_pct", 1, "mira_3"),
+    ("rel_orb_pct", 1, "rebote_of"),
+    ("rel_drb_pct", 1, "rebote_def"),
+    ("rel_pace", 1, "correria"),
+    ("rel_pace", -1, "cadencia"),
+    ("rel_tov_pct", -1, "cuida"),
+    ("rel_opp_tov_pct", 1, "rouba"),
+    ("rel_fta_rate", 1, "linha"),
+    ("rel_opp_fg2_pct", -1, "garrafao"),
+    ("rel_opp_fg3_pct", -1, "perimetro"),
 ]
 MAXIMO_SELOS = 3
 DADOS = {}
@@ -153,6 +154,7 @@ app.add_middleware(CORSMiddleware, allow_origins=ORIGENS_DO_FRONT, allow_methods
                    allow_headers=["Content-Type"], max_age=86400)
 
 Temporada = Annotated[str, Field(pattern=r"^\d{4}-\d{2}$", examples=["2009-10"])]
+Idioma = Literal[IDIOMAS]
 TimeId = Annotated[int, Field(ge=1, le=2**31 - 1, description="team_id, como vem de /times", examples=[1610612747])]
 
 
@@ -170,6 +172,7 @@ class Confronto(BaseModel):
 
 class PedidoSerie(Confronto):
     semente: int = Field(default=0, ge=0, le=2**31 - 1, description="A mesma semente devolve a mesma série")
+    idioma: Idioma = "en"
 
 
 def nativo(valor):
@@ -243,13 +246,13 @@ def somas_da_temporada(temporada):
         conexao.close()
 
 
-def selos(time, da_temporada):
+def selos(time, da_temporada, idioma):
     escores = []
-    for coluna, sentido, texto in SELOS:
+    for coluna, sentido, chave in SELOS:
         z = sentido * (time[coluna] - da_temporada[coluna].mean()) / da_temporada[coluna].std()
         if z >= 1:
-            escores.append((z, texto))
-    return [texto for _, texto in sorted(escores, reverse=True)[:MAXIMO_SELOS]]
+            escores.append((z, chave))
+    return [ESTILOS[idioma][chave] for _, chave in sorted(escores, reverse=True)[:MAXIMO_SELOS]]
 
 
 @app.get("/saude")
@@ -271,7 +274,7 @@ def temporadas():
 
 
 @lru_cache(maxsize=None)
-def times_da_temporada(temporada):
+def times_da_temporada(temporada, idioma):
     da_temporada = DADOS["times"].loc[temporada]
     somas = somas_da_temporada(temporada)
     resposta = []
@@ -282,26 +285,26 @@ def times_da_temporada(temporada):
             "vitorias": time.vitorias, "derrotas": time.jogos - time.vitorias,
             "saldo": round(float(time.net), 1), "forca": round(float(time.forca), 1),
             "campeao": (temporada, team_id) in DADOS["campeoes"],
-            "selos": selos(time, da_temporada),
+            "selos": selos(time, da_temporada, idioma),
             "destaques": [{"jogador": n, "pontos_por_jogo": round(float(p), 1)} for n, p in zip(rot.player_name, rot.ppg)],
         })
     return em_json(resposta)
 
 
 @app.get("/times")
-def times(temporada: Annotated[str, Query(max_length=7, examples=["2016-17"])]):
+def times(temporada: Annotated[str, Query(max_length=7, examples=["2016-17"])], idioma: Idioma = "en"):
     if temporada not in DADOS["liga"].index:
         raise HTTPException(404, f"Season '{temporada}' not found")
-    return resposta_json(times_da_temporada(temporada))
+    return resposta_json(times_da_temporada(temporada, idioma))
 
 
 @app.get("/eras")
-def eras():
+def eras(idioma: Idioma = "en"):
     resposta = []
     for nome, (inicio, fim) in ERAS.items():
         liga, _ = ambiente(DADOS, nome)
         resposta.append({
-            "nome": nome, "rotulo": ROTULOS_EN[nome], "descricao": DESCRICOES_EN[nome], "inicio": inicio, "fim": fim,
+            "nome": nome, "rotulo": ROTULOS_ERAS[idioma][nome], "descricao": DESCRICOES_ERAS[idioma][nome], "inicio": inicio, "fim": fim,
             "ritmo": round(float(liga.pace), 1), "volume_de_3": round(float(liga.fg3a_rate), 3),
             "pontos_por_arremesso_de_2": round(float(2 * liga.fg2_pct), 2),
             "pontos_por_arremesso_de_3": round(float(3 * liga.fg3_pct), 2),
@@ -327,11 +330,11 @@ def chave(pedido):
 
 
 @lru_cache(maxsize=64)
-def serie_pronta(temporada_a, time_a, temporada_b, time_b, era, mando, semente):
+def serie_pronta(temporada_a, time_a, temporada_b, time_b, era, mando, semente, idioma):
     a, b = DADOS["times"].loc[(temporada_a, time_a)], DADOS["times"].loc[(temporada_b, time_b)]
     sigla_a, sigla_b = siglas_do_confronto(a, b)
     elencos = (elenco(temporada_a, time_a), elenco(temporada_b, time_b))
-    jogos = narrar_serie(DADOS, a, b, era, elencos, mando, (sigla_a, sigla_b), seed=semente)
+    jogos = narrar_serie(DADOS, a, b, era, elencos, mando, (sigla_a, sigla_b), seed=semente, idioma=idioma)
     a_venceu = jogos[-1]["vitorias_a"] == 4
     return em_json({
         "time_a": resumo_do_time(a, sigla_a), "time_b": resumo_do_time(b, sigla_b),

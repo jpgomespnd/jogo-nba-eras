@@ -141,6 +141,19 @@ def test_serie_narrada_termina_com_4_vitorias(dados, elenco, mando):
     assert mvp_da_serie(jogos, a_venceu)["jogador"] in set(ultimo["box_a" if a_venceu else "box_b"].Jogador)
 
 
+def test_idioma_muda_os_textos_e_nao_muda_o_jogo(dados, elenco):
+    escalacao, taxas = elenco
+    elencos = (({"playoffs": escalacao, "decisivo": escalacao}, taxas),) * 2
+    times = dados["times"].loc[GSW], dados["times"].loc[CHI]
+    en, pt = (narrar_serie(dados, *times, "anos 2010", elencos, "a", ("GSW", "CHI"), seed=2, idioma=i) for i in ("en", "pt"))
+    assert [(j["pts_a"], j["pts_b"]) for j in en] == [(j["pts_a"], j["pts_b"]) for j in pt]
+    assert " win Game 1" in en[0]["manchete"] and "vence o jogo 1" in pt[0]["manchete"]
+    textos_pt = " ".join(lance["texto"] for lance in pt[0]["lances"])
+    assert "acerta" in textos_pt and "makes" not in textos_pt
+    # O autor de cada cesta fica no lance, para achar a cesta decisiva sem depender do idioma.
+    assert all(lance["autor"] for lance in pt[0]["lances"] if lance["pontos"])
+
+
 def test_mvp_e_do_campeao_e_pesa_eficiencia():
     def linha(jogador, pts, arr, reb=5, ast=3):
         return {"Jogador": jogador, "PTS": pts, "REB": reb, "AST": ast, "ROB": 1, "TOC": 0, "ERR": 2, "FAL": 2,

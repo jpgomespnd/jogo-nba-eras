@@ -25,6 +25,15 @@ def cliente():
         yield c
 
 
+@pytest.fixture(autouse=True)
+def limite_zerado(request):
+    """Cada teste da API começa com o limite de pedidos zerado: a suíte inteira passa das 20 simulações por minuto."""
+    if "cliente" in request.fixturenames:
+        import api
+
+        api.LIMITE.contagens.clear()
+
+
 @pytest.fixture(scope="session")
 def dados_reais():
     if not CAMINHO_BANCO.exists():

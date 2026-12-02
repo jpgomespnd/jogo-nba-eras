@@ -2,11 +2,7 @@ import { createContext, useContext, useMemo } from "react";
 import { coresDoConfronto } from "./cores.js";
 
 // Visual da interface: "claro" e "escuro" são a identidade What If Hoops; "era" veste a era escolhida.
-export const VISUAIS = [
-  ["claro", "Light"],
-  ["escuro", "Dark"],
-  ["era", "Era style"],
-];
+export const VISUAIS = ["claro", "escuro", "era"];
 
 const PADRAO = "claro";
 
@@ -15,7 +11,7 @@ const CHAVE = "jogo-nba-eras:visual";
 export function visualSalvo() {
   try {
     const salvo = localStorage.getItem(CHAVE);
-    return VISUAIS.some(([v]) => v === salvo) ? salvo : PADRAO;
+    return VISUAIS.includes(salvo) ? salvo : PADRAO;
   } catch {
     return PADRAO;
   }

@@ -1,35 +1,37 @@
 import { useEffect, useRef, useState } from "react";
+import { useTexto } from "../idioma.js";
 import { Nome, Texto } from "./Nome.jsx";
 
 const VELOCIDADES = [1, 2, 4, 8];
 const QUARTO = 720;
 const PRORROGACAO = 300;
 
-// Relógio de jogo a partir do segundo corrido: quanto falta no período e qual é ele.
-function relogio(segundo) {
+// Relógio de jogo a partir do segundo corrido: quanto falta no período e qual é ele (no idioma de t).
+function relogio(segundo, t) {
   const regulamentar = 4 * QUARTO;
   let fim, periodo;
   if (segundo <= regulamentar) {
     const quarto = Math.max(1, Math.ceil(segundo / QUARTO));
     fim = quarto * QUARTO;
-    periodo = `Q${quarto}`;
+    periodo = t("quarto", { n: quarto });
   } else {
     const extra = Math.ceil((segundo - regulamentar) / PRORROGACAO);
     fim = regulamentar + extra * PRORROGACAO;
-    periodo = extra === 1 ? "OT" : `${extra}OT`;
+    periodo = extra === 1 ? t("prorrogacao") : t("prorrogacoes", { n: extra });
   }
   const resto = Math.max(0, Math.floor(fim - segundo));
   return { periodo, tempo: `${Math.floor(resto / 60)}:${String(resto % 60).padStart(2, "0")}` };
 }
 
-function placarAntesDoFinal(jogo) {
+function placarAntesDoFinal(jogo, t) {
   const lance = jogo.lances[jogo.inicio_do_final - 1] ?? { pts_a: 0, pts_b: 0, segundo: 0 };
-  return { ...lance, ...relogio(lance.segundo) };
+  return { ...lance, ...relogio(lance.segundo, t) };
 }
 
 export function EscolhaDoFinal({ jogo, serie, aoAcompanhar, aoSimular }) {
   const caixa = useRef(null);
-  const antes = placarAntesDoFinal(jogo);
+  const t = useTexto();
+  const antes = placarAntesDoFinal(jogo, t);
 
   useEffect(() => {
     const dialogo = caixa.current;
@@ -39,19 +41,19 @@ export function EscolhaDoFinal({ jogo, serie, aoAcompanhar, aoSimular }) {
 
   return (
     <dialog ref={caixa} className="dialogo" aria-labelledby="titulo-final" onCancel={(e) => e.preventDefault()}>
-      <h2 id="titulo-final">Game {jogo.numero} is coming down to the wire</h2>
+      <h2 id="titulo-final">{t("final_apertado", { n: jogo.numero })}</h2>
       <p className="dialogo-placar placar-numero">
         <Nome>{serie.time_a.sigla}</Nome> {antes.pts_a}–{antes.pts_b} <Nome>{serie.time_b.sigla}</Nome>
       </p>
       <p>
-        {antes.tempo} left in {antes.periodo}. How do you want to see the finish?
+        {t("falta_no_periodo", { tempo: antes.tempo, periodo: antes.periodo })}
       </p>
       <div className="acoes">
         <button className="botao botao-principal" onClick={aoAcompanhar} autoFocus>
-          Watch play by play
+          {t("acompanhar")}
         </button>
         <button className="botao" onClick={aoSimular}>
-          Simulate to the end
+          {t("simular_ate_o_fim")}
         </button>
       </div>
     </dialog>
@@ -59,9 +61,10 @@ export function EscolhaDoFinal({ jogo, serie, aoAcompanhar, aoSimular }) {
 }
 
 export default function FinalNarrado({ jogo, serie, aoTerminar }) {
+  const t = useTexto();
   const lances = jogo.lances.slice(jogo.inicio_do_final);
   const ultimo = lances.at(-1).segundo;
-  const [antes] = useState(() => placarAntesDoFinal(jogo));
+  const [antes] = useState(() => placarAntesDoFinal(jogo, t));
   const [segundo, setSegundo] = useState(antes.segundo);
   const [velocidade, setVelocidade] = useState(1);
 
@@ -77,14 +80,14 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
 
   const vistos = lances.filter((l) => l.segundo <= segundo);
   const placar = vistos.at(-1) ?? antes;
-  const { periodo, tempo } = relogio(Math.min(segundo, ultimo));
+  const { periodo, tempo } = relogio(Math.min(segundo, ultimo), t);
   const acabou = segundo > ultimo;
 
   return (
-    <article className="cartao-jogo final-narrado" aria-label={`Finish of game ${jogo.numero}`}>
+    <article className="cartao-jogo final-narrado" aria-label={t("final_do_jogo", { n: jogo.numero })}>
       <div className="cartao-topo">
-        <span>Game {jogo.numero} · live finish</span>
-        {jogo.decisivo && <span className="selo-decisivo">Elimination game</span>}
+        <span>{t("jogo_ao_vivo", { n: jogo.numero })}</span>
+        {jogo.decisivo && <span className="selo-decisivo">{t("jogo_decisivo")}</span>}
       </div>
 
       <div className="placar">
@@ -93,7 +96,7 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
           <span className="placar-numero placar-grande">{placar.pts_a}</span>
         </div>
         <span className="relogio">
-          <span className="placar-numero">{acabou ? "Final" : tempo}</span>
+          <span className="placar-numero">{acabou ? t("final") : tempo}</span>
           <span>{periodo}</span>
         </span>
         <div className="placar-lado lado-b">
@@ -103,7 +106,7 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
       </div>
 
       <div className="narracao-controles">
-        <div className="velocidades" role="radiogroup" aria-label="Speed">
+        <div className="velocidades" role="radiogroup" aria-label={t("velocidade")}>
           {VELOCIDADES.map((v) => (
             <button key={v} role="radio" aria-checked={velocidade === v} onClick={() => setVelocidade(v)}>
               {v}x
@@ -111,7 +114,7 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
           ))}
         </div>
         <button className="botao" onClick={aoTerminar}>
-          Skip to the end of the game
+          {t("pular_fim_do_jogo")}
         </button>
       </div>
 
