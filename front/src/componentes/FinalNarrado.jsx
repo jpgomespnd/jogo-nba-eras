@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTexto } from "../idioma.js";
+import { ComemoracaoGameWinner, DURACAO_GAME_WINNER } from "./GameWinner.jsx";
 import { Nome, Texto } from "./Nome.jsx";
 
 const VELOCIDADES = [1, 2, 4, 8];
@@ -67,21 +68,37 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
   const [antes] = useState(() => placarAntesDoFinal(jogo, t));
   const [segundo, setSegundo] = useState(antes.segundo);
   const [velocidade, setVelocidade] = useState(1);
+  // Cesta da vitória (se o jogo foi decidido no último minuto): "antes", "agora" (comemorando) ou "depois".
+  const cesta = jogo.cesta_da_vitoria;
+  const lanceDaCesta = cesta && jogo.lances[cesta.indice];
+  const lado = lanceDaCesta?.time === serie.time_a.sigla ? "a" : "b";
+  const segundoDaCesta = lanceDaCesta ? lanceDaCesta.segundo : Infinity;
+  const [comemoracao, setComemoracao] = useState("antes");
 
   // Um segundo de jogo a cada 1000/velocidade ms; trocar a velocidade não perde o ponto da narração.
+  // Na cesta da vitória o relógio para enquanto dura a comemoração.
   useEffect(() => {
+    if (comemoracao === "agora") {
+      const fimDaComemoracao = setTimeout(() => setComemoracao("depois"), DURACAO_GAME_WINNER);
+      return () => clearTimeout(fimDaComemoracao);
+    }
     if (segundo > ultimo) {
       const fim = setTimeout(aoTerminar, 1800 / velocidade);
       return () => clearTimeout(fim);
     }
-    const passo = setTimeout(() => setSegundo((s) => s + 1), 1000 / velocidade);
+    const passo = setTimeout(() => {
+      setSegundo(segundo + 1);
+      if (comemoracao === "antes" && segundo + 1 >= segundoDaCesta) setComemoracao("agora");
+    }, 1000 / velocidade);
     return () => clearTimeout(passo);
-  }, [segundo, velocidade, ultimo, aoTerminar]);
+  }, [segundo, velocidade, ultimo, aoTerminar, comemoracao, segundoDaCesta]);
 
   const vistos = lances.filter((l) => l.segundo <= segundo);
   const placar = vistos.at(-1) ?? antes;
   const { periodo, tempo } = relogio(Math.min(segundo, ultimo), t);
   const acabou = segundo > ultimo;
+  const comemorando = comemoracao === "agora";
+  const piscar = (l) => (comemorando && lado === l ? " piscando" : "");
 
   return (
     <article className="cartao-jogo final-narrado" aria-label={t("final_do_jogo", { n: jogo.numero })}>
@@ -91,7 +108,7 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
       </div>
 
       <div className="placar">
-        <div className="placar-lado lado-a">
+        <div className={`placar-lado lado-a${piscar("a")}`}>
           <span className="placar-sigla" translate="no">{serie.time_a.sigla}</span>
           <span className="placar-numero placar-grande">{placar.pts_a}</span>
         </div>
@@ -99,7 +116,7 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
           <span className="placar-numero">{acabou ? t("final") : tempo}</span>
           <span>{periodo}</span>
         </span>
-        <div className="placar-lado lado-b">
+        <div className={`placar-lado lado-b${piscar("b")}`}>
           <span className="placar-numero placar-grande">{placar.pts_b}</span>
           <span className="placar-sigla" translate="no">{serie.time_b.sigla}</span>
         </div>
@@ -136,6 +153,8 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
           ))
           .reverse()}
       </ol>
+
+      {comemorando && <ComemoracaoGameWinner cesta={cesta} lado={lado} />}
     </article>
   );
 }

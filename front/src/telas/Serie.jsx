@@ -29,6 +29,8 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   // Final em aberto: { indice, modo: "escolher" | "narrar" }.
   const [final, setFinal] = useState(null);
   const [automatico, setAutomatico] = useState(false);
+  // Jogos cujo final foi acompanhado lance a lance.
+  const [narrados, setNarrados] = useState(() => new Set());
   // Índice do jogo com o box score aberto no pop-up.
   const [box, setBox] = useState(null);
   const t = useTexto();
@@ -62,7 +64,10 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
     return () => clearTimeout(passo);
   }, [rodando, revelados, avancar]);
 
-  const terminarFinal = useCallback(() => mostrar(final.indice), [final, mostrar]);
+  const terminarFinal = useCallback(() => {
+    if (final.modo === "narrar") setNarrados((n) => new Set(n).add(final.indice));
+    mostrar(final.indice);
+  }, [final, mostrar]);
   const cores = useCoresDosTimes(serie?.time_a, serie?.time_b);
 
   if (!serie) {
@@ -95,7 +100,13 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   let palco;
   if (narrando) palco = <FinalNarrado key={final.indice} jogo={serie.jogos[final.indice]} serie={serie} aoTerminar={terminarFinal} />;
   else if (revelados) palco = (
-      <CartaoJogo key={atual} jogo={serie.jogos[atual]} serie={serie} aoAbrirBox={() => setBox(atual)} />
+      <CartaoJogo
+        key={atual}
+        jogo={serie.jogos[atual]}
+        serie={serie}
+        narrado={narrados.has(atual)}
+        aoAbrirBox={() => setBox(atual)}
+      />
     );
   else
     palco = (
@@ -167,6 +178,11 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
               <button className="botao" onClick={aoNovaSerie}>
                 {t("jogar_de_novo")}
               </button>
+              {terminou && (
+                <button className="botao" onClick={aoTrocarTimes}>
+                  {t("outro_confronto")}
+                </button>
+              )}
             </aside>
           </div>
         </main>
