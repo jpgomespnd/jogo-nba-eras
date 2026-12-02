@@ -879,6 +879,273 @@ button.mini:hover {
   border-radius: var(--raio);
 }
 
+.cartao-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Cesta da vitória: selo do cartão (com um brilho que passa uma vez). */
+.selo-game-winner {
+  position: relative;
+  overflow: hidden;
+  padding: 2px 10px;
+  background: var(--cor);
+  color: var(--sobre);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.8em;
+  border-radius: var(--raio);
+}
+
+.selo-game-winner.brilhando {
+  animation: selo-entra 400ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.selo-game-winner.brilhando::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.75) 50%, transparent 70%);
+  transform: translateX(-110%);
+  animation: brilho 900ms ease-out 350ms 1 forwards;
+}
+
+@keyframes selo-entra {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes brilho {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* Cesta da vitória no final narrado: placar pisca, letreiro entra e a bola do logo voa até a cesta.
+   Dura 2,2 s (DURACAO_GAME_WINNER em GameWinner.jsx). */
+.final-narrado {
+  position: relative;
+  overflow: hidden;
+}
+
+.placar-lado.piscando {
+  border-radius: var(--raio);
+  animation: pisca 1100ms steps(1, end);
+}
+
+@keyframes pisca {
+  0%,
+  36%,
+  72% {
+    background: color-mix(in srgb, var(--cor) 35%, transparent);
+    box-shadow: 0 0 0 3px var(--cor), 0 0 28px var(--cor);
+  }
+  18%,
+  54%,
+  90% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* A comemoração ocupa o alto do cartão (placar e primeiros lances), seja qual for a altura da lista. */
+.game-winner {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 380px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* --aro-y: altura da cesta; no celular ela sobe para não cobrir o placar, que fica em coluna. */
+.game-winner-quadra {
+  --aro-y: 26cqh;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+@media (max-width: 600px) {
+  .game-winner-quadra {
+    --aro-y: 14cqh;
+  }
+}
+
+/* O time A fica à esquerda no placar: a cesta dele fica à esquerda (a quadra é espelhada). */
+.game-winner.lado-a .game-winner-quadra {
+  transform: scaleX(-1);
+}
+
+/* A bola sai de baixo, do lado oposto, e cai na cesta: o eixo x anda reto e o y sobe e desce (parábola). */
+.game-winner-voo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: voo-x 1100ms linear 150ms both;
+}
+
+.game-winner-arco {
+  animation: voo-y 1100ms 150ms both;
+}
+
+.game-winner-bola {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.35));
+  animation: gira 1100ms linear 150ms both;
+}
+
+@keyframes voo-x {
+  from {
+    transform: translateX(8cqw);
+  }
+  to {
+    transform: translateX(86cqw);
+  }
+}
+
+@keyframes voo-y {
+  0% {
+    transform: translateY(92cqh);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.6, 1);
+  }
+  55% {
+    transform: translateY(max(2cqh, calc(var(--aro-y) - 20cqh)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  88% {
+    transform: translateY(var(--aro-y));
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(var(--aro-y) + 8cqh));
+    opacity: 0;
+  }
+}
+
+@keyframes gira {
+  to {
+    transform: rotate(540deg);
+  }
+}
+
+.game-winner-aro {
+  position: absolute;
+  left: calc(86cqw - 32px);
+  top: calc(var(--aro-y) - 4px);
+  width: 64px;
+  height: 44px;
+  overflow: visible;
+  color: #ff5a1f;
+  animation: aro 2200ms ease-out both;
+}
+
+.game-winner-aro .aro {
+  stroke: currentColor;
+  stroke-width: 5;
+  filter: drop-shadow(0 0 1px var(--texto));
+  stroke-linecap: round;
+}
+
+.game-winner-aro .rede {
+  fill: none;
+  stroke: var(--texto);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+/* A cesta aparece, balança quando a bola entra e some junto com o letreiro. */
+@keyframes aro {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  10%,
+  56% {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    transform: translateY(4px);
+  }
+  66%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.game-winner-letreiro {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 12px 24px;
+  background: var(--cor);
+  color: var(--sobre);
+  border-radius: var(--raio);
+  box-shadow: var(--relevo), 0 10px 40px rgb(0 0 0 / 0.45);
+  text-align: center;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  animation: letreiro 2200ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.game-winner-letreiro strong {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--titulo-peso);
+  font-style: var(--titulo-estilo);
+  text-transform: var(--titulo-caixa);
+  letter-spacing: var(--titulo-espaco);
+  font-size: clamp(2rem, 9vw, 3.75rem);
+  line-height: 1;
+}
+
+.game-winner-letreiro span {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+@keyframes letreiro {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-10deg) scale(2.2);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-3deg) scale(1);
+  }
+  86% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-3deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-3deg) scale(0.92);
+  }
+}
+
+/* Movimento reduzido: só o letreiro, parado (a regra geral no fim do arquivo já desliga as animações). */
+@media (prefers-reduced-motion: reduce) {
+  .game-winner-quadra {
+    display: none;
+  }
+}
+
 .placar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

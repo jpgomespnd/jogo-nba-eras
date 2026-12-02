@@ -1,3 +1,27 @@
+// A bola laranja do símbolo, centrada na origem (raio 14).
+function Gomos() {
+  return (
+    <>
+      <circle r="14" fill="#ff5a1f" />
+      <path
+        d="M-14 0 H14 M0 -14 V14 M-9 -10.5 Q-3 0 -9 10.5 M9 -10.5 Q3 0 9 10.5"
+        fill="none"
+        stroke="#0b0b0b"
+        strokeWidth="2"
+      />
+    </>
+  );
+}
+
+// Só a bola do símbolo, solta (a da animação da cesta da vitória).
+export function Bola({ className }) {
+  return (
+    <svg className={className} viewBox="-15 -15 30 30" aria-hidden="true" focusable="false">
+      <Gomos />
+    </svg>
+  );
+}
+
 // Símbolo da marca: um ponto de interrogação cujo ponto é a bola.
 // O traço usa a cor do texto (currentColor); a bola é sempre laranja.
 export function Simbolo({ className }) {
@@ -11,13 +35,7 @@ export function Simbolo({ className }) {
         strokeLinecap="butt"
       />
       <g transform="translate(32 89)">
-        <circle r="14" fill="#ff5a1f" />
-        <path
-          d="M-14 0 H14 M0 -14 V14 M-9 -10.5 Q-3 0 -9 10.5 M9 -10.5 Q3 0 9 10.5"
-          fill="none"
-          stroke="#0b0b0b"
-          strokeWidth="2"
-        />
+        <Gomos />
       </g>
     </svg>
   );

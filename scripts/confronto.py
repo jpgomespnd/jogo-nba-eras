@@ -115,23 +115,37 @@ def atuacoes(box, sigla, idioma="en"):
     return achados
 
 
-def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor, idioma="en"):
-    """Quem fez a cesta que colocou o vencedor na frente de vez, se foi no último minuto."""
+def cesta_da_vitoria(lances, a_venceu, siglas, box_vencedor):
+    """A cesta que colocou o vencedor na frente de vez, se foi no último minuto do jogo; senão None.
+
+    Devolve {"indice": posição do lance em lances, "jogador": nome completo, "relogio": tempo no período}.
+    """
     sigla_vencedor = siglas[0] if a_venceu else siglas[1]
     virada = None
-    for lance in lances:
+    for k, lance in enumerate(lances):
         lider = siglas[0] if lance["pts_a"] > lance["pts_b"] else siglas[1] if lance["pts_b"] > lance["pts_a"] else None
         if lider != sigla_vencedor:
             virada = None
         elif virada is None and lance["pontos"]:
-            virada = lance
-    fim = lances[-1]["segundo"]
-    if virada is None or fim - virada["segundo"] > 60 or not virada.get("autor"):
+            virada = k
+    if virada is None:
         return None
-    curto = virada["autor"]
+    lance = lances[virada]
+    if lances[-1]["segundo"] - lance["segundo"] > 60 or not lance.get("autor"):
+        return None
+    curto = lance["autor"]
     nome = next((n for n in box_vencedor.Jogador if n == curto or n.endswith(" " + curto)), curto)
+    return {"indice": virada, "jogador": nome, "relogio": lance["relogio"]}
+
+
+def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor, idioma="en"):
+    """Destaque de quem fez a cesta da vitória no último minuto, se houve."""
+    cesta = cesta_da_vitoria(lances, a_venceu, siglas, box_vencedor)
+    if cesta is None:
+        return None
+    sigla_vencedor = siglas[0] if a_venceu else siglas[1]
     return (0, texto(idioma, "selo_decisivo"),
-            texto(idioma, "decisivo", a=nome, sigla=sigla_vencedor, relogio=virada["relogio"]))
+            texto(idioma, "decisivo", a=cesta["jogador"], sigla=sigla_vencedor, relogio=cesta["relogio"]))
 
 
 def destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, maximo=3, idioma="en"):
@@ -230,6 +244,7 @@ def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B
                       "lances": lances, "inicio_final": inicio_do_final(lances),
                       "prorrogacoes": j["prorrogacoes"], "manchete": titulo,
                       "decisivo": decisivo, "lideres": (lideres(box_a), lideres(box_b)),
+                      "cesta_da_vitoria": cesta_da_vitoria(lances, a_venceu, siglas, box_a if a_venceu else box_b),
                       "destaques": destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, idioma=idioma)})
         if 4 in (vitorias_a, vitorias_b):
             break

@@ -187,3 +187,23 @@ def test_escolher_respeita_exclusao_e_pesos_zerados():
     assert escolher([0, 0, 0], rng) is None
     assert escolher([1, 0, 0], rng, excluir=0) is None
     assert {escolher([1, 1, 0], rng, excluir=0) for _ in range(50)} == {1}
+
+
+def test_cesta_da_vitoria_aponta_o_lance_do_destaque_decisivo(dados, elenco):
+    escalacao, taxas = elenco
+    elencos = (({"playoffs": escalacao, "decisivo": escalacao}, taxas),) * 2
+    times = dados["times"].loc[GSW], dados["times"].loc[CHI]
+    jogos = [j for seed in range(6) for j in narrar_serie(dados, *times, "anos 2010", elencos, "a", ("GSW", "CHI"), seed=seed)]
+    com_cesta = [j for j in jogos if j["cesta_da_vitoria"]]
+    assert com_cesta, "nenhum jogo decidido no último minuto nessas sementes"
+    for j in jogos:
+        cesta = j["cesta_da_vitoria"]
+        tem_destaque = any(selo == "clutch" for selo, _ in j["destaques"])
+        # O destaque pode ficar de fora só se já houver três mais importantes; a cesta sempre aparece.
+        assert not tem_destaque or cesta
+        if cesta:
+            lance = j["lances"][cesta["indice"]]
+            vencedor = "GSW" if j["pts_a"] > j["pts_b"] else "CHI"
+            assert lance["pontos"] and lance["time"] == vencedor
+            assert j["lances"][-1]["segundo"] - lance["segundo"] <= 60
+            assert cesta["relogio"] == lance["relogio"]
