@@ -103,7 +103,7 @@ const TEXTOS = {
     letreiro_empate: "Tied at the buzzer",
     letreiro_prorrogacao: "Overtime",
     letreiro_prorrogacoes: "Overtime {n}",
-    letreiro_serie: "win the series",
+    letreiro_serie: "wins the series",
     selo_game_winner: "Game winner",
     selo_clutch: "Clutch",
     cesta_quem: "{jogador} with {tempo} left",

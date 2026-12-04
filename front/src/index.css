@@ -1287,7 +1287,7 @@ button.mini:hover {
   place-items: center;
   padding: 16px;
   pointer-events: none;
-  background: radial-gradient(circle at center, color-mix(in srgb, var(--cor) 40%, transparent), transparent 70%);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--camisa) 45%, transparent), transparent 70%);
   animation: serie-fundo 3400ms ease-out both;
 }
 
@@ -1313,8 +1313,10 @@ button.mini:hover {
   max-width: min(92vw, 640px);
   margin: 0;
   padding: 18px 32px 20px;
-  background: var(--cor);
-  color: var(--sobre);
+  /* A cor principal do time no fundo e a secundária nas letras e na borda (as "cores de camisa"). */
+  background: var(--camisa);
+  color: var(--camisa-texto);
+  border: 4px solid var(--camisa-texto);
   border-radius: var(--raio);
   box-shadow: var(--relevo), 0 16px 60px rgb(0 0 0 / 0.5);
   text-align: center;
@@ -1372,18 +1374,18 @@ button.mini:hover {
   left: var(--x);
   width: 10px;
   height: 16px;
-  background: var(--cor);
+  background: var(--camisa);
   border-radius: 2px;
   animation: confete 2600ms ease-in var(--atraso) both;
 }
 
 .confete-1 {
-  background: var(--sobre);
-  box-shadow: 0 0 0 1px var(--cor);
+  background: var(--camisa-texto);
 }
 
 .confete-2 {
-  background: #ff5a1f;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--camisa);
 }
 
 @keyframes confete {
