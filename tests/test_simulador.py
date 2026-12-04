@@ -198,7 +198,7 @@ def test_cesta_da_vitoria_aponta_o_lance_do_destaque_decisivo(dados, elenco):
     assert com_cesta, "nenhum jogo decidido no último minuto nessas sementes"
     for j in jogos:
         cesta = j["cesta_da_vitoria"]
-        tem_destaque = any(selo == "clutch" for selo, _ in j["destaques"])
+        tem_destaque = any(selo in ("clutch", "game winner") for selo, _ in j["destaques"])
         # O destaque pode ficar de fora só se já houver três mais importantes; a cesta sempre aparece.
         assert not tem_destaque or cesta
         if cesta:
@@ -207,3 +207,10 @@ def test_cesta_da_vitoria_aponta_o_lance_do_destaque_decisivo(dados, elenco):
             assert lance["pontos"] and lance["time"] == vencedor
             assert j["lances"][-1]["segundo"] - lance["segundo"] <= 60
             assert cesta["relogio"] == lance["relogio"]
+            minutos, segundos = map(int, lance["relogio"].split(":"))
+            assert cesta["tipo"] == ("game_winner" if minutos * 60 + segundos <= 5 else "clutch")
+        # Empate no estouro: a cesta deixa o placar igual no fim do período, e o jogo vai para a prorrogação.
+        for empate in j["empates_no_estouro"]:
+            lance = j["lances"][empate["indice"]]
+            assert lance["pontos"] and lance["pts_a"] == lance["pts_b"] and lance["periodo"] not in ("Q1", "Q2", "Q3")
+            assert j["prorrogacoes"] > 0

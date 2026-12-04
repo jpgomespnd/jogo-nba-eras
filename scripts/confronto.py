@@ -20,6 +20,8 @@ SEGUNDOS_REGULAMENTO = 48 * 60
 # Final apertado: até 5 pontos de diferença com 2 minutos para acabar.
 SEGUNDOS_FINAL = 120
 DIFERENCA_APERTADO = 5
+# Cesta no "estouro do cronômetro": com até 5 segundos no relógio do período, sem tempo para resposta.
+SEGUNDOS_ESTOURO = 5
 
 
 def buscar_time(dados, temporada, texto):
@@ -115,10 +117,21 @@ def atuacoes(box, sigla, idioma="en"):
     return achados
 
 
+def restante_no_periodo(lance):
+    minutos, segundos = lance["relogio"].split(":")
+    return int(minutos) * 60 + int(segundos)
+
+
+def nome_completo(curto, box):
+    """O nome do box score que corresponde ao sobrenome do lance (\"Curry\" -> \"Stephen Curry\")."""
+    return next((n for n in box.Jogador if n == curto or n.endswith(" " + curto)), curto)
+
+
 def cesta_da_vitoria(lances, a_venceu, siglas, box_vencedor):
     """A cesta que colocou o vencedor na frente de vez, se foi no último minuto do jogo; senão None.
 
-    Devolve {"indice": posição do lance em lances, "jogador": nome completo, "relogio": tempo no período}.
+    Devolve {"indice": posição do lance em lances, "jogador": nome completo, "relogio": tempo no período,
+    "tipo": "game_winner" (no estouro do cronômetro) ou "clutch" (no último minuto)}.
     """
     sigla_vencedor = siglas[0] if a_venceu else siglas[1]
     virada = None
@@ -133,19 +146,41 @@ def cesta_da_vitoria(lances, a_venceu, siglas, box_vencedor):
     lance = lances[virada]
     if lances[-1]["segundo"] - lance["segundo"] > 60 or not lance.get("autor"):
         return None
-    curto = lance["autor"]
-    nome = next((n for n in box_vencedor.Jogador if n == curto or n.endswith(" " + curto)), curto)
-    return {"indice": virada, "jogador": nome, "relogio": lance["relogio"]}
+    tipo = "game_winner" if restante_no_periodo(lance) <= SEGUNDOS_ESTOURO else "clutch"
+    return {"indice": virada, "jogador": nome_completo(lance["autor"], box_vencedor), "relogio": lance["relogio"],
+            "tipo": tipo}
+
+
+def empates_no_estouro(lances, boxes):
+    """Cestas que empatam o jogo no estouro do 4º quarto ou de uma prorrogação e levam a mais uma prorrogação.
+
+    boxes: {sigla: box score}, para o nome completo de quem fez a cesta.
+    Devolve [{"indice", "jogador", "relogio"}], na ordem do jogo.
+    """
+    empates = []
+    for k, lance in enumerate(lances):
+        if not lance["pontos"] or lance["pts_a"] != lance["pts_b"] or not lance.get("autor"):
+            continue
+        if lance["periodo"] in ("Q1", "Q2", "Q3") or restante_no_periodo(lance) > SEGUNDOS_ESTOURO:
+            continue
+        # Só vale se ninguém mais pontuou no período (o placar empatado foi o do estouro).
+        depois = (l for l in lances[k + 1:] if l["periodo"] == lance["periodo"])
+        if any(l["pontos"] for l in depois):
+            continue
+        empates.append({"indice": k, "jogador": nome_completo(lance["autor"], boxes[lance["time"]]),
+                        "relogio": lance["relogio"]})
+    return empates
 
 
 def decidiu_no_fim(lances, a_venceu, siglas, box_vencedor, idioma="en"):
-    """Destaque de quem fez a cesta da vitória no último minuto, se houve."""
+    """Destaque de quem fez a cesta da vitória no último minuto (ou no estouro do cronômetro), se houve."""
     cesta = cesta_da_vitoria(lances, a_venceu, siglas, box_vencedor)
     if cesta is None:
         return None
     sigla_vencedor = siglas[0] if a_venceu else siglas[1]
-    return (0, texto(idioma, "selo_decisivo"),
-            texto(idioma, "decisivo", a=cesta["jogador"], sigla=sigla_vencedor, relogio=cesta["relogio"]))
+    chave = "decisivo" if cesta["tipo"] == "clutch" else "decisivo_estouro"
+    return (0, texto(idioma, f"selo_{chave}"),
+            texto(idioma, chave, a=cesta["jogador"], sigla=sigla_vencedor, relogio=cesta["relogio"]))
 
 
 def destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, maximo=3, idioma="en"):
@@ -245,6 +280,7 @@ def narrar_serie(dados, time_a, time_b, era, elencos, mando="a", siglas=("A", "B
                       "prorrogacoes": j["prorrogacoes"], "manchete": titulo,
                       "decisivo": decisivo, "lideres": (lideres(box_a), lideres(box_b)),
                       "cesta_da_vitoria": cesta_da_vitoria(lances, a_venceu, siglas, box_a if a_venceu else box_b),
+                      "empates_no_estouro": empates_no_estouro(lances, {siglas[0]: box_a, siglas[1]: box_b}),
                       "destaques": destaques_do_jogo(box_a, box_b, lances, a_venceu, siglas, idioma=idioma)})
         if 4 in (vitorias_a, vitorias_b):
             break

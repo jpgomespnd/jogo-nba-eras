@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTexto } from "../idioma.js";
-import { ComemoracaoGameWinner, DURACAO_GAME_WINNER } from "./GameWinner.jsx";
+import { DURACAO } from "../duracoes.js";
+import { ComemoracaoCesta, ComemoracaoProrrogacao } from "./Comemoracoes.jsx";
 import { Nome, Texto } from "./Nome.jsx";
 
 const VELOCIDADES = [1, 2, 4, 8];
@@ -22,6 +23,25 @@ function relogio(segundo, t) {
   }
   const resto = Math.max(0, Math.floor(fim - segundo));
   return { periodo, tempo: `${Math.floor(resto / 60)}:${String(resto % 60).padStart(2, "0")}` };
+}
+
+// Momentos do final que param o relógio para uma comemoração, na ordem do jogo:
+// empates no estouro, ida para cada prorrogação e a cesta decisiva (game winner ou clutch).
+function momentosDoFinal(jogo, serie, desde) {
+  const ladoDe = (lance) => (lance.time === serie.time_a.sigla ? "a" : "b");
+  const momentos = jogo.empates_no_estouro.map((cesta) => {
+    const lance = jogo.lances[cesta.indice];
+    return { segundo: lance.segundo, tipo: "empate", cesta, lado: ladoDe(lance) };
+  });
+  for (let n = 1; n <= jogo.prorrogacoes; n++)
+    momentos.push({ segundo: 4 * QUARTO + (n - 1) * PRORROGACAO, tipo: "prorrogacao", numero: n });
+  const cesta = jogo.cesta_da_vitoria;
+  if (cesta) {
+    const lance = jogo.lances[cesta.indice];
+    momentos.push({ segundo: lance.segundo, tipo: cesta.tipo, cesta, lado: ladoDe(lance) });
+  }
+  // sort é estável: no mesmo segundo, o empate vem antes da prorrogação que ele provoca.
+  return momentos.filter((m) => m.segundo > desde).sort((x, y) => x.segundo - y.segundo);
 }
 
 function placarAntesDoFinal(jogo, t) {
@@ -68,37 +88,42 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
   const [antes] = useState(() => placarAntesDoFinal(jogo, t));
   const [segundo, setSegundo] = useState(antes.segundo);
   const [velocidade, setVelocidade] = useState(1);
-  // Cesta da vitória (se o jogo foi decidido no último minuto): "antes", "agora" (comemorando) ou "depois".
-  const cesta = jogo.cesta_da_vitoria;
-  const lanceDaCesta = cesta && jogo.lances[cesta.indice];
-  const lado = lanceDaCesta?.time === serie.time_a.sigla ? "a" : "b";
-  const segundoDaCesta = lanceDaCesta ? lanceDaCesta.segundo : Infinity;
-  const [comemoracao, setComemoracao] = useState("antes");
+  const [momentos] = useState(() => momentosDoFinal(jogo, serie, antes.segundo));
+  // Próximo momento a comemorar e se ele está na tela agora.
+  const [proximo, setProximo] = useState(0);
+  const [comemorando, setComemorando] = useState(false);
+  const momento = momentos[proximo];
 
   // Um segundo de jogo a cada 1000/velocidade ms; trocar a velocidade não perde o ponto da narração.
-  // Na cesta da vitória o relógio para enquanto dura a comemoração.
+  // Quando chega um momento, o relógio para enquanto dura a comemoração.
   useEffect(() => {
-    if (comemoracao === "agora") {
-      const fimDaComemoracao = setTimeout(() => setComemoracao("depois"), DURACAO_GAME_WINNER);
+    if (comemorando) {
+      const fimDaComemoracao = setTimeout(() => {
+        setComemorando(false);
+        setProximo((p) => p + 1);
+      }, DURACAO[momento.tipo]);
       return () => clearTimeout(fimDaComemoracao);
+    }
+    if (momento && segundo >= momento.segundo) {
+      const comeca = setTimeout(() => setComemorando(true), 0);
+      return () => clearTimeout(comeca);
     }
     if (segundo > ultimo) {
       const fim = setTimeout(aoTerminar, 1800 / velocidade);
       return () => clearTimeout(fim);
     }
-    const passo = setTimeout(() => {
-      setSegundo(segundo + 1);
-      if (comemoracao === "antes" && segundo + 1 >= segundoDaCesta) setComemoracao("agora");
-    }, 1000 / velocidade);
+    const passo = setTimeout(() => setSegundo(segundo + 1), 1000 / velocidade);
     return () => clearTimeout(passo);
-  }, [segundo, velocidade, ultimo, aoTerminar, comemoracao, segundoDaCesta]);
+  }, [segundo, velocidade, ultimo, aoTerminar, comemorando, momento]);
 
   const vistos = lances.filter((l) => l.segundo <= segundo);
   const placar = vistos.at(-1) ?? antes;
-  const { periodo, tempo } = relogio(Math.min(segundo, ultimo), t);
+  // Na ida para a prorrogação o relógio fica no 0:00 do período que acabou, enquanto a animação roda.
+  const indoParaProrrogacao = comemorando && momento.tipo === "prorrogacao";
+  const { periodo, tempo } = relogio(indoParaProrrogacao ? momento.segundo : Math.min(segundo, ultimo), t);
   const acabou = segundo > ultimo;
-  const comemorando = comemoracao === "agora";
-  const piscar = (l) => (comemorando && lado === l ? " piscando" : "");
+  const cesta = comemorando && momento.cesta ? momento : null;
+  const piscar = (l) => (cesta?.lado === l ? " piscando" : "");
 
   return (
     <article className="cartao-jogo final-narrado" aria-label={t("final_do_jogo", { n: jogo.numero })}>
@@ -154,7 +179,8 @@ export default function FinalNarrado({ jogo, serie, aoTerminar }) {
           .reverse()}
       </ol>
 
-      {comemorando && <ComemoracaoGameWinner cesta={cesta} lado={lado} />}
+      {cesta && <ComemoracaoCesta tipo={cesta.tipo} cesta={cesta.cesta} lado={cesta.lado} />}
+      {comemorando && momento.tipo === "prorrogacao" && <ComemoracaoProrrogacao numero={momento.numero} />}
     </article>
   );
 }

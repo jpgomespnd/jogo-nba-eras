@@ -321,7 +321,7 @@ def jogo_para_json(j):
         "destaques": [{"selo": s, "texto": t} for s, t in j["destaques"]],
         "box_a": j["box_a"], "box_b": j["box_b"],
         "lances": j["lances"], "inicio_do_final": j["inicio_final"],
-        "cesta_da_vitoria": j["cesta_da_vitoria"],
+        "cesta_da_vitoria": j["cesta_da_vitoria"], "empates_no_estouro": j["empates_no_estouro"],
     }
 
 

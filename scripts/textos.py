@@ -40,6 +40,7 @@ TEXTOS = {
         "tocos": "{quem} swats {n} shots",
         "roubos": "{quem} racks up {n} steals",
         "decisivo": "{a} ({sigla}) puts it away with {relogio} left",
+        "decisivo_estouro": "{a} ({sigla}) wins it at the buzzer",
         "selo_50_pontos": "50 points",
         "selo_40_pontos": "40 points",
         "selo_triplo_duplo": "triple-double",
@@ -50,6 +51,7 @@ TEXTOS = {
         "selo_tocos": "blocks",
         "selo_roubos": "steals",
         "selo_decisivo": "clutch",
+        "selo_decisivo_estouro": "game winner",
     },
     "pt": {
         "perda": "Perda de bola de {a}",
@@ -81,6 +83,7 @@ TEXTOS = {
         "tocos": "{quem} dá {n} tocos",
         "roubos": "{quem} rouba {n} bolas",
         "decisivo": "{a} ({sigla}) decide o jogo a {relogio} do fim",
+        "decisivo_estouro": "{a} ({sigla}) vence no estouro do cronômetro",
         "selo_50_pontos": "50 pontos",
         "selo_40_pontos": "40 pontos",
         "selo_triplo_duplo": "triplo-duplo",
@@ -91,6 +94,7 @@ TEXTOS = {
         "selo_tocos": "tocos",
         "selo_roubos": "roubos",
         "selo_decisivo": "decisivo",
+        "selo_decisivo_estouro": "cesta da vitória",
     },
 }
 

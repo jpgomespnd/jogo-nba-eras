@@ -1139,9 +1139,266 @@ button.mini:hover {
   }
 }
 
-/* Movimento reduzido: só o letreiro, parado (a regra geral no fim do arquivo já desliga as animações). */
+/* Clutch e game winner: um anel na cor do time se abre atrás do letreiro (o empate no estouro não tem). */
+.comemoracao-clutch .game-winner-letreiro::before,
+.comemoracao-game_winner .game-winner-letreiro::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border: 4px solid var(--cor);
+  border-radius: var(--raio);
+  opacity: 0;
+  animation: anel 900ms ease-out 250ms 2 both;
+}
+
+@keyframes anel {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45, 1.9);
+  }
+}
+
+/* Ida para a prorrogação: no alto do cartão, o relógio pisca em 0:00, vira e volta em 5:00. Dura 2,2 s. */
+.prorrogacao-anuncio {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 380px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Abaixo do placar, como o letreiro da cesta: o placar empatado continua à vista. */
+.prorrogacao-letreiro {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 32px 16px;
+  background: var(--painel);
+  border: 3px solid var(--destaque);
+  border-radius: var(--raio);
+  box-shadow: var(--relevo), 0 10px 40px rgb(0 0 0 / 0.45);
+  animation: letreiro-ot 2200ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.prorrogacao-letreiro strong {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--titulo-peso);
+  font-style: var(--titulo-estilo);
+  text-transform: var(--titulo-caixa);
+  letter-spacing: var(--titulo-espaco);
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  line-height: 1;
+  color: var(--texto);
+}
+
+.prorrogacao-relogio {
+  display: grid;
+  perspective: 400px;
+  font-size: calc(clamp(3rem, 12vw, 5rem) * var(--numero-escala));
+  line-height: 1;
+  color: var(--destaque);
+  text-shadow: var(--brilho-numero);
+}
+
+.relogio-zero,
+.relogio-cinco {
+  grid-area: 1 / 1;
+  text-align: center;
+  backface-visibility: hidden;
+}
+
+/* Sem animação (movimento reduzido), fica só o 5:00. */
+.relogio-zero {
+  opacity: 0;
+  animation: relogio-zero 2200ms both;
+}
+
+.relogio-cinco {
+  animation: relogio-cinco 2200ms both;
+}
+
+@keyframes letreiro-ot {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  12%,
+  88% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes relogio-zero {
+  0%,
+  14%,
+  28% {
+    opacity: 1;
+    transform: none;
+  }
+  7%,
+  21% {
+    opacity: 0.2;
+  }
+  42% {
+    opacity: 1;
+    transform: none;
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: rotateX(90deg);
+  }
+}
+
+@keyframes relogio-cinco {
+  0%,
+  48% {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  60%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Fim da série: fundo na cor do time, letreiro e confete caindo pela tela toda. Dura 3,4 s. */
+.serie-campeao {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--cor) 40%, transparent), transparent 70%);
+  animation: serie-fundo 3400ms ease-out both;
+}
+
+@keyframes serie-fundo {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.serie-campeao-letreiro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: min(92vw, 640px);
+  margin: 0;
+  padding: 18px 32px 20px;
+  background: var(--cor);
+  color: var(--sobre);
+  border-radius: var(--raio);
+  box-shadow: var(--relevo), 0 16px 60px rgb(0 0 0 / 0.5);
+  text-align: center;
+  transform: rotate(-3deg);
+  animation: letreiro-serie 3400ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.serie-campeao-nome {
+  font-weight: 700;
+  font-size: clamp(1rem, 4vw, 1.4rem);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.serie-campeao-letreiro strong {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--titulo-peso);
+  font-style: var(--titulo-estilo);
+  text-transform: var(--titulo-caixa);
+  letter-spacing: var(--titulo-espaco);
+  font-size: clamp(2.2rem, 10vw, 4.5rem);
+  line-height: 1;
+}
+
+.serie-campeao-placar {
+  font-size: calc(clamp(2rem, 8vw, 3.5rem) * var(--numero-escala));
+  line-height: 1;
+}
+
+@keyframes letreiro-serie {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.4);
+  }
+  12%,
+  86% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-3deg) scale(0.92);
+  }
+}
+
+.confetes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.confete {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 10px;
+  height: 16px;
+  background: var(--cor);
+  border-radius: 2px;
+  animation: confete 2600ms ease-in var(--atraso) both;
+}
+
+.confete-1 {
+  background: var(--sobre);
+  box-shadow: 0 0 0 1px var(--cor);
+}
+
+.confete-2 {
+  background: #ff5a1f;
+}
+
+@keyframes confete {
+  from {
+    transform: translate(0, 0) rotate(0);
+  }
+  to {
+    transform: translate(var(--deriva), 110vh) rotate(calc(var(--giro) * 4));
+  }
+}
+
+/* Movimento reduzido: só os letreiros, parados (a regra geral no fim do arquivo já desliga as animações). */
 @media (prefers-reduced-motion: reduce) {
-  .game-winner-quadra {
+  .game-winner-quadra,
+  .confetes {
     display: none;
   }
 }

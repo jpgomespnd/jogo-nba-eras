@@ -3,12 +3,14 @@ import { api, usePedido } from "../api.js";
 import BotaoCompartilhar from "../componentes/BotaoCompartilhar.jsx";
 import BoxScore from "../componentes/BoxScore.jsx";
 import CartaoJogo from "../componentes/CartaoJogo.jsx";
+import { ComemoracaoSerie } from "../componentes/Comemoracoes.jsx";
 import FinalNarrado, { EscolhaDoFinal } from "../componentes/FinalNarrado.jsx";
 import { Nome, NomesDaSerie } from "../componentes/Nome.jsx";
 import MiniCartoes from "../componentes/MiniCartoes.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { rotuloDaEra } from "../formato.js";
 import { useTexto } from "../idioma.js";
+import { DURACAO } from "../duracoes.js";
 import { useCoresDosTimes } from "../visual.js";
 
 const PAUSA_DO_AUTOMATICO = 2200;
@@ -32,6 +34,8 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   const [automatico, setAutomatico] = useState(false);
   // Jogos cujo final foi acompanhado lance a lance.
   const [narrados, setNarrados] = useState(() => new Set());
+  // Comemoração do time que fechou a série, na tela por alguns segundos.
+  const [festa, setFesta] = useState(false);
   // Índice do jogo com o box score aberto no pop-up.
   const [box, setBox] = useState(null);
   const t = useTexto();
@@ -43,11 +47,21 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
   const terminou = serie && revelados === total;
   const rodando = automatico && !terminou;
 
-  const mostrar = useCallback((indice) => {
-    setFinal(null);
-    setRevelados(indice + 1);
-    setAtual(indice);
-  }, []);
+  const mostrar = useCallback(
+    (indice) => {
+      setFinal(null);
+      setRevelados(indice + 1);
+      setAtual(indice);
+      if (indice === total - 1) setFesta(true);
+    },
+    [total],
+  );
+
+  useEffect(() => {
+    if (!festa) return;
+    const fim = setTimeout(() => setFesta(false), DURACAO.serie);
+    return () => clearTimeout(fim);
+  }, [festa]);
 
   const avancar = useCallback(
     (direto) => {
@@ -199,6 +213,14 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
             serie={serie}
             aoAcompanhar={() => setFinal({ ...final, modo: "narrar" })}
             aoSimular={terminarFinal}
+          />
+        )}
+
+        {festa && (
+          <ComemoracaoSerie
+            time={vitorias.a > vitorias.b ? a : b}
+            lado={vitorias.a > vitorias.b ? "a" : "b"}
+            placar={`${Math.max(vitorias.a, vitorias.b)}-${Math.min(vitorias.a, vitorias.b)}`}
           />
         )}
 

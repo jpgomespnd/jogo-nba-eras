@@ -1,5 +1,5 @@
 import { useTexto } from "../idioma.js";
-import { SeloGameWinner } from "./GameWinner.jsx";
+import { SeloCesta } from "./Comemoracoes.jsx";
 import { Nome, Texto } from "./Nome.jsx";
 
 const ESTATISTICAS = [
@@ -13,7 +13,7 @@ function localDoJogo(jogo, serie, t) {
   return t("quadra_de", { time: <Nome>{jogo.a_em_casa ? serie.time_a.sigla : serie.time_b.sigla}</Nome> });
 }
 
-// narrado: o final deste jogo foi acompanhado lance a lance (aí a cesta da vitória já teve a sua comemoração).
+// narrado: o final deste jogo foi acompanhado lance a lance (aí a cesta decisiva já teve a sua comemoração).
 export default function CartaoJogo({ jogo, serie, narrado, aoAbrirBox }) {
   const t = useTexto();
   const { time_a: a, time_b: b } = serie;
@@ -32,7 +32,7 @@ export default function CartaoJogo({ jogo, serie, narrado, aoAbrirBox }) {
         </span>
         <span className="cartao-selos">
           {jogo.cesta_da_vitoria && (
-            <SeloGameWinner cesta={jogo.cesta_da_vitoria} lado={venceuA ? "a" : "b"} brilhar={!narrado} />
+            <SeloCesta cesta={jogo.cesta_da_vitoria} lado={venceuA ? "a" : "b"} brilhar={!narrado} />
           )}
           {jogo.decisivo && <span className="selo-decisivo">{t("jogo_decisivo")}</span>}
         </span>
