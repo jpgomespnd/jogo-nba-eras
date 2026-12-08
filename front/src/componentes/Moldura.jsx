@@ -40,7 +40,7 @@ function Abas() {
   const irPara = useContext(ContextoNavegar);
   const tela = useContext(ContextoTela);
   const t = useTexto();
-  const nosDiarios = tela === "diarios" || tela === "quem-fez";
+  const nosDiarios = ["diarios", "quem-fez", "confronto"].includes(tela);
   return (
     <nav className="abas" aria-label={t("secoes")}>
       <button aria-current={nosDiarios ? undefined : "page"} onClick={() => irPara("escolha")}>

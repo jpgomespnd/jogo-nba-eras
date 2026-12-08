@@ -369,6 +369,249 @@
   gap: 8px;
 }
 
+/* Confronto do Dia */
+.confronto-contexto {
+  color: var(--texto-suave);
+}
+
+.confronto-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.confronto-x {
+  align-self: center;
+  color: var(--texto-suave);
+  font-size: 1.6rem;
+}
+
+.confronto-time {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-top: 4px solid var(--cor);
+  border-radius: var(--raio);
+  box-shadow: var(--relevo);
+}
+
+.confronto-temporada {
+  color: var(--texto-suave);
+  font-size: 0.9em;
+}
+
+.confronto-nome {
+  font-size: 1.3rem;
+  line-height: 1.15;
+}
+
+.confronto-campanha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--texto-suave);
+}
+
+.confronto-campanha .selo-campeao {
+  margin: 0;
+}
+
+.confronto-destaques {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confronto-destaques li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.confronto-escolha {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.confronto-escolha {
+  min-width: 0;
+}
+
+/* A legenda flutua para ficar dentro do painel (e não em cima da borda, como é o padrão do fieldset). */
+.confronto-escolha legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.confronto-escolha legend + * {
+  clear: both;
+}
+
+.confronto-ajuda {
+  color: var(--texto-suave);
+  font-size: 0.9em;
+}
+
+.confronto-placares,
+.confronto-mvps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.confronto-placares-lado {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.confronto-placares-sigla {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  color: var(--cor);
+}
+
+.confronto-opcao {
+  min-height: 44px;
+  padding: 0 4px;
+  justify-content: center;
+}
+
+.confronto-opcao.escolhido,
+.confronto-mvp.escolhido {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre);
+}
+
+.confronto-mvp-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.confronto-mvp {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--painel);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--cor);
+  border-radius: var(--raio);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.confronto-mvp:hover {
+  border-color: var(--cor);
+}
+
+.confronto-mvp small {
+  color: var(--texto-suave);
+}
+
+.confronto-mvp.escolhido small {
+  color: inherit;
+}
+
+.confronto-comecar {
+  align-items: center;
+}
+
+.confronto-placar {
+  justify-content: center;
+}
+
+.confronto-seus {
+  text-align: center;
+  color: var(--texto-suave);
+}
+
+.confronto-dois {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.confronto-lado {
+  min-height: 56px;
+  justify-content: center;
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre);
+  font-size: 1.3rem;
+}
+
+.confronto-jogos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confronto-jogo .placar-grande {
+  font-size: calc(clamp(2.6rem, 6vw, 4.5rem) * var(--numero-escala));
+}
+
+.confronto-acerto.certo {
+  color: #2fbf71;
+  font-weight: 600;
+}
+
+.confronto-acerto.errado {
+  color: var(--alerta);
+  font-weight: 600;
+}
+
+.confronto-cesta .selo-game-winner {
+  margin-right: 4px;
+}
+
+.confronto-itens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.confronto-itens li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--borda);
+}
+
+.confronto-itens .certo span:last-child {
+  color: #2fbf71;
+  font-weight: 700;
+}
+
+.confronto-itens .errado span:last-child {
+  color: var(--texto-suave);
+}
+
 @media (max-width: 520px) {
   .linha-principais dd {
     font-size: calc(2rem * var(--numero-escala));
@@ -383,4 +626,25 @@
     align-items: flex-start;
     flex-direction: column;
   }
+
+  .confronto-times {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .confronto-x {
+    justify-self: center;
+  }
+
+  .confronto-placares,
+  .confronto-mvps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .confronto-time {
+    padding: 12px 14px;
+  }
+}
+
+.diario-resultado a.botao {
+  text-decoration: none;
 }

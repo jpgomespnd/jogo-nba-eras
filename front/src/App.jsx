@@ -3,6 +3,7 @@ import { limparLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink } from "./diarios/base.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
+import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
 import Diarios from "./telas/Diarios.jsx";
 import Escolha from "./telas/Escolha.jsx";
 import QuemFez from "./telas/QuemFez.jsx";
@@ -21,7 +22,7 @@ const ESCOLHA_INICIAL = {
 // Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
 const LINK = serieDoLink();
 // O resultado de um jogo diário compartilhado traz ?diario=quem-fez: quem abre cai direto no jogo de hoje.
-const DIARIOS = ["diarios", "quem-fez"];
+const DIARIOS = ["diarios", "quem-fez", "confronto"];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
 
 export default function App() {
@@ -74,6 +75,8 @@ export default function App() {
     pagina = <Diarios />;
   } else if (tela === "quem-fez") {
     pagina = <QuemFez />;
+  } else if (tela === "confronto") {
+    pagina = <ConfrontoDoDia />;
   } else if (tela === "serie") {
     pagina = (
       <Serie

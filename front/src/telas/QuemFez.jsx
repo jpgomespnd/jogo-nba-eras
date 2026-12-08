@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
-import { compartilhar } from "../compartilhar.js";
 import { numero } from "../formato.js";
 import { useIdioma, useTexto } from "../idioma.js";
-import { estatisticas, lerProgresso, linkDoDiario, numeroDoDia, quadradinhos, salvarProgresso, useHoje } from "../diarios/base.js";
+import { estatisticas, lerProgresso, numeroDoDia, quadradinhos, salvarProgresso, useHoje } from "../diarios/base.js";
+import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarQuemFez } from "../diarios/dados.js";
+import Numeros from "../diarios/Numeros.jsx";
 import Regras from "../diarios/Regras.jsx";
 import "../diarios/diarios.css";
 
 export const JOGO = "quem-fez";
 export const PALPITES = 6;
 const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:quem-fez:regras";
-const TEMPO_DO_AVISO = 2500;
 
 // Estatísticas grandes da linha; arremessos e minutos vão numa linha menor embaixo.
 const PRINCIPAIS = ["pts", "reb", "ast", "stl", "blk"];
@@ -145,40 +145,14 @@ function Palpites({ palpites, resposta, nomes }) {
   );
 }
 
-function BotaoCompartilharDiario({ numeroDoDesafio, resultado }) {
-  const t = useTexto();
-  const [aviso, setAviso] = useState(null);
-
-  useEffect(() => {
-    if (!aviso) return;
-    const sumir = setTimeout(() => setAviso(null), TEMPO_DO_AVISO);
-    return () => clearTimeout(sumir);
-  }, [aviso]);
-
-  async function aoClicar() {
-    const placar = resultado.acertou ? `${resultado.palpites.length}/${PALPITES}` : `X/${PALPITES}`;
-    const texto = `${t("quem_fez_titulo")} #${numeroDoDesafio} · ${placar}\n${quadradinhos(resultado)}`;
-    const deu = await compartilhar({ texto, link: linkDoDiario(JOGO) });
-    if (deu === "copiado" || deu === "falhou") setAviso(deu);
-  }
-
-  return (
-    <>
-      <button className={`botao botao-principal botao-compartilhar ${aviso ? `aviso-${aviso}` : ""}`} onClick={aoClicar}>
-        {aviso === "copiado" ? t("copiado") : aviso === "falhou" ? t("nao_copiou") : t("compartilhar_resultado")}
-      </button>
-      <span className="visualmente-oculto" role="status">
-        {aviso === "copiado" ? t("copiado_aviso") : aviso === "falhou" ? t("nao_copiou") : ""}
-      </span>
-    </>
-  );
-}
-
 function Resultado({ desafio, resultado, nome, numeroDoDesafio, numeros }) {
   const t = useTexto();
   const idioma = useIdioma();
   const p = desafio.pistas;
   const [nosso, deles] = p.placar;
+  const placar = resultado.acertou ? `${resultado.palpites.length}/${PALPITES}` : `X/${PALPITES}`;
+  const textoDoResultado = `${t("quem_fez_titulo")} #${numeroDoDesafio} · ${placar}
+${quadradinhos(resultado)}`;
   const casa = p.em_casa ? `${p.time.sigla} ${nosso} x ${deles} ${p.rival.sigla}` : `${p.time.sigla} ${nosso} @ ${deles} ${p.rival.sigla}`;
   return (
     <section className={`painel diario-resultado ${resultado.acertou ? "acertou" : "errou"}`} aria-live="polite">
@@ -196,21 +170,9 @@ function Resultado({ desafio, resultado, nome, numeroDoDesafio, numeros }) {
         {quadradinhos(resultado)}
       </p>
       <div className="acoes">
-        <BotaoCompartilharDiario numeroDoDesafio={numeroDoDesafio} resultado={resultado} />
+        <BotaoCompartilharDiario jogo={JOGO} texto={textoDoResultado} />
       </div>
-      <dl className="diario-numeros">
-        {[
-          ["sequencia", numeros.sequencia],
-          ["melhor_sequencia", numeros.melhor],
-          ["jogados", numeros.jogados],
-          ["acertos", numeros.acertos],
-        ].map(([chave, n]) => (
-          <div key={chave}>
-            <dt>{t(`diario_${chave}`)}</dt>
-            <dd className="placar-numero">{n}</dd>
-          </div>
-        ))}
-      </dl>
+      <Numeros numeros={numeros} />
       <Contagem />
     </section>
   );

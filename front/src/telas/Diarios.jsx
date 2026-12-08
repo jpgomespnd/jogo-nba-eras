@@ -2,59 +2,51 @@ import { useContext, useEffect, useState } from "react";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, quadradinhos, useHoje } from "../diarios/base.js";
+import { JOGO_CONFRONTO } from "../diarios/confronto.js";
 import Contagem from "../diarios/Contagem.jsx";
-import { carregarQuemFez } from "../diarios/dados.js";
+import { carregarIndiceDoConfronto, carregarQuemFez } from "../diarios/dados.js";
 import { ContextoNavegar } from "../navegacao.js";
 import { JOGO as QUEM_FEZ, PALPITES } from "./QuemFez.jsx";
 import "../diarios/diarios.css";
 
+function Cartao({ jogo, inicio, hoje, titulo, resumo, situacao }) {
+  const t = useTexto();
+  const irPara = useContext(ContextoNavegar);
+  const n = numeroDoDia(inicio, hoje);
+  const progresso = lerProgresso(jogo);
+  const resultado = progresso[n];
+  const { sequencia } = estatisticas(progresso, n);
+  return (
+    <li className="painel jogo-diario">
+      <div>
+        <p className="diario-kicker">{t("diario_numero", { n: Math.max(n, 1) })}</p>
+        <h2 className="titulo-secao">{titulo}</h2>
+        <p>{resumo}</p>
+      </div>
+      <p className="jogo-diario-situacao">
+        {situacao(resultado)}
+        {sequencia > 0 && <span className="jogo-diario-sequencia">{t("diario_sequencia_curta", { n: sequencia })}</span>}
+      </p>
+      <button className="botao botao-principal" onClick={() => irPara(jogo)}>
+        {resultado?.terminou ? t("diario_ver_resultado") : t("diario_jogar")}
+      </button>
+    </li>
+  );
+}
+
 // Os jogos diários: um cartão por jogo, com o número de hoje, o resultado (se já jogou) e a sequência.
 export default function Diarios() {
   const t = useTexto();
-  const irPara = useContext(ContextoNavegar);
   const hoje = useHoje();
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    carregarQuemFez()
-      .then(setDados)
+    Promise.all([carregarQuemFez(), carregarIndiceDoConfronto()])
+      .then(([quemFez, confronto]) => setDados({ quemFez, confronto }))
       .catch((e) => setErro(e.message));
   }, [tentativa]);
-
-  let cartao = null;
-  if (dados) {
-    const n = numeroDoDia(dados.inicio, hoje);
-    const progresso = lerProgresso(QUEM_FEZ);
-    const resultado = progresso[n];
-    const { sequencia } = estatisticas(progresso, n);
-    cartao = (
-      <li className="painel jogo-diario">
-        <div>
-          <p className="diario-kicker">{t("diario_numero", { n: Math.max(n, 1) })}</p>
-          <h2 className="titulo-secao">{t("quem_fez_titulo")}</h2>
-          <p>{t("quem_fez_resumo", { n: PALPITES })}</p>
-        </div>
-        <p className="jogo-diario-situacao">
-          {resultado?.terminou ? (
-            <>
-              <span aria-hidden="true">{quadradinhos(resultado)}</span>{" "}
-              {resultado.acertou ? `${resultado.palpites.length}/${PALPITES}` : `X/${PALPITES}`}
-            </>
-          ) : resultado?.palpites.length ? (
-            t("diario_em_andamento", { n: resultado.palpites.length, total: PALPITES })
-          ) : (
-            t("diario_nao_jogou")
-          )}
-          {sequencia > 0 && <span className="jogo-diario-sequencia">{t("diario_sequencia_curta", { n: sequencia })}</span>}
-        </p>
-        <button className="botao botao-principal" onClick={() => irPara(QUEM_FEZ)}>
-          {resultado?.terminou ? t("diario_ver_resultado") : t("diario_jogar")}
-        </button>
-      </li>
-    );
-  }
 
   return (
     <div className="tela">
@@ -66,7 +58,41 @@ export default function Diarios() {
         </header>
         {dados ? (
           <>
-            <ul className="jogos-diarios">{cartao}</ul>
+            <ul className="jogos-diarios">
+              <Cartao
+                jogo={QUEM_FEZ}
+                inicio={dados.quemFez.inicio}
+                hoje={hoje}
+                titulo={t("quem_fez_titulo")}
+                resumo={t("quem_fez_resumo", { n: PALPITES })}
+                situacao={(r) =>
+                  r?.terminou ? (
+                    <>
+                      <span aria-hidden="true">{quadradinhos(r)}</span>{" "}
+                      {r.acertou ? `${r.palpites.length}/${PALPITES}` : `X/${PALPITES}`}
+                    </>
+                  ) : r?.palpites.length ? (
+                    t("diario_em_andamento", { n: r.palpites.length, total: PALPITES })
+                  ) : (
+                    t("diario_nao_jogou")
+                  )
+                }
+              />
+              <Cartao
+                jogo={JOGO_CONFRONTO}
+                inicio={dados.confronto.inicio}
+                hoje={hoje}
+                titulo={t("confronto_titulo")}
+                resumo={t("confronto_resumo")}
+                situacao={(r) =>
+                  r?.terminou
+                    ? `${r.pontos}/100`
+                    : r?.comecou
+                      ? t("confronto_em_andamento", { n: r.jogos.length + 1 })
+                      : t("diario_nao_jogou")
+                }
+              />
+            </ul>
             <Contagem />
           </>
         ) : (
