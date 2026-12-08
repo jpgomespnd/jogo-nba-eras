@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { limparLink, serieDoLink } from "./compartilhar.js";
+import { diarioDoLink } from "./diarios/base.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
+import Diarios from "./telas/Diarios.jsx";
 import Escolha from "./telas/Escolha.jsx";
+import QuemFez from "./telas/QuemFez.jsx";
 import Revelacao from "./telas/Revelacao.jsx";
-import { ContextoInicio } from "./navegacao.js";
+import { ContextoInicio, ContextoNavegar, ContextoTela } from "./navegacao.js";
 import Serie from "./telas/Serie.jsx";
 import { ContextoVisual, salvarVisual, visualSalvo } from "./visual.js";
 
@@ -17,9 +20,12 @@ const ESCOLHA_INICIAL = {
 
 // Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
 const LINK = serieDoLink();
+// O resultado de um jogo diário compartilhado traz ?diario=quem-fez: quem abre cai direto no jogo de hoje.
+const DIARIOS = ["diarios", "quem-fez"];
+const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
 
 export default function App() {
-  const [tela, setTela] = useState(LINK ? "serie" : "escolha");
+  const [tela, setTela] = useState(LINK ? "serie" : (DIARIO ?? "escolha"));
   const [escolha, setEscolha] = useState(LINK?.escolha ?? ESCOLHA_INICIAL);
   const [semente, setSemente] = useState(LINK?.semente ?? 0);
   const [serie, setSerie] = useState(null);
@@ -64,7 +70,11 @@ export default function App() {
   };
 
   let pagina;
-  if (tela === "serie") {
+  if (tela === "diarios") {
+    pagina = <Diarios />;
+  } else if (tela === "quem-fez") {
+    pagina = <QuemFez />;
+  } else if (tela === "serie") {
     pagina = (
       <Serie
         key={semente}
@@ -94,7 +104,11 @@ export default function App() {
   return (
     <ContextoIdioma value={{ idioma, setIdioma }}>
       <ContextoVisual value={{ visual, tema, setVisual }}>
-        <ContextoInicio value={() => irPara("escolha")}>{pagina}</ContextoInicio>
+        <ContextoInicio value={() => irPara("escolha")}>
+          <ContextoNavegar value={irPara}>
+            <ContextoTela value={tela}>{pagina}</ContextoTela>
+          </ContextoNavegar>
+        </ContextoInicio>
       </ContextoVisual>
     </ContextoIdioma>
   );

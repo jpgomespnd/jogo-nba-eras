@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { ContextoInicio } from "../navegacao.js";
+import { ContextoInicio, ContextoNavegar, ContextoTela } from "../navegacao.js";
 import { ContextoIdioma, IDIOMAS, useTexto } from "../idioma.js";
 import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
@@ -35,6 +35,24 @@ function SeletorIdioma() {
   );
 }
 
+// Simulador | Jogos diários: as duas seções do site. O simulador volta para a escolha dos times.
+function Abas() {
+  const irPara = useContext(ContextoNavegar);
+  const tela = useContext(ContextoTela);
+  const t = useTexto();
+  const nosDiarios = tela === "diarios" || tela === "quem-fez";
+  return (
+    <nav className="abas" aria-label={t("secoes")}>
+      <button aria-current={nosDiarios ? undefined : "page"} onClick={() => irPara("escolha")}>
+        {t("aba_simulador")}
+      </button>
+      <button aria-current={nosDiarios ? "page" : undefined} onClick={() => irPara("diarios")}>
+        {t("aba_diarios")}
+      </button>
+    </nav>
+  );
+}
+
 export function Topo({ children }) {
   const irParaInicio = useContext(ContextoInicio);
   const t = useTexto();
@@ -56,6 +74,7 @@ export function Topo({ children }) {
         </a>
         <span className="ao-vivo">{t("ao_vivo")}</span>
       </div>
+      <Abas />
       {children}
       <SeletorIdioma />
       <SeletorVisual />

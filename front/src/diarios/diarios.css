@@ -1,0 +1,386 @@
+/* Jogos diários: usam as mesmas variáveis de tema do site (cores, fontes e cantos mudam com data-era). */
+
+/* Abas do topo: Simulador | Jogos diários */
+.abas {
+  display: flex;
+  gap: 4px;
+}
+
+.abas button {
+  min-height: 40px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--texto-suave);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abas button:hover {
+  color: var(--texto);
+}
+
+.abas button[aria-current="page"] {
+  color: var(--texto);
+  border-bottom-color: var(--destaque);
+}
+
+.diario {
+  max-width: 720px;
+  gap: 20px;
+}
+
+.diario-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.diario-titulo {
+  font-size: clamp(2rem, 7vw, 3.2rem);
+}
+
+.diario-kicker {
+  color: var(--destaque);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.85em;
+}
+
+.diario-subtitulo {
+  margin-top: 8px;
+  color: var(--texto-suave);
+}
+
+/* A atuação: números grandes em cima, arremessos e minutos embaixo. */
+.diario-linha dl {
+  margin: 0;
+  display: grid;
+}
+
+.diario-linha dd {
+  margin: 0;
+}
+
+.linha-principais {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+
+.linha-principais dt {
+  color: var(--texto-suave);
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+.linha-principais dd {
+  font-size: calc(2.6rem * var(--numero-escala));
+  line-height: 1;
+  color: var(--destaque);
+  text-shadow: var(--brilho-numero);
+}
+
+.linha-secundarias {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+  text-align: center;
+}
+
+.linha-secundarias dt {
+  color: var(--texto-suave);
+  font-size: 0.8em;
+}
+
+.linha-secundarias dd {
+  font-weight: 700;
+}
+
+/* Busca de jogador */
+.busca-jogador {
+  position: relative;
+}
+
+.busca-jogador input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 16px;
+  background: var(--painel);
+  border: 2px solid var(--destaque);
+  border-radius: var(--raio);
+  font-size: 1.05em;
+}
+
+.busca-jogador input::placeholder {
+  color: var(--texto-suave);
+}
+
+.busca-sugestoes {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.35);
+}
+
+.busca-sugestoes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+
+.busca-sugestoes li[aria-selected="true"] {
+  background: var(--painel-2);
+  box-shadow: inset 3px 0 var(--destaque);
+}
+
+.busca-sugestoes small {
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+
+.busca-vazia {
+  margin-top: 8px;
+  color: var(--texto-suave);
+  font-size: 0.9em;
+}
+
+/* Palpites já feitos */
+.palpites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.palpite {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-left-width: 4px;
+  border-radius: var(--raio);
+}
+
+.palpite.errado {
+  border-left-color: var(--alerta);
+}
+
+.palpite.certo {
+  border-left-color: #2fbf71;
+}
+
+.palpite-numero {
+  color: var(--texto-suave);
+  font-size: 0.85em;
+}
+
+.palpite-marca {
+  font-weight: 700;
+}
+
+.palpite.errado .palpite-marca {
+  color: var(--alerta);
+}
+
+.palpite.certo .palpite-marca {
+  color: #2fbf71;
+}
+
+/* Pistas: as fechadas ficam apagadas, com o erro que as abre. */
+.pistas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pista {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.pista:last-child {
+  border-bottom: 0;
+}
+
+.pista-rotulo {
+  color: var(--texto-suave);
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-top: 2px;
+}
+
+.pista.aberta span:last-child {
+  font-weight: 600;
+}
+
+.pista.fechada span:last-child {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
+/* Resultado */
+.diario-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-width: 2px;
+}
+
+.diario-resultado.acertou {
+  border-color: #2fbf71;
+}
+
+.diario-resultado.errou {
+  border-color: var(--alerta);
+}
+
+.diario-veredito {
+  font-family: var(--fonte-titulo);
+  font-weight: var(--titulo-peso);
+  font-style: var(--titulo-estilo);
+  text-transform: var(--titulo-caixa);
+  letter-spacing: var(--titulo-espaco);
+  font-size: 1.8rem;
+  line-height: 1.1;
+}
+
+.diario-resposta {
+  font-size: 1.2em;
+}
+
+.diario-jogo {
+  color: var(--texto-suave);
+}
+
+.diario-quadradinhos {
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+}
+
+.diario-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+/* O rótulo vem antes do número no HTML (como pede o <dl>), mas aparece embaixo. */
+.diario-numeros div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.diario-numeros dd {
+  margin: 0;
+  font-size: calc(1.8rem * var(--numero-escala));
+  line-height: 1.1;
+}
+
+.diario-numeros dt {
+  color: var(--texto-suave);
+  font-size: 0.8em;
+  line-height: 1.2;
+}
+
+.diario-contagem {
+  color: var(--texto-suave);
+}
+
+.diario-contagem time {
+  color: var(--texto);
+  font-size: 1.2em;
+}
+
+/* Página dos jogos diários */
+.jogos-diarios {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.jogo-diario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.jogo-diario .titulo-secao {
+  margin: 2px 0 6px;
+  font-size: 1.5rem;
+}
+
+.jogo-diario-situacao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--texto-suave);
+}
+
+.jogo-diario-sequencia {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.jogo-diario .botao-principal {
+  align-self: flex-start;
+}
+
+.regras-lista {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 520px) {
+  .linha-principais dd {
+    font-size: calc(2rem * var(--numero-escala));
+  }
+
+  .pista {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .diario-cabeca {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
