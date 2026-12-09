@@ -14,6 +14,8 @@ import Regras from "../diarios/Regras.jsx";
 import "../diarios/diarios.css";
 
 const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:confronto:regras";
+// Os maiores pontuadores de cada time aparecem logo; o resto do elenco abre num botão.
+const MVPS_VISIVEIS = 6;
 const VAZIO = { serie: null, mvp: null, comecou: false, terminou: false };
 
 function jaViuAsRegras() {
@@ -64,6 +66,11 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
   const t = useTexto();
   const sigla = (lado) => dia[lado].sigla;
   const pronto = palpite.serie && palpite.mvp;
+  const escondido = (lado) => porPontos(dia[lado].jogadores).slice(MVPS_VISIVEIS);
+  const [elencoTodo, setElencoTodo] = useState(() =>
+    ["a", "b"].some((lado) => escondido(lado).some((j) => j.id === palpite.mvp)),
+  );
+  const temMais = ["a", "b"].some((lado) => escondido(lado).length > 0);
   return (
     <>
       <fieldset className="painel confronto-escolha">
@@ -94,13 +101,15 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
         </div>
       </fieldset>
 
-      <fieldset className="painel confronto-escolha">
+      <fieldset className="painel confronto-escolha confronto-escolha-mvp">
         <legend className="titulo-secao">{t("confronto_quem_mvp")}</legend>
         <p className="confronto-ajuda">{t("confronto_mvp_ajuda")}</p>
         <div className="confronto-mvps">
           {["a", "b"].map((lado) => (
             <ul key={lado} className={`confronto-mvp-lista lado-${lado}`} aria-label={dia[lado].nome}>
-              {porPontos(dia[lado].jogadores).map((j) => (
+              {porPontos(dia[lado].jogadores)
+                .slice(0, elencoTodo ? undefined : MVPS_VISIVEIS)
+                .map((j) => (
                 <li key={j.id}>
                   <button
                     type="button"
@@ -109,16 +118,18 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
                     onClick={() => aoMudar({ mvp: j.id, nomeDoMvp: j.nome })}
                   >
                     <span translate="no">{j.nome}</span>
-                    <small>
-                      <span translate="no">{sigla(lado)}</span>
-                      {j.pts !== null && <> · {t("confronto_ppg", { pts: numero(j.pts, 1) })}</>}
-                    </small>
+                    {j.pts !== null && <small>{t("confronto_ppg", { pts: numero(j.pts, 1) })}</small>}
                   </button>
                 </li>
               ))}
             </ul>
           ))}
         </div>
+        {temMais && (
+          <button type="button" className="botao botao-discreto" aria-expanded={elencoTodo} onClick={() => setElencoTodo(!elencoTodo)}>
+            {t(elencoTodo ? "confronto_menos_jogadores" : "confronto_elenco_todo")}
+          </button>
+        )}
       </fieldset>
 
       <div className="acoes confronto-comecar">

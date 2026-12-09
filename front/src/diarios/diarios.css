@@ -1054,3 +1054,145 @@
     grid-column: 2;
   }
 }
+
+/* Caber na tela: no computador, o jogo se abre em duas colunas para não precisar rolar a página. */
+.diario-colunas,
+.diario-coluna,
+.carreira-colunas {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.carreira-tabela .carreira-rolagem {
+  max-height: min(56vh, 520px);
+  overflow: auto;
+}
+
+.carreira-tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--painel);
+  z-index: 1;
+}
+
+@media (min-width: 960px) {
+  .diario.diario-largo {
+    max-width: 1080px;
+  }
+
+  .conteudo.diario {
+    padding-top: 20px;
+    gap: 16px;
+  }
+
+  .diario-colunas,
+  .diario-coluna,
+  .carreira-colunas {
+    gap: 16px;
+  }
+
+  .diario-titulo {
+    font-size: 2.6rem;
+  }
+
+  .diario-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* Whose Career?: a tabela à esquerda; palpite, palpites e pistas à direita. */
+  .carreira-colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 20px;
+  }
+
+  .carreira-colunas > * {
+    grid-column: 2;
+  }
+
+  .carreira-colunas > .carreira-tabela {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  /* Confronto: times, série e botão à esquerda; o MVP à direita. */
+  .diario.confronto {
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: start;
+  }
+
+  .diario.confronto > * {
+    grid-column: 1 / -1;
+  }
+
+  .diario.confronto:has(> .confronto-escolha-mvp) > :is(.confronto-times, .confronto-escolha, .confronto-comecar) {
+    grid-column: 1;
+  }
+
+  .diario.confronto:has(> .confronto-escolha-mvp) > .confronto-escolha-mvp {
+    grid-column: 2;
+    grid-row: span 3;
+  }
+
+  .carreira-tabela .carreira-rolagem {
+    max-height: calc(100vh - 290px);
+  }
+
+  .diario-largo .pista {
+    padding: 6px 0;
+  }
+}
+
+/* MVP do Confronto: botões mais baixos; no celular, com um time embaixo do outro, duas colunas por time. */
+@media (max-width: 520px) {
+  .confronto-mvp-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.confronto-mvp {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+}
+
+.confronto-mvp > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.confronto-mvp small {
+  flex: none;
+  font-size: 0.8em;
+}
+
+@media (max-width: 520px) {
+  .confronto-mvp {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .confronto-mvp > :first-child {
+    max-width: 100%;
+  }
+}
+
+.confronto-mvp-lista li {
+  min-width: 0;
+}

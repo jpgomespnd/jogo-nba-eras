@@ -6,14 +6,17 @@ const MANDOS = ["a", "b", "neutro"];
 
 // "2009-10" e o id do time viram "2009-10.1610612747"; a era "anos 90" vira "90".
 export function linkDaSerie(confronto, semente) {
-  const busca = new URLSearchParams({
+  return `${location.origin}${location.pathname}?${buscaDaSerie(confronto, semente)}`;
+}
+
+export function buscaDaSerie(confronto, semente) {
+  return new URLSearchParams({
     a: `${confronto.temporada_a}.${confronto.time_a}`,
     b: `${confronto.temporada_b}.${confronto.time_b}`,
     era: confronto.era.replace("anos ", ""),
     mando: confronto.mando,
     s: String(semente),
   });
-  return `${location.origin}${location.pathname}?${busca}`;
 }
 
 function lerTime(valor) {
@@ -34,9 +37,11 @@ export function serieDoLink() {
   return { escolha: { a, b, era, mando }, semente };
 }
 
-// Tira a série do endereço, para que recarregar a página ou trocar de tela não volte a ela.
-export function limparLink() {
-  if (location.search) history.replaceState(null, "", location.pathname);
+// Mantém no endereço a tela aberta (sem criar entradas no histórico), para que recarregar a página volte a ela:
+// ?diario=... nos jogos diários, ?pagina=... nas páginas legais, a série no simulador e nada na tela de escolha.
+export function guardarTelaNoLink(busca) {
+  const destino = busca ? `${location.pathname}?${busca}` : location.pathname;
+  if (`${location.pathname}${location.search}` !== destino) history.replaceState(null, "", destino);
 }
 
 // Copia o texto; o plano B (textarea + execCommand) cobre páginas sem HTTPS, como o site aberto pelo IP no celular.

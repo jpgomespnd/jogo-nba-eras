@@ -248,6 +248,7 @@ export default function Carreira() {
             <Contagem />
           </section>
         )}
+        <div className="carreira-colunas">
         {!resultado.terminou && (
           <section className="diario-palpite" aria-labelledby="titulo-palpite">
             <h2 id="titulo-palpite" className="titulo-secao">
@@ -259,6 +260,7 @@ export default function Carreira() {
         <Palpites palpites={resultado.palpites} resposta={dia.jogador} nomes={nomes} />
         <Tabela linhas={dia.linhas} />
         <Pistas pistas={textosDasPistas(dia.pistas, t)} abertas={abertas} />
+        </div>
       </>
     );
   }
@@ -266,7 +268,7 @@ export default function Carreira() {
   return (
     <div className="tela">
       <Topo />
-      <main className="conteudo diario carreira">
+      <main className="conteudo diario diario-largo carreira">
         <header className="diario-cabeca">
           <div>
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>

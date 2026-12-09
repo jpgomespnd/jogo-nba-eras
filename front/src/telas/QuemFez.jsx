@@ -249,7 +249,7 @@ export default function QuemFez() {
   return (
     <div className="tela">
       <Topo />
-      <main className="conteudo diario">
+      <main className="conteudo diario diario-largo">
         <header className="diario-cabeca">
           <div>
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n, 1) })}</p>
@@ -265,7 +265,8 @@ export default function QuemFez() {
             <p>{n < 1 ? t("diario_ainda_nao", { data: dataPorExtenso(dados.inicio, idioma) }) : t("diario_acabou")}</p>
           </div>
         ) : (
-          <>
+          <div className="diario-colunas">
+            <div className="diario-coluna">
             <Linha linha={desafio.linha} />
             {resultado.terminou ? (
               <Resultado
@@ -283,9 +284,12 @@ export default function QuemFez() {
                 <BuscaJogador jogadores={dados.jogadores} aoEscolher={palpitar} ignorar={resultado.palpites} />
               </section>
             )}
+            </div>
+            <div className="diario-coluna">
             <Palpites palpites={resultado.palpites} resposta={desafio.jogador} nomes={nomes} />
             <Pistas pistas={textosDasPistas(desafio.pistas, t)} abertas={abertas} />
-          </>
+            </div>
+          </div>
         )}
       </main>
       <Rodape>{t("rodape_diario")}</Rodape>

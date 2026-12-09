@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { limparLink, serieDoLink } from "./compartilhar.js";
+import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { registrarSerie } from "./diarios/confronto.js";
 import { carregarIndiceDoConfronto } from "./diarios/dados.js";
@@ -60,7 +60,6 @@ export default function App() {
   }, [idioma]);
 
   // O endereço volta a ser o do site: recarregar a página não reabre a série do link.
-  useEffect(limparLink, []);
 
   function irPara(proxima, era = false) {
     setFocarEra(era);
@@ -113,6 +112,16 @@ export default function App() {
     era: escolha.era,
     mando: escolha.mando,
   };
+
+  // Recarregar a página volta para a mesma tela (a revelação reabre a série, que é a mesma pela semente).
+  const busca = DIARIOS.includes(tela)
+    ? `diario=${tela}`
+    : PAGINAS_LEGAIS.includes(tela)
+      ? `pagina=${tela}`
+      : tela === "serie" || tela === "revelacao"
+        ? String(buscaDaSerie(confronto, semente))
+        : "";
+  useEffect(() => guardarTelaNoLink(busca), [busca]);
 
   let pagina;
   if (tela === "diarios") {

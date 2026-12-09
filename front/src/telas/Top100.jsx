@@ -274,7 +274,7 @@ export default function Top100() {
   return (
     <div className="tela">
       <Topo />
-      <main className="conteudo diario top100">
+      <main className="conteudo diario diario-largo top100">
         <header className="diario-cabeca">
           <div>
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>
