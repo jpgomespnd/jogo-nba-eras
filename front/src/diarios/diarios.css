@@ -582,6 +582,301 @@
   color: var(--texto-suave);
 }
 
+/* Confronto: jogar de novo */
+.confronto-de-novo-texto,
+.confronto-de-novo-rotulo {
+  color: var(--texto-suave);
+}
+
+.confronto-de-novo-rotulo {
+  margin-top: 16px;
+}
+
+.confronto-eras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.confronto-eras .botao {
+  min-height: 44px;
+  justify-content: center;
+}
+
+/* Higher or Lower */
+.mm-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.mm-topo p {
+  margin: 0;
+}
+
+.mm-rodada {
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+.mm-seguidas {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(255 140 0 / 0.18);
+  color: var(--texto);
+  font-size: 0.8rem;
+  vertical-align: middle;
+}
+
+.mm-foi {
+  margin: -6px 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.mm-placar {
+  color: var(--texto-suave);
+}
+
+.mm-progresso {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.mm-progresso li {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--borda);
+}
+
+.mm-progresso li.certo {
+  background: #2fbf71;
+}
+
+.mm-progresso li.errado {
+  background: var(--alerta);
+}
+
+.mm-mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.mm-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+  text-align: center;
+  min-width: 0;
+}
+
+.mm-cartao.certo {
+  border-color: #2fbf71;
+}
+
+.mm-cartao.errado {
+  border-color: var(--alerta);
+}
+
+.mm-rotulo {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.mm-nome {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.mm-nome span {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.mm-nome strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  text-transform: uppercase;
+}
+
+.mm-valor {
+  margin: auto 0 0;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.mm-cartao.escondido .mm-valor {
+  color: var(--texto-suave);
+}
+
+.mm-meio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.mm-estatistica {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.mm-botao {
+  min-height: 52px;
+  justify-content: center;
+  font-size: 1.05rem;
+}
+
+.mm-veredito {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+}
+
+.mm-veredito.certo {
+  color: #2fbf71;
+}
+
+.mm-veredito.errado {
+  color: var(--alerta);
+}
+
+/* No celular: os dois jogadores lado a lado em cima e a estatística com os botões embaixo, largos. */
+@media (max-width: 640px) {
+  .mm-mesa {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .mm-meio {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .mm-cartao {
+    padding: 10px;
+  }
+
+  .mm-valor {
+    font-size: 1.8rem;
+  }
+}
+
+/* Whose Career? */
+.carreira-rolagem {
+  overflow-x: auto;
+}
+
+.carreira-tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.carreira-tabela th,
+.carreira-tabela td {
+  padding: 6px 8px;
+  border-top: 1px solid var(--borda);
+  text-align: right;
+}
+
+.carreira-tabela thead th {
+  border-top: 0;
+  color: var(--texto-suave);
+  font-size: 0.85em;
+}
+
+.carreira-tabela tbody th,
+.carreira-tabela .coluna-temporada,
+.carreira-tabela td:nth-child(3),
+.carreira-tabela .coluna-time {
+  text-align: left;
+}
+
+.carreira-pts {
+  font-weight: 700;
+}
+
+.carreira-revelado {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.camisa {
+  flex: none;
+}
+
+.foto-jogador {
+  position: relative;
+  flex: none;
+  width: var(--tamanho-foto);
+  margin: 0;
+}
+
+.foto-jogador img {
+  display: block;
+  width: var(--tamanho-foto);
+  height: var(--tamanho-foto);
+  object-fit: cover;
+  object-position: 50% 15%;
+  border-radius: 8px;
+  border: 2px solid var(--borda);
+  background: var(--painel);
+}
+
+.foto-credito {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: italic 700 11px/1 Georgia, serif;
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+.foto-credito:hover,
+.foto-credito:focus-visible {
+  opacity: 1;
+}
+
+/* Área de toque maior que o desenho, para o dedo acertar no celular. */
+.foto-credito::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
 /* Top 100 */
 .top100-tamanhos {
   margin: 0;

@@ -4,7 +4,13 @@ import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, quadradinhos, useHoje } from "../diarios/base.js";
 import { JOGO_CONFRONTO } from "../diarios/confronto.js";
 import Contagem from "../diarios/Contagem.jsx";
-import { carregarIndiceDoConfronto, carregarIndiceDoTop100, carregarQuemFez } from "../diarios/dados.js";
+import {
+  carregarIndiceDaCarreira,
+  carregarIndiceDoMaiorMenor,
+  carregarIndiceDoConfronto,
+  carregarIndiceDoTop100,
+  carregarQuemFez,
+} from "../diarios/dados.js";
 import { JOGO_TOP100 } from "../diarios/top100.js";
 import { ContextoNavegar } from "../navegacao.js";
 import { JOGO as QUEM_FEZ, PALPITES } from "./QuemFez.jsx";
@@ -46,8 +52,16 @@ export default function Diarios() {
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    Promise.all([carregarQuemFez(), carregarIndiceDoConfronto(), carregarIndiceDoTop100()])
-      .then(([quemFez, confronto, top100]) => setDados({ quemFez, confronto, top100 }))
+    Promise.all([
+      carregarQuemFez(),
+      carregarIndiceDoConfronto(),
+      carregarIndiceDoTop100(),
+      carregarIndiceDaCarreira(),
+      carregarIndiceDoMaiorMenor(),
+    ])
+      .then(([quemFez, confronto, top100, carreira, maiorMenor]) =>
+        setDados({ quemFez, confronto, top100, carreira, maiorMenor }),
+      )
       .catch((e) => setErro(e.message));
   }, [tentativa]);
 
@@ -107,6 +121,44 @@ export default function Diarios() {
                     : r?.acertos.length || r?.erros.length
                       ? t("top100_em_andamento", { n: r.acertos.length })
                       : t("diario_nao_jogou")
+                }
+              />
+              <Cartao
+                jogo="carreira"
+                inicio={dados.carreira.inicio}
+                hoje={hoje}
+                titulo={t("carreira_titulo")}
+                resumo={t("carreira_resumo")}
+                situacao={(r) =>
+                  r?.terminou ? (
+                    <>
+                      <span aria-hidden="true">{quadradinhos(r)}</span>{" "}
+                      {r.acertou ? `${r.palpites.length}/6` : "X/6"}
+                    </>
+                  ) : r?.palpites.length ? (
+                    t("diario_em_andamento", { n: r.palpites.length, total: 6 })
+                  ) : (
+                    t("diario_nao_jogou")
+                  )
+                }
+              />
+              <Cartao
+                jogo="maior-menor"
+                inicio={dados.maiorMenor.inicio}
+                hoje={hoje}
+                titulo={t("mm_titulo")}
+                resumo={t("mm_resumo")}
+                situacao={(r) =>
+                  r?.terminou ? (
+                    <>
+                      <span aria-hidden="true">{r.respostas.map((ok) => (ok ? "🟩" : "🟥")).join("")}</span>{" "}
+                      {r.respostas.filter(Boolean).length}/10
+                    </>
+                  ) : r?.respostas.length ? (
+                    t("diario_em_andamento", { n: r.respostas.length, total: 10 })
+                  ) : (
+                    t("diario_nao_jogou")
+                  )
                 }
               />
             </ul>

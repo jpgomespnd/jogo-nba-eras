@@ -26,7 +26,7 @@ function Pontos({ lado, vitorias }) {
   );
 }
 
-export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }) {
+export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, aoTrocarTimes }) {
   const [revelados, setRevelados] = useState(0);
   const [atual, setAtual] = useState(0);
   // Final em aberto: { indice, modo: "escolher" | "narrar" }.
@@ -56,6 +56,12 @@ export default function Serie({ pedido, aoTerminar, aoNovaSerie, aoTrocarTimes }
     },
     [total],
   );
+
+  // Avisa quem abriu a série assim que o último jogo aparece (o Confronto do Dia guarda os pontos aqui,
+  // sem esperar o clique em "Revelar as chances").
+  useEffect(() => {
+    if (terminou) aoFimDaSerie?.(serie);
+  }, [terminou, serie, aoFimDaSerie]);
 
   useEffect(() => {
     if (!festa) return;

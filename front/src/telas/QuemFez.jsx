@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { numero } from "../formato.js";
 import { useIdioma, useTexto } from "../idioma.js";
@@ -156,12 +157,17 @@ ${quadradinhos(resultado)}`;
   const casa = p.em_casa ? `${p.time.sigla} ${nosso} x ${deles} ${p.rival.sigla}` : `${p.time.sigla} ${nosso} @ ${deles} ${p.rival.sigla}`;
   return (
     <section className={`painel diario-resultado ${resultado.acertou ? "acertou" : "errou"}`} aria-live="polite">
-      <p className="diario-veredito">
-        {resultado.acertou ? t("acertou_em", { n: resultado.palpites.length }) : t("nao_foi_dessa_vez")}
-      </p>
-      <p className="diario-resposta">
-        {t("era_ele", { nome: <strong translate="no">{nome}</strong> })}
-      </p>
+      <div className="carreira-revelado">
+        <FotoDoJogador id={desafio.jogador} nome={nome} iniciais={p.iniciais} />
+        <div>
+          <p className="diario-veredito">
+            {resultado.acertou ? t("acertou_em", { n: resultado.palpites.length }) : t("nao_foi_dessa_vez")}
+          </p>
+          <p className="diario-resposta">
+            {t("era_ele", { nome: <strong translate="no">{nome}</strong> })}
+          </p>
+        </div>
+      </div>
       <p className="diario-jogo">
         {dataPorExtenso(p.data, idioma)} · {t(p.playoffs ? "playoffs" : "temporada_regular")} ·{" "}
         <span translate="no">{casa}</span>

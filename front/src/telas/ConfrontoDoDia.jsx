@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { Nome } from "../componentes/Nome.jsx";
-import { campanha, numero, rotuloDaEra } from "../formato.js";
+import { ERAS, campanha, numero, rotuloDaEra } from "../formato.js";
 import { useTexto } from "../idioma.js";
 import { useCoresDosTimes } from "../visual.js";
 import { estatisticas, lerProgresso, numeroDoDia, salvarProgresso, useHoje } from "../diarios/base.js";
@@ -145,6 +145,29 @@ function SeusPalpites({ dia, palpite }) {
   );
 }
 
+function DeNovo({ dia, aoRessimular }) {
+  const t = useTexto();
+  return (
+    <section className="painel confronto-de-novo" aria-labelledby="titulo-de-novo">
+      <h2 id="titulo-de-novo" className="titulo-secao">
+        {t("confronto_de_novo_titulo")}
+      </h2>
+      <p className="confronto-de-novo-texto">{t("confronto_de_novo_texto")}</p>
+      <button className="botao botao-principal" onClick={() => aoRessimular(dia, dia.era)}>
+        {t("confronto_simular_de_novo")}
+      </button>
+      <p className="confronto-de-novo-rotulo">{t("confronto_outra_era")}</p>
+      <div className="confronto-eras">
+        {ERAS.filter((era) => era !== dia.era).map((era) => (
+          <button key={era} className="botao" onClick={() => aoRessimular(dia, era)}>
+            {rotuloDaEra(era)}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Resultado({ dia, palpite, numeroDoDia, numeros, aoAssistir }) {
   const t = useTexto();
   const r = palpite.resultado;
@@ -193,7 +216,7 @@ function Resultado({ dia, palpite, numeroDoDia, numeros, aoAssistir }) {
 }
 
 // aoAssistir(dia): abre a série do dia no simulador (o App guarda o resultado quando ela termina).
-export default function ConfrontoDoDia({ aoAssistir }) {
+export default function ConfrontoDoDia({ aoAssistir, aoRessimular }) {
   const t = useTexto();
   const hoje = useHoje();
   const [indice, setIndice] = useState(null);
@@ -279,6 +302,7 @@ export default function ConfrontoDoDia({ aoAssistir }) {
               numeros={estatisticas(progresso, n)}
               aoAssistir={() => aoAssistir(dia)}
             />
+            <DeNovo dia={dia} aoRessimular={aoRessimular} />
           </>
         ) : palpite.comecou ? (
           <section className="painel confronto-andamento">

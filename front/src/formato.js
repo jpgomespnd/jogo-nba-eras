@@ -20,6 +20,7 @@ const ROTULOS_DAS_ERAS = {
   en: { "anos 70": "1970s", "anos 80": "1980s", "anos 90": "1990s", "anos 2000": "2000s", "anos 2010": "2010s", "anos 2020": "2020s" },
   pt: { "anos 70": "Anos 70", "anos 80": "Anos 80", "anos 90": "Anos 90", "anos 2000": "Anos 2000", "anos 2010": "Anos 2010", "anos 2020": "Anos 2020" },
 };
+export const ERAS = Object.keys(ROTULOS_DAS_ERAS.pt);
 export const rotuloDaEra = (era) => ROTULOS_DAS_ERAS[idiomaAtual][era] ?? era;
 
 export const campanha = (time) => `${time.vitorias}-${time.derrotas}`;

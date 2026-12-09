@@ -265,6 +265,55 @@ code {
   font-size: 0.8em;
 }
 
+.rodape-legal {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.rodape-legal button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rodape-legal button:hover {
+  color: var(--texto);
+}
+
+/* Termos e privacidade */
+.legal {
+  max-width: 720px;
+}
+
+.legal-titulo {
+  margin-bottom: 4px;
+}
+
+.legal-data {
+  margin-top: 0;
+  color: var(--texto);
+  font-size: 0.9rem;
+}
+
+.legal-secao h2 {
+  margin: 24px 0 6px;
+  font-size: 1.15rem;
+}
+
+.legal-secao p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.legal-secao a {
+  color: inherit;
+}
+
 .rodape-slogan {
   color: var(--texto);
   font-weight: 700;

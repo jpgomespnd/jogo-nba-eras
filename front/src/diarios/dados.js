@@ -63,3 +63,51 @@ export function carregarTop100(n) {
   const carregar = DIAS_DO_TOP100[`./dados/top100/${String(n).padStart(4, "0")}.json`];
   return carregar ? carregar() : Promise.resolve(null);
 }
+
+// Whose Career? (de scripts/diario_carreira.py): um índice e um arquivo por dia.
+const DIAS_DA_CARREIRA = import.meta.glob("./dados/carreira/*.json", { import: "default" });
+let indiceDaCarreira = null;
+
+export function carregarIndiceDaCarreira() {
+  indiceDaCarreira ??= import("./dados/carreira.json")
+    .then((m) => m.default)
+    .catch((erro) => {
+      indiceDaCarreira = null;
+      throw erro;
+    });
+  return indiceDaCarreira;
+}
+
+export function carregarCarreira(n) {
+  const carregar = DIAS_DA_CARREIRA[`./dados/carreira/${String(n).padStart(4, "0")}.json`];
+  return carregar ? carregar() : Promise.resolve(null);
+}
+
+// Fotos livres do Wikimedia Commons (de scripts/coletar_fotos.py), com autor e licença para o crédito.
+let fotos = null;
+
+export function carregarFotos() {
+  fotos ??= import("./dados/fotos.json")
+    .then((m) => m.default)
+    .catch(() => ({}));
+  return fotos;
+}
+
+// Higher or Lower (de scripts/diario_maior_menor.py): um índice e um arquivo por dia.
+const DIAS_DO_MAIOR_MENOR = import.meta.glob("./dados/maior-menor/*.json", { import: "default" });
+let indiceDoMaiorMenor = null;
+
+export function carregarIndiceDoMaiorMenor() {
+  indiceDoMaiorMenor ??= import("./dados/maior-menor.json")
+    .then((m) => m.default)
+    .catch((erro) => {
+      indiceDoMaiorMenor = null;
+      throw erro;
+    });
+  return indiceDoMaiorMenor;
+}
+
+export function carregarMaiorMenor(n) {
+  const carregar = DIAS_DO_MAIOR_MENOR[`./dados/maior-menor/${String(n).padStart(4, "0")}.json`];
+  return carregar ? carregar() : Promise.resolve(null);
+}

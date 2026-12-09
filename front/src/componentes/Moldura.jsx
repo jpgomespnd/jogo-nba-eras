@@ -40,7 +40,7 @@ function Abas() {
   const irPara = useContext(ContextoNavegar);
   const tela = useContext(ContextoTela);
   const t = useTexto();
-  const nosDiarios = ["diarios", "quem-fez", "confronto", "top100"].includes(tela);
+  const nosDiarios = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor"].includes(tela);
   return (
     <nav className="abas" aria-label={t("secoes")}>
       <button aria-current={nosDiarios ? undefined : "page"} onClick={() => irPara("escolha")}>
@@ -84,12 +84,21 @@ export function Topo({ children }) {
 
 export function Rodape({ children }) {
   const t = useTexto();
+  const irPara = useContext(ContextoNavegar);
   return (
     <footer className="rodape">
       <p>{children}</p>
       <p className="rodape-marca">
         <span className="rodape-slogan">{t("slogan")}</span> <span translate="no">What If Hoops</span> {t("nao_oficial")}
       </p>
+      <nav className="rodape-legal" aria-label={t("legal_rotulo")}>
+        <button type="button" onClick={() => irPara("termos")}>
+          {t("termos")}
+        </button>
+        <button type="button" onClick={() => irPara("privacidade")}>
+          {t("privacidade")}
+        </button>
+      </nav>
     </footer>
   );
 }

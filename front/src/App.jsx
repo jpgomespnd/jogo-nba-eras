@@ -5,6 +5,9 @@ import { registrarSerie } from "./diarios/confronto.js";
 import { carregarIndiceDoConfronto } from "./diarios/dados.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
+import Carreira from "./telas/Carreira.jsx";
+import Legal from "./telas/Legal.jsx";
+import MaiorMenor from "./telas/MaiorMenor.jsx";
 import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
 import Diarios from "./telas/Diarios.jsx";
 import Escolha from "./telas/Escolha.jsx";
@@ -25,11 +28,15 @@ const ESCOLHA_INICIAL = {
 // Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
 const LINK = serieDoLink();
 // O resultado de um jogo diário compartilhado traz ?diario=quem-fez: quem abre cai direto no jogo de hoje.
-const DIARIOS = ["diarios", "quem-fez", "confronto", "top100"];
+const DIARIOS = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor"];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
+// ?pagina=termos ou ?pagina=privacidade abre direto a página legal.
+const PAGINAS_LEGAIS = ["termos", "privacidade"];
+const PAGINA = new URLSearchParams(location.search).get("pagina");
+const LEGAL = PAGINAS_LEGAIS.includes(PAGINA) ? PAGINA : null;
 
 export default function App() {
-  const [tela, setTela] = useState(LINK ? "serie" : (DIARIO ?? "escolha"));
+  const [tela, setTela] = useState(LINK ? "serie" : (DIARIO ?? LEGAL ?? "escolha"));
   const [escolha, setEscolha] = useState(LINK?.escolha ?? ESCOLHA_INICIAL);
   const [semente, setSemente] = useState(LINK?.semente ?? 0);
   const [serie, setSerie] = useState(null);
@@ -80,6 +87,19 @@ export default function App() {
     irPara("serie");
   }
 
+  // Depois do Confronto do Dia: os mesmos times de novo, com outro resultado ou em outra era. Não vale pontos.
+  function ressimularConfronto(dia, era) {
+    setDiaDoConfronto(null);
+    setEscolha({
+      a: { temporada: dia.a.temporada, id: dia.a.id },
+      b: { temporada: dia.b.temporada, id: dia.b.id },
+      era,
+      mando: "neutro",
+    });
+    setSemente(Math.floor(Math.random() * 1_000_000_000));
+    irPara("serie");
+  }
+
   function trocarTimes() {
     setDiaDoConfronto(null);
     irPara("escolha");
@@ -100,7 +120,13 @@ export default function App() {
   } else if (tela === "quem-fez") {
     pagina = <QuemFez />;
   } else if (tela === "confronto") {
-    pagina = <ConfrontoDoDia aoAssistir={assistirConfronto} />;
+    pagina = <ConfrontoDoDia aoAssistir={assistirConfronto} aoRessimular={ressimularConfronto} />;
+  } else if (PAGINAS_LEGAIS.includes(tela)) {
+    pagina = <Legal pagina={tela} />;
+  } else if (tela === "maior-menor") {
+    pagina = <MaiorMenor />;
+  } else if (tela === "carreira") {
+    pagina = <Carreira />;
   } else if (tela === "top100") {
     pagina = <Top100 />;
   } else if (tela === "serie") {
@@ -109,10 +135,10 @@ export default function App() {
         key={semente}
         pedido={{ ...confronto, semente, idioma }}
         aoTerminar={(s) => {
-          if (diaDoConfronto) registrarSerie(diaDoConfronto, s);
           setSerie(s);
           irPara("revelacao");
         }}
+        aoFimDaSerie={diaDoConfronto ? (s) => registrarSerie(diaDoConfronto, s) : undefined}
         aoNovaSerie={novaSerie}
         aoTrocarTimes={trocarTimes}
       />
