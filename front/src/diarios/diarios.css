@@ -582,6 +582,112 @@
   color: var(--texto-suave);
 }
 
+/* Top 100 */
+.top100-desafio {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top100-lista-titulo {
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.top100-placar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.top100-placar div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.top100-placar dd {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.top100-placar dt {
+  color: var(--texto-suave);
+  font-size: 0.85em;
+}
+
+.top100-erros span {
+  margin: 0 3px;
+  color: var(--borda);
+}
+
+.top100-erros span.usado {
+  color: var(--alerta);
+}
+
+.top100-ultimo {
+  min-height: 1.5em;
+}
+
+.top100-desafio .botao-discreto {
+  align-self: flex-start;
+}
+
+.top100-errados {
+  color: var(--texto-suave);
+  font-size: 0.9em;
+}
+
+.top100-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top100-item {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  font-size: 0.9em;
+}
+
+.top100-posicao {
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.top100-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top100-valor small {
+  color: var(--texto-suave);
+  font-size: 0.75em;
+}
+
+.top100-item.achado {
+  border-color: #2fbf71;
+  border-left-width: 4px;
+}
+
+.top100-item.faltou {
+  opacity: 0.55;
+}
+
 @media (max-width: 520px) {
   .linha-principais dd {
     font-size: calc(2rem * var(--numero-escala));
@@ -617,4 +723,16 @@
 
 .diario-resultado a.botao {
   text-decoration: none;
+
+  .top100-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .top100-item {
+    grid-template-columns: 2em minmax(0, 1fr);
+  }
+
+  .top100-valor {
+    grid-column: 2;
+  }
 }

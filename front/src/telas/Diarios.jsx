@@ -4,7 +4,8 @@ import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, quadradinhos, useHoje } from "../diarios/base.js";
 import { JOGO_CONFRONTO } from "../diarios/confronto.js";
 import Contagem from "../diarios/Contagem.jsx";
-import { carregarIndiceDoConfronto, carregarQuemFez } from "../diarios/dados.js";
+import { carregarIndiceDoConfronto, carregarIndiceDoTop100, carregarQuemFez } from "../diarios/dados.js";
+import { JOGO_TOP100 } from "../diarios/top100.js";
 import { ContextoNavegar } from "../navegacao.js";
 import { JOGO as QUEM_FEZ, PALPITES } from "./QuemFez.jsx";
 import "../diarios/diarios.css";
@@ -45,8 +46,8 @@ export default function Diarios() {
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
-    Promise.all([carregarQuemFez(), carregarIndiceDoConfronto()])
-      .then(([quemFez, confronto]) => setDados({ quemFez, confronto }))
+    Promise.all([carregarQuemFez(), carregarIndiceDoConfronto(), carregarIndiceDoTop100()])
+      .then(([quemFez, confronto, top100]) => setDados({ quemFez, confronto, top100 }))
       .catch((e) => setErro(e.message));
   }, [tentativa]);
 
@@ -91,6 +92,20 @@ export default function Diarios() {
                     ? `${r.pontos}/100`
                     : r?.comecou
                       ? t("confronto_em_andamento")
+                      : t("diario_nao_jogou")
+                }
+              />
+              <Cartao
+                jogo={JOGO_TOP100}
+                inicio={dados.top100.inicio}
+                hoje={hoje}
+                titulo={t("top100_titulo")}
+                resumo={t("top100_resumo")}
+                situacao={(r) =>
+                  r?.terminou
+                    ? `${r.acertos.length}/100 · ${r.pontos} ${t("top100_pts")}`
+                    : r?.acertos.length || r?.erros.length
+                      ? t("top100_em_andamento", { n: r.acertos.length })
                       : t("diario_nao_jogou")
                 }
               />

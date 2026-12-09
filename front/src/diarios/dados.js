@@ -1,10 +1,22 @@
 // Os desafios e a lista de jogadores vêm de scripts/diarios.py. São carregados só quando alguém abre os diários
 // (o Vite separa cada JSON num arquivo próprio), para não pesar no simulador.
 let pedido = null;
+let pedidoDeJogadores = null;
+
+// Todos os jogadores da história, para a busca: [id, nome, primeira temporada, última temporada].
+export function carregarJogadores() {
+  pedidoDeJogadores ??= import("./dados/jogadores.json")
+    .then((m) => m.default)
+    .catch((erro) => {
+      pedidoDeJogadores = null;
+      throw erro;
+    });
+  return pedidoDeJogadores;
+}
 
 export function carregarQuemFez() {
-  pedido ??= Promise.all([import("./dados/quem-fez.json"), import("./dados/jogadores.json")])
-    .then(([desafios, jogadores]) => ({ ...desafios.default, jogadores: jogadores.default }))
+  pedido ??= Promise.all([import("./dados/quem-fez.json"), carregarJogadores()])
+    .then(([desafios, jogadores]) => ({ ...desafios.default, jogadores }))
     .catch((erro) => {
       pedido = null;
       throw erro;
@@ -30,5 +42,24 @@ export function carregarIndiceDoConfronto() {
 // O confronto do dia n, ou null se não há arquivo para ele (antes do início ou depois do último dia gerado).
 export function carregarConfronto(n) {
   const carregar = DIAS_DO_CONFRONTO[`./dados/confronto/${String(n).padStart(4, "0")}.json`];
+  return carregar ? carregar() : Promise.resolve(null);
+}
+
+// Top 100 (de scripts/diario_top100.py): como no Confronto, um índice e um arquivo por dia.
+const DIAS_DO_TOP100 = import.meta.glob("./dados/top100/*.json", { import: "default" });
+let indiceDoTop100 = null;
+
+export function carregarIndiceDoTop100() {
+  indiceDoTop100 ??= import("./dados/top100.json")
+    .then((m) => m.default)
+    .catch((erro) => {
+      indiceDoTop100 = null;
+      throw erro;
+    });
+  return indiceDoTop100;
+}
+
+export function carregarTop100(n) {
+  const carregar = DIAS_DO_TOP100[`./dados/top100/${String(n).padStart(4, "0")}.json`];
   return carregar ? carregar() : Promise.resolve(null);
 }

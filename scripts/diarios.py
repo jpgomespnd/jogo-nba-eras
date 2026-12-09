@@ -235,6 +235,20 @@ def montar(conexao, inicio, dias, hoje, existentes=None, semente=SEMENTE):
     return {"inicio": inicio.isoformat(), "desafios": desafios}, lista
 
 
+def juntar_jogadores(lista, existentes):
+    """A busca do banco mais quem já estava no arquivo e não está no banco (os jogadores de antes de 1970-71 que
+    scripts/diario_top100.py acrescenta): rodar este script de novo não os apaga."""
+    por_id = {j[0]: list(j) for j in lista}
+    for id_, nome, primeira, ultima in existentes or []:
+        if id_ in por_id:
+            # O mesmo jogador nas duas listas: vale a carreira inteira (o banco só vê desde 1970-71).
+            por_id[id_][2] = min(por_id[id_][2], primeira)
+            por_id[id_][3] = max(por_id[id_][3], ultima)
+        else:
+            por_id[id_] = [id_, nome, primeira, ultima]
+    return sorted(por_id.values(), key=lambda j: j[1])
+
+
 def gravar(arquivo, dados):
     arquivo.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
@@ -254,6 +268,7 @@ def principal():
             conexao, date.fromisoformat(args.inicio), args.dias, date.today(), ler_existentes(ARQUIVO_QUEM_FEZ)
         )
     gravar(ARQUIVO_QUEM_FEZ, quem_fez)
+    jogadores = juntar_jogadores(jogadores, ler_existentes(ARQUIVO_JOGADORES))
     gravar(ARQUIVO_JOGADORES, jogadores)
     fim = date.fromisoformat(args.inicio) + timedelta(days=args.dias - 1)
     print(f"{len(quem_fez['desafios'])} desafios de {args.inicio} a {fim}; {len(jogadores)} jogadores na busca")
