@@ -9,7 +9,7 @@ import Contagem from "../diarios/Contagem.jsx";
 import { carregarIndiceDoTop100, carregarJogadores, carregarTop100 } from "../diarios/dados.js";
 import Numeros from "../diarios/Numeros.jsx";
 import Regras from "../diarios/Regras.jsx";
-import { ERROS, JOGO_TOP100 as JOGO, VAZIO_TOP100, pontuar } from "../diarios/top100.js";
+import { ERROS, JOGO_TOP100 as JOGO, TAMANHOS, VAZIO_TOP100, pontuar, tamanhoDoDia } from "../diarios/top100.js";
 import "../diarios/diarios.css";
 
 const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:top100:regras";
@@ -48,13 +48,13 @@ function tituloDaLista(dia, t) {
   return { titulo: t("top100_temporada", { estat, temporada: dia.temporada }), sub: t("top100_sub_temporada") };
 }
 
-function Grade({ dia, acertos, terminou }) {
+function Grade({ dia, lista, acertos, terminou }) {
   const t = useTexto();
   const achados = new Set(acertos);
   const sigla = t(`top100_sigla_${dia.estatistica}`);
   return (
     <ol className="top100-grade" aria-label={t("top100_a_lista")}>
-      {dia.lista.map(([id, nome, valor], i) => {
+      {lista.map(([id, nome, valor], i) => {
         const achou = achados.has(id);
         const classe = achou ? "achado" : terminou ? "faltou" : "vazio";
         return (
@@ -79,13 +79,13 @@ function Grade({ dia, acertos, terminou }) {
   );
 }
 
-function Placar({ acertos, erros, pontos }) {
+function Placar({ acertos, total, erros, pontos }) {
   const t = useTexto();
   return (
     <dl className="top100-placar">
       <div>
         <dt>{t("top100_achados")}</dt>
-        <dd className="placar-numero">{acertos}/100</dd>
+        <dd className="placar-numero">{acertos}/{total}</dd>
       </div>
       <div>
         <dt>{t("top100_pontos")}</dt>
@@ -140,10 +140,12 @@ export default function Top100() {
   }, [n, tentativa]);
 
   const nomes = useMemo(() => new Map((jogadores ?? []).map((j) => [j[0], j[1]])), [jogadores]);
-  const posicoes = useMemo(() => new Map((dia?.lista ?? []).map(([id], i) => [id, i + 1])), [dia]);
-
   const estado = (n && progresso[n]) || VAZIO_TOP100;
-  const pontos = dia ? pontuar(dia.lista, estado.acertos) : 0;
+  // Listas de franquia: quem joga escolhe o tamanho (top 10, 25, 50 ou 100); as da liga são sempre top 100.
+  const tamanho = dia ? tamanhoDoDia(dia, estado) : null;
+  const lista = useMemo(() => (dia && tamanho ? dia.lista.slice(0, tamanho) : []), [dia, tamanho]);
+  const posicoes = useMemo(() => new Map(lista.map(([id], i) => [id, i + 1])), [lista]);
+  const pontos = pontuar(lista, estado.acertos);
 
   function guardar(novo) {
     const tudo = { ...progresso, [n]: novo };
@@ -153,7 +155,7 @@ export default function Top100() {
 
   function terminar(novo) {
     // "acertou" conta para a sequência: todo dia jogado até o fim mantém a sequência.
-    return { ...novo, terminou: true, acertou: true, pontos: pontuar(dia.lista, novo.acertos) };
+    return { ...novo, tamanho, terminou: true, acertou: true, pontos: pontuar(lista, novo.acertos) };
   }
 
   function palpitar(id) {
@@ -162,7 +164,7 @@ export default function Top100() {
     let novo = posicao
       ? { ...estado, acertos: [...estado.acertos, id] }
       : { ...estado, erros: [...estado.erros, id] };
-    if (novo.erros.length >= ERROS || novo.acertos.length === dia.lista.length) novo = terminar(novo);
+    if (novo.erros.length >= ERROS || novo.acertos.length === lista.length) novo = terminar(novo);
     setUltimo({ id, posicao });
     guardar(novo);
   }
@@ -200,7 +202,7 @@ export default function Top100() {
     const { titulo, sub } = tituloDaLista(dia, t);
     const tentados = [...estado.acertos, ...estado.erros];
     const textoDoResultado =
-      `${t("top100_titulo")} #${n} · ${estado.acertos.length}/100 · ${numero(pontos)} ${t("top100_pts")}\n` +
+      `${t("top100_titulo")} #${n} · Top ${tamanho} · ${estado.acertos.length}/${tamanho} · ${numero(pontos)} ${t("top100_pts")}\n` +
       `${tituloDaListaTexto(dia, t)}\n${"❌".repeat(estado.erros.length)}`;
     corpo = (
       <>
@@ -209,8 +211,21 @@ export default function Top100() {
             {titulo}
           </h2>
           <p className="confronto-ajuda">{sub}</p>
-          <Placar acertos={estado.acertos.length} erros={estado.erros.length} pontos={pontos} />
-          {!estado.terminou && (
+          {!tamanho ? (
+            <fieldset className="top100-tamanhos">
+              <legend>{t("top100_escolha_tamanho")}</legend>
+              <div>
+                {TAMANHOS.map((opcao) => (
+                  <button key={opcao} type="button" className="botao" onClick={() => guardar({ ...estado, tamanho: opcao })}>
+                    Top {opcao}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <Placar acertos={estado.acertos.length} total={tamanho} erros={estado.erros.length} pontos={pontos} />
+          )}
+          {tamanho && !estado.terminou && (
             <>
               <BuscaJogador jogadores={jogadores} aoEscolher={palpitar} ignorar={tentados} />
               <p className="top100-ultimo" role="status">
@@ -251,7 +266,7 @@ export default function Top100() {
           </section>
         )}
 
-        <Grade dia={dia} acertos={estado.acertos} terminou={estado.terminou} />
+        {tamanho && <Grade dia={dia} lista={lista} acertos={estado.acertos} terminou={estado.terminou} />}
       </>
     );
   }

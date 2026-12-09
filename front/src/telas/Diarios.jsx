@@ -103,7 +103,7 @@ export default function Diarios() {
                 resumo={t("top100_resumo")}
                 situacao={(r) =>
                   r?.terminou
-                    ? `${r.acertos.length}/100 · ${r.pontos} ${t("top100_pts")}`
+                    ? `${r.acertos.length}/${r.tamanho ?? 100} · ${r.pontos} ${t("top100_pts")}`
                     : r?.acertos.length || r?.erros.length
                       ? t("top100_em_andamento", { n: r.acertos.length })
                       : t("diario_nao_jogou")
