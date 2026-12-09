@@ -568,6 +568,121 @@
   letter-spacing: -0.03em;
 }
 
+/* Detalhes que desenham atrás do nome da era: o herói vira uma camada própria. */
+:is([data-era="90"], [data-era="2000"], [data-era="2010"], [data-era="2020"]) .era-heroi {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Anos 90: estampa geométrica de agasalho e camisa de aquecimento (triângulos e zigue-zagues) no fundo,
+   e o nome da era com contorno grosso e sombra dura, como o cartão de figurinha da época. */
+[data-era="90"] body {
+  background-color: var(--fundo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='none' stroke-width='5' stroke-linejoin='round' opacity='0.11'%3E%3Cpath d='M20 40 l22 -26 l22 26 z' stroke='%23ffd23f'/%3E%3Cpath d='M120 30 l15 14 l15 -14 l15 14 l15 -14' stroke='%233b8be8'/%3E%3Ccircle cx='175' cy='130' r='13' stroke='%23eb6834'/%3E%3Cpath d='M30 150 l18 18 m0 -18 l-18 18' stroke='%23ffd23f'/%3E%3Cpath d='M95 190 l15 -14 l15 14 l15 -14' stroke='%23eb6834'/%3E%3Cpath d='M90 105 l28 0 l-14 24 z' stroke='%233b8be8'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  background-attachment: fixed;
+}
+
+[data-era="90"] .era-heroi-nome {
+  color: var(--destaque);
+  -webkit-text-stroke: 2px #0a0f2c;
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 #d7263d, 9px 9px 0 #3b8be8;
+}
+
+/* Anos 2000: brilho de capa de videogame e de vinheta Y2K. Orbes de luz rosa e azul no fundo, nome cromado
+   em itálico e riscos de velocidade. */
+[data-era="2000"] body {
+  background-color: var(--fundo);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(61 139 255 / 0.28) 0, transparent 32%),
+    radial-gradient(circle at 88% 30%, rgb(255 61 127 / 0.22) 0, transparent 30%),
+    radial-gradient(circle at 50% 100%, rgb(61 139 255 / 0.18) 0, transparent 45%),
+    linear-gradient(160deg, #161c45 0%, #0e1330 45%);
+  background-attachment: fixed;
+}
+
+[data-era="2000"] .era-heroi-nome {
+  background: linear-gradient(180deg, #ffffff 0%, #dfe7ff 45%, #7fa8ff 52%, #c7d6ff 75%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 rgb(14 19 48 / 0.9)) drop-shadow(0 0 16px rgb(255 61 127 / 0.45));
+}
+
+[data-era="2000"] .era-heroi::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 30%;
+  height: 34%;
+  background: repeating-linear-gradient(180deg, transparent 0 11px, rgb(255 255 255 / 0.12) 11px 13px);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 20%, transparent 55%, transparent 100%);
+  transform: skewX(-12deg);
+  pointer-events: none;
+}
+
+/* Anos 2010: fundo de fibra de carbono em diagonal, como o tênis e o gráfico das transmissões, e o nome da era
+   sobre uma faixa inclinada azul-gelo, como as legendas das mixtapes de lances. */
+[data-era="2010"] body {
+  background-color: var(--fundo);
+  background-image:
+    radial-gradient(ellipse at top, rgb(44 50 60 / 0.9) 0%, transparent 60%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 6px);
+  background-attachment: fixed;
+}
+
+[data-era="2010"] .era-heroi-nome {
+  position: relative;
+  padding: 0 0.25em;
+  text-shadow: 4px 4px 0 rgb(0 0 0 / 0.45);
+}
+
+[data-era="2010"] .era-heroi-nome::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 58%;
+  height: 30%;
+  background: var(--destaque);
+  opacity: 0.85;
+  transform: skewX(-18deg);
+}
+
+/* Anos 2020: a estatística é a estrela. Fundo de papel quadriculado de gráfico com pontos e, sob o nome
+   da era, uma linha de tendência subindo, como num painel de dados. */
+[data-era="2020"] body {
+  background-color: var(--fundo);
+  background-image: radial-gradient(circle, rgb(236 238 242 / 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+
+[data-era="2020"] .era-heroi-nome {
+  position: relative;
+  padding-bottom: 0.18em;
+  background: linear-gradient(180deg, #ffffff 30%, #9aa3b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-era="2020"] .era-heroi-nome::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 0.16em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpolyline points='0,17 22,14 40,15 62,10 80,12 104,7 126,9 150,5 172,6 200,2' fill='none' stroke='%234f8cff' stroke-width='2.5' vector-effect='non-scaling-stroke' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='200' cy='2' r='2' fill='%23ff8a4c'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
 /* Visuais de era: um led de painel só, que desliza até a era escolhida; os leds dos times também viram painel. */
 :is([data-era="70"], [data-era="80"], [data-era="90"], [data-era="2000"], [data-era="2010"], [data-era="2020"]) {
   & .seletor-era::after {
