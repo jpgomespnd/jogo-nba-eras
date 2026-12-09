@@ -1,6 +1,8 @@
 """Baixa os box scores de time (temporada regular e playoffs) para o banco.
 
 Temporadas que já estão no banco são puladas; use --refazer para baixar de novo.
+O que a NBA não registrou fica NULL (veja sql/schema.sql); coletar_jogadores.py depois completa o que der
+com a soma dos jogadores. Antes de 1979-80 não havia linha de 3: fg3m e fg3a são 0 de verdade.
 """
 
 import sys
@@ -17,6 +19,8 @@ TEMPO_LIMITE_SEGUNDOS = 30
 MAXIMO_TENTATIVAS = 3
 TIPOS = {"regular": "Regular Season", "playoffs": "Playoffs"}
 INICIO_DA_BOLHA = "2020-07-30"
+PRIMEIRA_TEMPORADA_COM_3 = "1979-80"
+ESTATISTICAS_TIME = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb", "reb", "ast", "stl", "blk", "tov", "pf"]
 
 SQL_JOGO = """
     INSERT OR REPLACE INTO games (game_id, season, season_type, game_date, is_neutral)
@@ -58,6 +62,21 @@ def buscar(temporada, tipo, timeout=TEMPO_LIMITE_SEGUNDOS, **extras):
     )
 
 
+def sem_bola_de_3(temporada):
+    return temporada < PRIMEIRA_TEMPORADA_COM_3
+
+
+def como_registrado(tabela, colunas, temporada):
+    """Estatísticas como a NBA registrou: inteiro onde há o número, None onde falta (para o banco gravar NULL)."""
+    tabela = tabela.copy()
+    if sem_bola_de_3(temporada):
+        tabela[["fg3m", "fg3a"]] = 0
+    for c in colunas:
+        tabela[c] = tabela[c].astype(object).where(tabela[c].notna(), None)
+        tabela[c] = [None if v is None else int(v) for v in tabela[c]]
+    return tabela
+
+
 def preparar(jogos, temporada, tipo):
     # Jogos cancelados (ex.: BOS x IND em 16/04/2013) vêm com tudo zerado.
     jogos = jogos[jogos["MIN"] > 0]
@@ -77,6 +96,7 @@ def preparar(jogos, temporada, tipo):
     times_no_jogo = jogos.rename(columns={"MIN": "minutes"}).rename(columns=str.lower)
     times_no_jogo["is_home"] = is_home
     times_no_jogo["won"] = (jogos["WL"] == "W").astype(int)
+    times_no_jogo = como_registrado(times_no_jogo, ESTATISTICAS_TIME, temporada)
 
     return partidas.to_dict("records"), times_no_jogo.to_dict("records")
 

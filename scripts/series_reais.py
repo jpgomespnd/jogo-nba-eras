@@ -3,7 +3,11 @@ import pandas as pd
 
 from temporadas import nome_temporada
 
+# Finais em 2-3-2 de 1984-85 a 2012-13; antes e depois, 2-2-1-1-1.
+PRIMEIRA_FINAL_2_3_2 = "1984-85"
 ULTIMA_FINAL_2_3_2 = "2012-13"
+# Vitórias para fechar a série: melhor de 3 (primeira rodada de 1974-75 a 1982-83), de 5 ou de 7.
+MELHOR_DE = {2: 3, 3: 5, 4: 7}
 
 
 def temporada_anterior(temporada):
@@ -39,7 +43,7 @@ def montar_series(conexao):
             "outro": par[1] if mando == par[0] else par[0],
             "vencedor": int(vitorias.index[0]),
             "jogos": grupo.game_id.nunique(),
-            "melhor_de": 5 if vitorias.max() == 3 else 7,
+            "melhor_de": MELHOR_DE[vitorias.max()],
             "neutro": bool(grupo.is_neutral.all()),
         })
     series = pd.DataFrame(series)
@@ -53,6 +57,8 @@ def montar_series(conexao):
             sum(d < inicio for d in datas[(s, t)]) for s, t, inicio in zip(series.season, series[papel], series.inicio)
         ]
     series["formato"] = np.select(
-        [series.melhor_de == 5, final & (series.season <= ULTIMA_FINAL_2_3_2)], ["2-2-1", "2-3-2"], "2-2-1-1-1"
+        [series.melhor_de == 3, series.melhor_de == 5,
+         final & (series.season >= PRIMEIRA_FINAL_2_3_2) & (series.season <= ULTIMA_FINAL_2_3_2)],
+        ["1-1-1", "2-2-1", "2-3-2"], "2-2-1-1-1"
     )
     return series

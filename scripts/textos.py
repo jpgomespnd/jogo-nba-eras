@@ -117,18 +117,22 @@ ESTILOS = {
 }
 
 ROTULOS_ERAS = {
-    "en": {"anos 90": "1990s", "anos 2000": "2000s", "anos 2010": "2010s", "anos 2020": "2020s"},
-    "pt": {"anos 90": "Anos 90", "anos 2000": "Anos 2000", "anos 2010": "Anos 2010", "anos 2020": "Anos 2020"},
+    "en": {"anos 70": "1970s", "anos 80": "1980s", "anos 90": "1990s", "anos 2000": "2000s", "anos 2010": "2010s", "anos 2020": "2020s"},
+    "pt": {"anos 70": "Anos 70", "anos 80": "Anos 80", "anos 90": "Anos 90", "anos 2000": "Anos 2000", "anos 2010": "Anos 2010", "anos 2020": "Anos 2020"},
 }
 
 DESCRICOES_ERAS = {
     "en": {
+        "anos 70": "No three-point line yet: everything happens inside the arc. A pace no later era comes close to, about 110 possessions per game, lots of turnovers and a 2-point shot worth just 0.92 points.",
+        "anos 80": "Showtime and the fast break, with the highest offensive rebounding rate on record. The three-point line arrives in 1979-80 but barely gets used: 4% of shots, worth 0.85 points, less than a two (0.99).",
         "anos 90": "Slow, physical and hand-checking. Few threes: a 2-point shot was worth 0.96 points and a 3 was worth 1.03, so teams that let it fly exploited an edge the league ignored.",
         "anos 2000": "The slowest pace in history and suffocating defenses. Hand-checking ends in 2004 and three-point volume starts to climb.",
         "anos 2010": "Spacing and the three-point revolution, with almost 30% of shots from deep by the end of the decade.",
         "anos 2020": "High pace and 40% of shots from three. A two and a three are worth the same: about 1.08 points per shot.",
     },
     "pt": {
+        "anos 70": "Ainda não existe a linha de 3: tudo acontece dentro do garrafão e da meia distância. Um ritmo que nenhuma era seguinte alcança, cerca de 110 posses por jogo, muitas perdas de bola e um arremesso de 2 que valia só 0,92 ponto.",
+        "anos 80": "Showtime e contra-ataque, com o maior índice de rebote ofensivo já registrado. A linha de 3 chega em 1979-80, mas quase ninguém usa: 4% dos arremessos, valendo 0,85 ponto, menos que o de 2 (0,99).",
         "anos 90": "Jogo lento e físico, com hand-checking e poucas bolas de 3. O arremesso de 2 valia 0,96 ponto e o de 3 valia 1,03: quem chutava de longe explorava uma vantagem que a liga ignorava.",
         "anos 2000": "O ritmo mais baixo da história e defesas sufocantes. O hand-checking acaba em 2004 e o volume de 3 começa a subir.",
         "anos 2010": "Spacing e a revolução da bola de 3, com quase 30% dos arremessos de longe no fim da década.",

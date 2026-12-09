@@ -249,7 +249,10 @@ def somas_da_temporada(temporada):
 def selos(time, da_temporada, idioma):
     escores = []
     for coluna, sentido, chave in SELOS:
-        z = sentido * (time[coluna] - da_temporada[coluna].mean()) / da_temporada[coluna].std()
+        espalhamento = da_temporada[coluna].std()
+        if not espalhamento > 0:
+            continue  # bola de 3 antes de 1979-80: todos com 0, ninguém se destaca
+        z = sentido * (time[coluna] - da_temporada[coluna].mean()) / espalhamento
         if z >= 1:
             escores.append((z, chave))
     return [ESTILOS[idioma][chave] for _, chave in sorted(escores, reverse=True)[:MAXIMO_SELOS]]
@@ -285,6 +288,8 @@ def times_da_temporada(temporada, idioma):
             "vitorias": time.vitorias, "derrotas": time.jogos - time.vitorias,
             "saldo": round(float(time.net), 1), "forca": round(float(time.forca), 1),
             "campeao": (temporada, team_id) in DADOS["campeoes"],
+            # Parte dos números do time foi estimada (completar.py): a NBA não registrou tudo nos anos 70 e 80.
+            "estimado": bool(time.estimado),
             "selos": selos(time, da_temporada, idioma),
             "destaques": [{"jogador": n, "pontos_por_jogo": round(float(p), 1)} for n, p in zip(rot.player_name, rot.ppg)],
         })
@@ -307,7 +312,8 @@ def eras(idioma: Idioma = "en"):
             "nome": nome, "rotulo": ROTULOS_ERAS[idioma][nome], "descricao": DESCRICOES_ERAS[idioma][nome], "inicio": inicio, "fim": fim,
             "ritmo": round(float(liga.pace), 1), "volume_de_3": round(float(liga.fg3a_rate), 3),
             "pontos_por_arremesso_de_2": round(float(2 * liga.fg2_pct), 2),
-            "pontos_por_arremesso_de_3": round(float(3 * liga.fg3_pct), 2),
+            # Antes de 1979-80 não havia linha de 3: sem valor, em vez de um 0 que parece medido.
+            "pontos_por_arremesso_de_3": round(float(3 * liga.fg3_pct), 2) if liga.fg3a_rate > 0 else None,
         })
     return resposta
 

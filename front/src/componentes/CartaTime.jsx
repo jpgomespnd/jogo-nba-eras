@@ -49,6 +49,7 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
               <li className="selo-vazio">{t("sem_destaques")}</li>
             )}
           </ul>
+          {time.estimado && <p className="aviso-estimado">{t("aviso_estimado")}</p>}
           <p className="rotulo">{t("cestinhas")}</p>
           <ol className="cestinhas">
             {time.destaques.map((d) => (

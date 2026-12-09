@@ -1,7 +1,7 @@
 // Link de uma série: temporadas, times, era, mando e semente na URL. Quem abre o link vê a mesma série,
 // porque a API devolve sempre a mesma série para o mesmo pedido (a semente fixa o sorteio).
 
-const ERAS = ["anos 90", "anos 2000", "anos 2010", "anos 2020"];
+const ERAS = ["anos 70", "anos 80", "anos 90", "anos 2000", "anos 2010", "anos 2020"];
 const MANDOS = ["a", "b", "neutro"];
 
 // "2009-10" e o id do time viram "2009-10.1610612747"; a era "anos 90" vira "90".

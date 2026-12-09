@@ -6,13 +6,13 @@ CONFRONTO = {"temporada_a": "2009-10", "time_a": LAKERS, "temporada_b": "2016-17
 def test_saude(cliente):
     r = cliente.get("/saude")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "temporadas": 36}
+    assert r.json() == {"status": "ok", "temporadas": 56}
 
 
-def test_temporadas_vao_de_1990_a_2025(cliente):
+def test_temporadas_vao_de_1970_a_2025(cliente):
     temporadas = cliente.get("/temporadas").json()
     assert temporadas[0] == "2025-26"
-    assert temporadas[-1] == "1990-91"
+    assert temporadas[-1] == "1970-71"
 
 
 def test_times_traz_campanha_selos_e_destaques(cliente):
@@ -24,24 +24,28 @@ def test_times_traz_campanha_selos_e_destaques(cliente):
 
 
 def test_times_marca_so_o_campeao_da_temporada(cliente):
-    for temporada, campeao in (("1997-98", "CHI"), ("2015-16", "CLE"), ("2016-17", "GSW")):
+    for temporada, campeao in (("1970-71", "MIL"), ("1976-77", "POR"), ("1979-80", "LAL"), ("1985-86", "BOS"),
+                               ("1997-98", "CHI"), ("2015-16", "CLE"), ("2016-17", "GSW")):
         times = cliente.get("/times", params={"temporada": temporada}).json()
         assert [t["sigla"] for t in times if t["campeao"]] == [campeao]
 
 
 def test_temporada_inexistente_da_404(cliente):
-    assert cliente.get("/times", params={"temporada": "1980-81"}).status_code == 404
+    assert cliente.get("/times", params={"temporada": "1969-70"}).status_code == 404
 
 
 def test_eras(cliente):
     eras = cliente.get("/eras").json()
-    assert [e["nome"] for e in eras] == ["anos 90", "anos 2000", "anos 2010", "anos 2020"]
-    assert eras[0]["volume_de_3"] < eras[-1]["volume_de_3"]
+    assert [e["nome"] for e in eras] == ["anos 70", "anos 80", "anos 90", "anos 2000", "anos 2010", "anos 2020"]
+    assert eras[1]["volume_de_3"] < eras[-1]["volume_de_3"]
+    # Anos 70: sem linha de 3, nem volume nem valor do arremesso de 3.
+    assert eras[0]["volume_de_3"] == 0 and eras[0]["pontos_por_arremesso_de_3"] is None
+    assert (eras[0]["inicio"], eras[0]["fim"], eras[1]["inicio"]) == ("1970-71", "1978-79", "1979-80")
 
 
 def test_textos_em_portugues(cliente):
     eras = cliente.get("/eras", params={"idioma": "pt"}).json()
-    assert eras[0]["rotulo"] == "Anos 90" and "arremesso" in eras[0]["descricao"]
+    assert eras[0]["rotulo"] == "Anos 70" and "arremesso" in eras[0]["descricao"]
     selos = {s for t in cliente.get("/times", params={"temporada": "2016-17", "idioma": "pt"}).json() for s in t["selos"]}
     assert "Ataque de elite" in selos and "Elite offense" not in selos
     en = cliente.post("/serie", json=CONFRONTO).json()
@@ -73,6 +77,24 @@ def test_box_score_soma_o_placar(cliente):
     assert sum(lance["pontos"] for lance in jogo["lances"]) == jogo["pts_a"] + jogo["pts_b"]
 
 
+def test_times_dos_anos_70_jogam_em_qualquer_era(cliente):
+    # Bucks 1970-71 (erros, rebotes ofensivos, roubos e tocos estimados) x Celtics 1985-86, nos anos 70 e nos 2020.
+    times_71 = {t["sigla"]: t for t in cliente.get("/times", params={"temporada": "1970-71"}).json()}
+    bucks = times_71["MIL"]
+    assert (bucks["vitorias"], bucks["derrotas"]) == (66, 16) and bucks["campeao"]
+    assert "Kareem Abdul-Jabbar" in {d["jogador"] for d in bucks["destaques"]}
+    confronto = {**CONFRONTO, "temporada_a": "1970-71", "time_a": bucks["id"], "temporada_b": "1985-86",
+                 "time_b": 1610612738}
+    for era in ("anos 70", "anos 2020"):
+        serie = cliente.post("/serie", json={**confronto, "era": era}).json()
+        jogo = serie["jogos"][0]
+        assert sum(j["PTS"] for j in jogo["box_a"]) == jogo["pts_a"]
+        bolas_de_3 = sum(int(j["3P"].split("-")[1]) for j in jogo["box_a"] + jogo["box_b"])
+        assert (bolas_de_3 == 0) == (era == "anos 70")
+        r = cliente.post("/revelar", json={**confronto, "era": era}).json()
+        assert 0 < r["chance_a"] < 1
+
+
 def test_mesma_semente_mesma_serie(cliente):
     pedido = {**CONFRONTO, "semente": 7}
     placares = lambda s: [(j["pts_a"], j["pts_b"]) for j in s["jogos"]]
@@ -84,7 +106,7 @@ def test_time_inexistente_da_404(cliente):
 
 
 def test_era_inexistente_da_422(cliente):
-    assert cliente.post("/serie", json={**CONFRONTO, "era": "anos 70"}).status_code == 422
+    assert cliente.post("/serie", json={**CONFRONTO, "era": "anos 60"}).status_code == 422
 
 
 def test_mando_invalido_da_422(cliente):
@@ -101,8 +123,10 @@ def test_revelar_chances_e_placares(cliente):
 
 
 def test_revelar_bate_com_a_validacao_conhecida(cliente):
-    # Lakers 2009-10 x Warriors 2016-17 nos anos 90, mando do Lakers: 18,9% (semente fixa).
-    assert round(cliente.post("/revelar", json=CONFRONTO).json()["chance_a"], 3) == 0.189
+    # Lakers 2009-10 x Warriors 2016-17 nos anos 90, mando do Lakers: 18,3% (semente fixa). Era 18,9% quando o banco
+    # começava em 1990-91: agora as séries vencidas em 1988-89 e 1989-90 contam na força de 1990-91 e 1991-92,
+    # e isso muda um pouco os pesos da força.
+    assert round(cliente.post("/revelar", json=CONFRONTO).json()["chance_a"], 3) == 0.183
 
 
 def test_trocar_o_mando_favorece_quem_joga_em_casa(cliente):

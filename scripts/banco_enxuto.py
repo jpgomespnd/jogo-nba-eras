@@ -4,9 +4,9 @@ Uso (da raiz do projeto, depois de rodar a coleta e os scripts de estatística):
     .venv\\Scripts\\python scripts\\banco_enxuto.py
 
 O que entra:
-- fatores_time, liga, forca_time e pesos_forca, inteiros (os números do modelo);
+- fatores_time, liga, forca_time, pesos_forca e somas_time, inteiros (os números do modelo; somas_time tem
+  assistências, roubos, tocos e faltas de cada time na temporada regular, de quatro_fatores.py);
 - games e team_games só dos playoffs: a view vw_confrontos acha os campeões;
-- somas_time: assistências, roubos, tocos e faltas de cada time na temporada regular (elenco.CONSULTA_SOMAS_TIME);
 - somas_jogador no lugar de player_games: cada jogador por time e temporada, já somado por
   elenco.somar_jogadores. É o que montam os elencos e os cestinhas, em vez de 870 mil linhas de jogo.
 """
@@ -17,10 +17,10 @@ import sys
 import pandas as pd
 
 from banco import CAMINHO_BANCO, RAIZ_DO_PROJETO, conectar_leitura
-from elenco import CONSULTA_JOGADORES, CONSULTA_SOMAS_TIME, TABELA_SOMAS, TABELA_SOMAS_TIME, somar_jogadores
+from elenco import CONSULTA_JOGADORES, TABELA_SOMAS, TABELA_SOMAS_TIME, somar_jogadores
 
 CAMINHO_ENXUTO = RAIZ_DO_PROJETO / "deploy" / "nba_eras_api.db"
-TABELAS_DO_MODELO = ["fatores_time", "liga", "forca_time", "pesos_forca"]
+TABELAS_DO_MODELO = ["fatores_time", "liga", "forca_time", "pesos_forca", TABELA_SOMAS_TIME]
 
 ESQUEMA = f"""
 CREATE TABLE games (
@@ -40,13 +40,13 @@ JOGOS_DE_PLAYOFF = "SELECT game_id FROM origem.games WHERE season_type = 'playof
 
 
 def somas_de_todas_as_temporadas(origem):
-    """(somas dos jogadores, somas dos times) de todas as temporadas, calculadas no banco completo."""
+    """Somas dos jogadores de todas as temporadas, calculadas no banco completo."""
     conexao = conectar_leitura(origem)
     try:
         temporadas = [s for (s,) in conexao.execute("SELECT DISTINCT season FROM games ORDER BY season")]
         jogadores = pd.concat([somar_jogadores(pd.read_sql(CONSULTA_JOGADORES, conexao, params=(s,))).assign(season=s)
                                for s in temporadas])
-        return jogadores, pd.read_sql(CONSULTA_SOMAS_TIME, conexao)
+        return jogadores
     finally:
         conexao.close()
 
@@ -56,14 +56,13 @@ def gerar(origem=CAMINHO_BANCO, destino=CAMINHO_ENXUTO):
         sys.exit(f"Banco completo não encontrado em {origem}: rode a coleta e os scripts de estatística antes.")
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.unlink(missing_ok=True)
-    somas, somas_time = somas_de_todas_as_temporadas(origem)
+    somas = somas_de_todas_as_temporadas(origem)
 
     conexao = sqlite3.connect(destino.resolve().as_uri(), uri=True)
     try:
         # O banco completo entra só para leitura: daqui ninguém escreve nele.
         conexao.execute("ATTACH DATABASE ? AS origem", (f"{origem.resolve().as_uri()}?mode=ro",))
         somas.astype({"trocado": int}).to_sql(TABELA_SOMAS, conexao, index=False)
-        somas_time.to_sql(TABELA_SOMAS_TIME, conexao, index=False)
         conexao.executescript(ESQUEMA)
         for tabela in TABELAS_DO_MODELO:
             conexao.execute(f"CREATE TABLE {tabela} AS SELECT * FROM origem.{tabela}")

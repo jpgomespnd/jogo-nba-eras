@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from banco import RAIZ_DO_PROJETO, conectar
+from eras import ler_fatores
 from forca import ajustar, carregar, forca
 from simulador import simular_series
 
@@ -78,8 +79,7 @@ def main():
     conexao = conectar()
     try:
         variaveis, jogos, series = carregar(conexao)
-        times = pd.read_sql("SELECT * FROM fatores_time", conexao).set_index(["season", "team_id"])
-        liga = pd.read_sql("SELECT * FROM liga", conexao).set_index("season")
+        times, liga = ler_fatores(conexao)
     finally:
         conexao.close()
 

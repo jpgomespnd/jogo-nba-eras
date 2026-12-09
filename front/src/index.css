@@ -491,6 +491,13 @@ select {
 }
 
 /* Campeão da temporada: o único selo cheio, na cor de destaque do visual. */
+.aviso-estimado {
+  margin: 10px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.8em;
+  line-height: 1.35;
+}
+
 .selo-campeao {
   display: inline-block;
   margin: 6px 0 0;
@@ -600,7 +607,7 @@ select {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--quantas, 4), minmax(0, 1fr));
-  width: min(100%, 560px);
+  width: min(100%, 720px);
   margin-top: 10px;
 }
 
@@ -614,7 +621,7 @@ select {
   font-weight: var(--titulo-peso);
   font-style: var(--titulo-estilo);
   letter-spacing: var(--titulo-espaco);
-  font-size: clamp(1.3rem, 4.5vw, 2rem);
+  font-size: clamp(1.1rem, 4vw, 2rem);
   line-height: 1;
   cursor: pointer;
   transition: color 200ms ease;

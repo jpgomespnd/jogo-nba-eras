@@ -1,17 +1,17 @@
 // Cores dos times por franquia (id da NBA) e por época: cada entrada vale a partir da temporada que começa
-// naquele ano, até a próxima entrada. [ano, principal, secundária]. São aproximações das cores de cada fase,
+// naquele ano, até a próxima entrada (antes da primeira, vale a primeira). [ano, principal, secundária]. São aproximações das cores de cada fase,
 // não as cores oficiais licenciadas.
 const CORES = {
   1610612737: [[1990, "#e03a3e", "#fdb927"], [2007, "#c8102e", "#002b5c"], [2015, "#e03a3e", "#c1d32f"]], // Hawks
   1610612738: [[1990, "#007a33", "#ba9653"]], // Celtics
-  1610612739: [[1990, "#e35205", "#002d72"], [1994, "#0072ce", "#e35205"], [2003, "#860038", "#fdbb30"]], // Cavaliers
+  1610612739: [[1970, "#860038", "#fdbb30"], [1983, "#e35205", "#002d72"], [1994, "#0072ce", "#e35205"], [2003, "#860038", "#fdbb30"]], // Cavaliers
   1610612740: [[2002, "#00778b", "#5b2b82"], [2008, "#002b5c", "#c4a36a"], [2013, "#0c2340", "#c8102e"]], // Hornets/Pelicans
   1610612741: [[1990, "#ce1141", "#000000"]], // Bulls
   1610612742: [[1990, "#0b6eb8", "#00a651"], [2001, "#00538c", "#b8c4ca"]], // Mavericks
   1610612743: [[1990, "#0e2240", "#fec524"], [1993, "#00285e", "#8b2131"], [2003, "#4d90cd", "#fdb927"], [2018, "#0e2240", "#fec524"]], // Nuggets
   1610612744: [[1990, "#0068b3", "#fdb927"], [1997, "#041e42", "#ff8200"], [2010, "#1d428a", "#ffc72c"]], // Warriors
   1610612745: [[1990, "#ce1141", "#fdb927"], [1995, "#002d62", "#ba0c2f"], [2003, "#ce1141", "#c4ced4"]], // Rockets
-  1610612746: [[1990, "#c8102e", "#1d428a"]], // Clippers
+  1610612746: [[1970, "#1d5fb3", "#f26b1d"], [1978, "#6caddf", "#ed174c"], [1984, "#c8102e", "#1d428a"]], // Braves/Clippers
   1610612747: [[1990, "#552583", "#fdb927"]], // Lakers
   1610612748: [[1990, "#98002e", "#f9a01b"]], // Heat
   1610612749: [[1990, "#00471b", "#ac1a2f"], [1993, "#4b2e83", "#00843d"], [2006, "#00471b", "#ac1a2f"], [2015, "#00471b", "#eee1c6"]], // Bucks
@@ -38,6 +38,8 @@ const CORES = {
 export const FUNDOS = {
   claro: "#f1ede4",
   escuro: "#0b0b0b",
+  70: "#2a1a10",
+  80: "#140a26",
   90: "#0a0f2c",
   2000: "#0e1330",
   2010: "#15181d",

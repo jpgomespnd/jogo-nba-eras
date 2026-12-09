@@ -1,5 +1,5 @@
 /* Cada visual veste a interface: cores, fontes e cantos mudam com data-era no <html>.
-   "claro" e "escuro" são a identidade What If Hoops; "90", "2000", "2010" e "2020" vestem a era escolhida. */
+   "claro" e "escuro" são a identidade What If Hoops; "70", "80", "90", "2000", "2010" e "2020" vestem a era escolhida. */
 
 :root,
 [data-era="90"] {
@@ -30,6 +30,70 @@
   --texto-tamanho: 19px;
   --numero-escala: 1.25;
   --brilho-numero: 0 0 10px rgb(255 210 63 / 0.45);
+  --relevo: none;
+}
+
+/* Anos 70: cartaz de ginásio e tênis de lona, em marrom, mostarda e laranja queimado, com cantos redondos. */
+[data-era="70"] {
+  --esquema: dark;
+  --fundo: #2a1a10;
+  --fundo-imagem: radial-gradient(ellipse at top, #3d2717 0%, #2a1a10 65%);
+  --painel: #3a2516;
+  --painel-2: #321f12;
+  --borda: #6b4527;
+  --texto: #f6e7c8;
+  --texto-suave: #d6bf98;
+  --destaque: #f2b134;
+  --sobre-destaque: #2a1a10;
+  --alerta: #ff8a65;
+  --estrela: #f2b134;
+  --cor-a: #e36a2e;
+  --cor-b: #7cc4b4;
+  --sobre-a: #fff;
+  --sobre-b: #2a1a10;
+  --raio: 14px;
+  --fonte-titulo: "Shrikhand", serif;
+  --fonte-texto: "Archivo", sans-serif;
+  --fonte-numero: "Bungee", sans-serif;
+  --titulo-caixa: none;
+  --titulo-peso: 400;
+  --titulo-estilo: normal;
+  --titulo-espaco: 0.01em;
+  --texto-tamanho: 16px;
+  --numero-escala: 0.9;
+  --brilho-numero: none;
+  --relevo: none;
+}
+
+/* Anos 80: vinheta de transmissão com neon, em roxo noturno, rosa e ciano. */
+[data-era="80"] {
+  --esquema: dark;
+  --fundo: #140a26;
+  --fundo-imagem: linear-gradient(180deg, #140a26 0%, #1d0f3a 60%, #2a1250 100%);
+  --painel: #1f1238;
+  --painel-2: #190e30;
+  --borda: #46307a;
+  --texto: #f5f0ff;
+  --texto-suave: #c2b6e0;
+  --destaque: #ff3ea5;
+  --sobre-destaque: #1a0712;
+  --alerta: #ff7a9c;
+  --estrela: #2de2e6;
+  --cor-a: #2de2e6;
+  --cor-b: #ffb020;
+  --sobre-a: #0b1426;
+  --sobre-b: #1d1300;
+  --raio: 4px;
+  --fonte-titulo: "Audiowide", sans-serif;
+  --fonte-texto: "Barlow Condensed", sans-serif;
+  --fonte-numero: "Audiowide", sans-serif;
+  --titulo-caixa: uppercase;
+  --titulo-peso: 400;
+  --titulo-estilo: normal;
+  --titulo-espaco: 0.03em;
+  --texto-tamanho: 18px;
+  --numero-escala: 0.95;
+  --brilho-numero: 0 0 8px rgb(255 62 165 / 0.55);
   --relevo: none;
 }
 
@@ -333,6 +397,44 @@
   }
 }
 
+/* As fontes largas dos anos 70 e 80 precisam de letras menores para as seis eras caberem lado a lado. */
+:is([data-era="70"], [data-era="80"]) .seletor-era {
+  font-size: clamp(0.95rem, 3.4vw, 1.45rem);
+}
+
+/* No celular, o placar da série (siglas, bolinhas e placar) precisa caber numa linha com essas fontes largas. */
+@media (max-width: 520px) {
+  :is([data-era="70"], [data-era="80"]) {
+    & .placar-serie-time {
+      font-size: 1.25rem;
+    }
+
+    & .placar-serie-numero {
+      font-size: calc(2.2rem * var(--numero-escala));
+    }
+
+    & .manchete {
+      font-size: 1.15rem;
+    }
+  }
+}
+
+/* Anos 70: as três listras de agasalho embaixo do topo. */
+[data-era="70"] .topo {
+  border-bottom: 9px solid transparent;
+  border-image: linear-gradient(180deg, #e36a2e 0 33%, #f2b134 33% 66%, #b5552a 66% 100%) 1;
+}
+
+/* Anos 80: linha de neon embaixo do topo e títulos com brilho de letreiro. */
+[data-era="80"] .topo {
+  border-bottom: 3px solid var(--destaque);
+  box-shadow: 0 3px 14px rgb(255 62 165 / 0.45);
+}
+
+[data-era="80"] .era-heroi-nome {
+  text-shadow: 0 0 10px rgb(45 226 230 / 0.6), 0 0 26px rgb(255 62 165 / 0.45);
+}
+
 /* Anos 90: linhas de tubo de TV por cima de tudo e o selo AO VIVO. */
 [data-era="90"] body::after {
   content: "";
@@ -389,7 +491,7 @@
 }
 
 /* Visuais de era: um led de painel só, que desliza até a era escolhida; os leds dos times também viram painel. */
-:is([data-era="90"], [data-era="2000"], [data-era="2010"], [data-era="2020"]) {
+:is([data-era="70"], [data-era="80"], [data-era="90"], [data-era="2000"], [data-era="2010"], [data-era="2020"]) {
   & .seletor-era::after {
     display: none;
   }

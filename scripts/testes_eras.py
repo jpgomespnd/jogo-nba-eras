@@ -3,8 +3,10 @@
 1. Um time contra ele mesmo, em quadra neutra, dá ~50%.
 2. Trocar a ordem dos times em quadra neutra não muda o resultado.
 3. Traduzir um time para a própria temporada não muda nada.
-4. A força de cada time contra um time médio muda pouco de era para era (ranking estável).
+4. A força de cada time contra um time médio muda pouco de era para era (ranking estável). Nos anos 70, sem linha
+   de 3, o ranking mexe um pouco mais: quem vivia da bola de 3 perde terreno.
 5. O garrafão (aproveitamento de 2) vale mais nos anos 90 do que em 2020.
+6. Quem mais chutava de 3 perde ao ir para os anos 70, onde ela não existe.
 
 Volume de 3 rende mais indo para o passado: nos anos 90 a bola de 3 valia 1,03 ponto por arremesso
 contra 0,96 da de 2; em 2020 as duas valem ~1,08. Quem chutava muito de 3 explorava uma vantagem
@@ -74,14 +76,20 @@ def main():
     checar("3. tradução para a própria temporada", diferenca < 1e-12, f"maior mudança: {diferenca:.1e}")
 
     saldos = saldos_por_era(dados)
-    menor_correlacao = saldos.corr(method="spearman").min().min()
-    checar("4. ranking estável entre eras", menor_correlacao > 0.95, f"menor correlação de ranking: {menor_correlacao:.3f}")
+    correlacoes = saldos.corr(method="spearman")
+    com_linha_de_3 = [era for era in ERAS if era != "anos 70"]
+    menor = correlacoes.loc[com_linha_de_3, com_linha_de_3].min().min()
+    menor_70 = correlacoes["anos 70"].min()
+    checar("4. ranking estável entre eras", menor > 0.95 and menor_70 > 0.9,
+           f"menor correlação de ranking: {menor:.3f} (com os anos 70: {menor_70:.3f})")
 
     z = (times[[f"rel_{m}" for m in METRICAS]] / dados["espalhamento"].reindex(times.index.get_level_values(0)).values)
     ganho = saldos["anos 2020"] - saldos["anos 90"]
     correlacoes = z.corrwith(ganho).sort_values()
     garrafao = correlacoes["rel_fg2_pct"]
     checar("5. aproveitamento de 2 vale mais nos anos 90 que em 2020", garrafao < 0, f"correlação com o ganho ao ir para 2020: {garrafao:.2f}")
+    sem_3 = z["rel_fg3a_rate"].corr(saldos["anos 70"] - saldos["anos 2020"])
+    checar("6. volume de 3 perde valor nos anos 70", sem_3 < 0, f"correlação com o ganho ao ir para os anos 70: {sem_3:.2f}")
 
     print("\nO que faz um time ganhar ao ir dos anos 90 para os anos 2020 (correlação com o ganho de saldo):")
     print(correlacoes.round(2).to_string())

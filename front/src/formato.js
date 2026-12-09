@@ -17,8 +17,8 @@ export const temaDaEra = (era) => era.replace("anos ", "");
 
 // Rótulo para exibir a era; o nome em português ("anos 90") segue sendo o identificador da API.
 const ROTULOS_DAS_ERAS = {
-  en: { "anos 90": "1990s", "anos 2000": "2000s", "anos 2010": "2010s", "anos 2020": "2020s" },
-  pt: { "anos 90": "Anos 90", "anos 2000": "Anos 2000", "anos 2010": "Anos 2010", "anos 2020": "Anos 2020" },
+  en: { "anos 70": "1970s", "anos 80": "1980s", "anos 90": "1990s", "anos 2000": "2000s", "anos 2010": "2010s", "anos 2020": "2020s" },
+  pt: { "anos 70": "Anos 70", "anos 80": "Anos 80", "anos 90": "Anos 90", "anos 2000": "Anos 2000", "anos 2010": "Anos 2010", "anos 2020": "Anos 2020" },
 };
 export const rotuloDaEra = (era) => ROTULOS_DAS_ERAS[idiomaAtual][era] ?? era;
 
