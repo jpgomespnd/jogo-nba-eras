@@ -1,8 +1,9 @@
 """Gera o "Confronto do Dia": dois times fortes de décadas diferentes numa série melhor de 7, em quadra neutra,
-no ambiente de uma era sorteada. A série já vem jogada (com semente), para todo mundo palpitar na mesma.
+no ambiente de uma era sorteada, com uma semente fixa: todo mundo assiste à mesma série no simulador.
 
-Quem joga palpita antes da série quem vence e em quantos jogos, e quem será o MVP; depois palpita jogo a jogo,
-vendo cada resultado. Cada dia vira um JSON em front/src/diarios/dados/confronto/, carregado só no dia.
+Quem joga palpita antes quem vence e em quantos jogos, e quem será o MVP; depois assiste à série no simulador,
+e os pontos saem da série que ele jogou. Cada dia vira um JSON em front/src/diarios/dados/confronto/
+(times, rotação para o palpite de MVP, era e semente), carregado só no dia.
 
 Uso: python scripts/diario_confronto.py [--inicio 2026-12-08] [--dias 365]
 
@@ -18,7 +19,7 @@ from datetime import date, timedelta
 import pandas as pd
 
 from banco import conectar_leitura
-from confronto import carregar_elenco, mvp_da_serie, narrar_serie, siglas_do_confronto, simular_confronto
+from confronto import carregar_elenco, siglas_do_confronto, simular_confronto
 from diarios import INICIO_PADRAO, DIAS_PADRAO, PASTA_DADOS, gravar
 from elenco import carregar_somas
 from eras import ERAS, carregar
@@ -32,8 +33,8 @@ SEMENTE = 2027
 APROVEITAMENTO_MINIMO = 55 / 82
 # Confronto equilibrado: o favorito com no máximo 75% de chance (numa simulação rápida, só para filtrar).
 CHANCE_MAXIMA = 0.75
-SIMULACOES_DO_FILTRO = 1000
-TENTATIVAS = 60
+SIMULACOES_DO_FILTRO = 300
+TENTATIVAS = 30
 # O mesmo time-temporada não volta antes deste intervalo.
 DIAS_SEM_REPETIR = 60
 
@@ -84,7 +85,7 @@ def ordem_das_eras(dias, rng):
 
 def elenco_do_time(dados, chave, somas):
     """Rotação de playoff do time (quem pode ser MVP), com pontos por jogo na temporada."""
-    elencos, taxas = carregar_elenco(dados, chave)
+    elencos, _ = carregar_elenco(dados, chave)
     rot = elencos["playoffs"]["jogadores"]
     do_time = somas[somas.team_id == chave[1]].set_index("player_id")
     jogadores = []
@@ -92,7 +93,7 @@ def elenco_do_time(dados, chave, somas):
         pts, jogos = do_time.pts.get(j.player_id), do_time.jogos.get(j.player_id)
         media = round(float(pts / jogos), 1) if pd.notna(pts) and jogos else None
         jogadores.append({"id": int(j.player_id), "nome": j.player_name, "pts": media})
-    return (elencos, taxas), jogadores
+    return jogadores
 
 
 def resumo_do_time(dados, chave, sigla, campeoes_, jogadores):
@@ -102,43 +103,15 @@ def resumo_do_time(dados, chave, sigla, campeoes_, jogadores):
             "campeao": chave in campeoes_, "jogadores": jogadores}
 
 
-def jogo_compacto(j):
-    """Só o que a tela mostra de cada jogo: placar, prorrogações, cestinhas e a cesta da vitória."""
-    cesta = j["cesta_da_vitoria"]
-    return {
-        "pts_a": int(j["pts_a"]), "pts_b": int(j["pts_b"]), "prorrogacoes": int(j["prorrogacoes"]),
-        "lideres": [{e: [n, int(v)] for e, (n, v) in lado.items()} for lado in j["lideres"]],
-        "cesta": cesta and {"jogador": cesta["jogador"], "relogio": cesta["relogio"], "tipo": cesta["tipo"]},
-    }
-
-
-def id_do_mvp(nome, jogadores):
-    return next((j["id"] for j in jogadores if j["nome"] == nome), None)
-
-
-def serie_compacta(jogos, jogadores_a, jogadores_b):
-    a_venceu = jogos[-1]["vitorias_a"] == 4
-    mvp = mvp_da_serie(jogos, a_venceu)
-    return {
-        "vencedor": "a" if a_venceu else "b",
-        "jogos": [jogo_compacto(j) for j in jogos],
-        "mvp": {"id": id_do_mvp(mvp["jogador"], jogadores_a if a_venceu else jogadores_b), "nome": mvp["jogador"],
-                "pts": mvp["pontos"], "reb": mvp["rebotes"], "ast": mvp["assistencias"]},
-    }
-
-
 def montar_dia(conexao, dados, campeoes_, a, b, era, semente):
     somas = {t: carregar_somas(conexao, t) for t in {a[0], b[0]}}
-    elenco_a, jogadores_a = elenco_do_time(dados, a, somas[a[0]])
-    elenco_b, jogadores_b = elenco_do_time(dados, b, somas[b[0]])
-    ta, tb = dados["times"].loc[a], dados["times"].loc[b]
-    siglas = siglas_do_confronto(ta, tb)
-    jogos = narrar_serie(dados, ta, tb, era, (elenco_a, elenco_b), "neutro", siglas, seed=semente)
+    jogadores_a = elenco_do_time(dados, a, somas[a[0]])
+    jogadores_b = elenco_do_time(dados, b, somas[b[0]])
+    siglas = siglas_do_confronto(dados["times"].loc[a], dados["times"].loc[b])
     return {
         "era": era, "semente": semente,
         "a": resumo_do_time(dados, a, siglas[0], campeoes_, jogadores_a),
         "b": resumo_do_time(dados, b, siglas[1], campeoes_, jogadores_b),
-        "serie": serie_compacta(jogos, jogadores_a, jogadores_b),
     }
 
 
@@ -194,10 +167,8 @@ def principal():
             dia = montar_dia(conexao, dados, campeoes_, a, b, era, rng.randrange(2**31))
             gravar(arquivo_do_dia(numero), dia)
             historico.append(chaves_do_dia(dia))
-            s = dia["serie"]
-            placar = f"{sum(j['pts_a'] > j['pts_b'] for j in s['jogos'])}-{sum(j['pts_b'] > j['pts_a'] for j in s['jogos'])}"
             print(f"#{numero} {era}: {dia['a']['temporada']} {dia['a']['sigla']} x {dia['b']['temporada']} "
-                  f"{dia['b']['sigla']} -> {placar}, MVP {s['mvp']['nome']}", flush=True)
+                  f"{dia['b']['sigla']}", flush=True)
 
     for sobra in PASTA_CONFRONTO.glob("*.json"):
         if int(sobra.stem) > args.dias:

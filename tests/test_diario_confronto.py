@@ -51,35 +51,6 @@ def test_eras_em_rodizio():
     assert sorted(ordem[len(ERAS) : 2 * len(ERAS)]) == sorted(ERAS)
 
 
-def box(linhas):
-    return pd.DataFrame(
-        [{"Jogador": n, "PTS": p, "REB": r, "AST": a, "ARR": f"{p // 2}-{p}", "LL": "0-0", "ROB": 0, "TOC": 0,
-          "FAL": 2, "ERR": 1} for n, p, r, a in linhas]
-    )
-
-
-def jogo(pts_a, pts_b, vitorias_a, vitorias_b, cesta=None):
-    a = box([("Astro A", 30, 8, 5), ("Ala A", 12, 4, 2)])
-    b = box([("Astro B", 25, 10, 3), ("Pivô B", 10, 12, 1)])
-    return {"pts_a": pts_a, "pts_b": pts_b, "vitorias_a": vitorias_a, "vitorias_b": vitorias_b, "prorrogacoes": 0,
-            "box_a": a, "box_b": b, "cesta_da_vitoria": cesta,
-            "lideres": ({"PTS": ("Astro A", 30), "REB": ("Astro A", 8), "AST": ("Astro A", 5)},
-                        {"PTS": ("Astro B", 25), "REB": ("Pivô B", 12), "AST": ("Astro B", 3)})}
-
-
-def test_serie_compacta_tem_vencedor_jogos_e_mvp_com_id():
-    cesta = {"indice": 120, "jogador": "Astro A", "relogio": "0:02", "tipo": "game_winner"}
-    jogos = [jogo(100, 90, 1, 0), jogo(95, 99, 1, 1), jogo(101, 100, 2, 1, cesta), jogo(110, 90, 3, 1),
-             jogo(104, 98, 4, 1)]
-    jogadores_a = [{"id": 10, "nome": "Astro A", "pts": 28.0}, {"id": 11, "nome": "Ala A", "pts": 11.0}]
-    s = dc.serie_compacta(jogos, jogadores_a, [{"id": 20, "nome": "Astro B", "pts": 24.0}])
-    assert s["vencedor"] == "a"
-    assert len(s["jogos"]) == 5
-    assert s["jogos"][2]["cesta"] == {"jogador": "Astro A", "relogio": "0:02", "tipo": "game_winner"}
-    assert s["jogos"][0]["lideres"][1]["REB"] == ["Pivô B", 12]
-    assert s["mvp"] == {"id": 10, "nome": "Astro A", "pts": 30.0, "reb": 8.0, "ast": 5.0}
-
-
 def test_publicados_mantem_os_dias_que_ja_foram_ao_ar():
     inicio = date(2026, 12, 8)
     indice = {"inicio": "2026-12-08", "dias": 365}

@@ -40,7 +40,8 @@ function lideresDaSerie(jogos, lado) {
     .slice(0, 3);
 }
 
-export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, aoTrocarTimes }) {
+// aoVoltarAoDiario: só quando a série é a do Confronto do Dia (aí o primeiro botão leva aos pontos).
+export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, aoTrocarTimes, aoVoltarAoDiario }) {
   const cores = useCoresDosTimes(serie.time_a, serie.time_b);
   const t = useTexto();
   const { dados: chances, erro, tentarDeNovo } = usePedido(api.revelar, JSON.stringify(confronto));
@@ -189,7 +190,12 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
         </section>
 
         <div className="acoes acoes-fim">
-          <button className="botao botao-principal" onClick={aoNovaSerie}>
+          {aoVoltarAoDiario && (
+            <button className="botao botao-principal" onClick={aoVoltarAoDiario}>
+              {t("confronto_ver_pontos")}
+            </button>
+          )}
+          <button className={`botao ${aoVoltarAoDiario ? "" : "botao-principal"}`} onClick={aoNovaSerie}>
             {t("jogar_de_novo")}
           </button>
           <BotaoCompartilhar serie={serie} />

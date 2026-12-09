@@ -28,7 +28,9 @@ function Cartao({ jogo, inicio, hoje, titulo, resumo, situacao }) {
         {sequencia > 0 && <span className="jogo-diario-sequencia">{t("diario_sequencia_curta", { n: sequencia })}</span>}
       </p>
       <button className="botao botao-principal" onClick={() => irPara(jogo)}>
-        {resultado?.terminou ? t("diario_ver_resultado") : t("diario_jogar")}
+        {resultado?.terminou && (jogo !== JOGO_CONFRONTO || resultado.resultado)
+          ? t("diario_ver_resultado")
+          : t("diario_jogar")}
       </button>
     </li>
   );
@@ -85,10 +87,10 @@ export default function Diarios() {
                 titulo={t("confronto_titulo")}
                 resumo={t("confronto_resumo")}
                 situacao={(r) =>
-                  r?.terminou
+                  r?.resultado
                     ? `${r.pontos}/100`
                     : r?.comecou
-                      ? t("confronto_em_andamento", { n: r.jogos.length + 1 })
+                      ? t("confronto_em_andamento")
                       : t("diario_nao_jogou")
                 }
               />

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { limparLink, serieDoLink } from "./compartilhar.js";
-import { diarioDoLink } from "./diarios/base.js";
+import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
+import { registrarSerie } from "./diarios/confronto.js";
+import { carregarIndiceDoConfronto } from "./diarios/dados.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
@@ -31,6 +33,8 @@ export default function App() {
   const [semente, setSemente] = useState(LINK?.semente ?? 0);
   const [serie, setSerie] = useState(null);
   const [focarEra, setFocarEra] = useState(false);
+  // A série na tela é a do Confronto do Dia (o número do dia): no fim, o resultado vai para o diário.
+  const [diaDoConfronto, setDiaDoConfronto] = useState(null);
   const [visual, setVisual] = useState(visualSalvo);
   const [idioma, setIdioma] = useState(idiomaSalvo);
   usarIdioma(idioma);
@@ -57,8 +61,27 @@ export default function App() {
   }
 
   function novaSerie() {
+    setDiaDoConfronto(null);
     setSemente((s) => s + 1);
     irPara("serie");
+  }
+
+  async function assistirConfronto(dia) {
+    const { inicio } = await carregarIndiceDoConfronto();
+    setDiaDoConfronto(numeroDoDia(inicio, hojeLocal()));
+    setEscolha({
+      a: { temporada: dia.a.temporada, id: dia.a.id },
+      b: { temporada: dia.b.temporada, id: dia.b.id },
+      era: dia.era,
+      mando: "neutro",
+    });
+    setSemente(dia.semente);
+    irPara("serie");
+  }
+
+  function trocarTimes() {
+    setDiaDoConfronto(null);
+    irPara("escolha");
   }
 
   const confronto = {
@@ -76,18 +99,19 @@ export default function App() {
   } else if (tela === "quem-fez") {
     pagina = <QuemFez />;
   } else if (tela === "confronto") {
-    pagina = <ConfrontoDoDia />;
+    pagina = <ConfrontoDoDia aoAssistir={assistirConfronto} />;
   } else if (tela === "serie") {
     pagina = (
       <Serie
         key={semente}
         pedido={{ ...confronto, semente, idioma }}
         aoTerminar={(s) => {
+          if (diaDoConfronto) registrarSerie(diaDoConfronto, s);
           setSerie(s);
           irPara("revelacao");
         }}
         aoNovaSerie={novaSerie}
-        aoTrocarTimes={() => irPara("escolha")}
+        aoTrocarTimes={trocarTimes}
       />
     );
   } else if (tela === "revelacao") {
@@ -96,8 +120,12 @@ export default function App() {
         confronto={confronto}
         serie={serie}
         aoNovaSerie={novaSerie}
-        aoOutraEra={() => irPara("escolha", true)}
-        aoTrocarTimes={() => irPara("escolha")}
+        aoOutraEra={() => {
+          setDiaDoConfronto(null);
+          irPara("escolha", true);
+        }}
+        aoTrocarTimes={trocarTimes}
+        aoVoltarAoDiario={diaDoConfronto ? () => irPara("confronto") : undefined}
       />
     );
   } else {

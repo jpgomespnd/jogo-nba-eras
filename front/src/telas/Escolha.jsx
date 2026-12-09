@@ -64,8 +64,9 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     });
   }
 
-  async function sortearTimes() {
-    const sorteio = {};
+  // Jogo aleatório: sorteia os dois times (temporada e franquia) e a era em que a série é jogada.
+  async function sortearJogo() {
+    const sorteio = { era: sortear(eras).nome };
     for (const lado of ["a", "b"]) {
       const temporada = sortear(temporadas);
       sorteio[lado] = { temporada, id: sortear(await buscarTimes(temporada, idioma)).id };
@@ -148,7 +149,9 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
                   {t("posses_por_jogo", { n: <b className="placar-numero">{numero(eraAtual.ritmo, 1)}</b> })}
                 </li>
                 <li>
-                  {t("arremessos_de_3", { n: <b className="placar-numero">{porcento(eraAtual.volume_de_3)}</b> })}
+                  {eraAtual.volume_de_3 > 0
+                    ? t("arremessos_de_3", { n: <b className="placar-numero">{porcento(eraAtual.volume_de_3)}</b> })
+                    : t("sem_linha_de_3")}
                 </li>
               </ul>
             </>
@@ -204,8 +207,8 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
             </div>
           </fieldset>
           <div className="acoes">
-            <button className="botao" onClick={sortearTimes}>
-              {t("times_aleatorios")}
+            <button className="botao" onClick={sortearJogo}>
+              {t("jogo_aleatorio")}
             </button>
             <button className="botao botao-principal" onClick={aoComecar} disabled={!timeA || !timeB}>
               {t("comecar_serie")}
