@@ -123,6 +123,10 @@ export function carregarQuadra(jogo, n) {
   return carregar ? carregar() : Promise.resolve(null);
 }
 
+// How Close? (de scripts/diario_alvo.py): todos os dias num arquivo só, e os totais de carreira de cada jogador.
+export const carregarAlvo = () => import("./dados/alvo.json").then((m) => m.default);
+export const carregarTotais = () => import("./dados/totais.json").then((m) => m.default);
+
 // Modo ilimitado (de scripts/ilimitado.py): um arquivo por jogo, com tudo o que pode ser sorteado.
 const DO_ILIMITADO = import.meta.glob("./dados/ilimitado/*.json", { import: "default" });
 

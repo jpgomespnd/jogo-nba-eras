@@ -6,6 +6,7 @@ import { JOGO_CONFRONTO } from "../diarios/confronto.js";
 import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import {
+  carregarAlvo,
   carregarIndiceDaCarreira,
   carregarIndiceDaQuadra,
   carregarIndiceDoMaiorMenor,
@@ -13,6 +14,7 @@ import {
   carregarIndiceDoTop100,
   carregarQuemFez,
 } from "../diarios/dados.js";
+import { JOGO_ALVO } from "../diarios/alvo.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 import { JOGO_TOP100 } from "../diarios/top100.js";
 import { ContextoNavegar } from "../navegacao.js";
@@ -65,9 +67,10 @@ export default function Diarios() {
       carregarIndiceDaCarreira(),
       carregarIndiceDoMaiorMenor(),
       ...JOGOS_DA_QUADRA.map(carregarIndiceDaQuadra),
+      carregarAlvo(),
     ])
-      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar]) =>
-        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar }),
+      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo]) =>
+        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo }),
       )
       .catch((e) => setErro(e.message));
   }, [tentativa]);
@@ -168,7 +171,7 @@ export default function Diarios() {
                   )
                 }
               />
-              {JOGOS_DA_QUADRA.map((jogo) => (
+              {[...JOGOS_DA_QUADRA, JOGO_ALVO].map((jogo) => (
                 <Cartao
                   key={jogo}
                   jogo={jogo}

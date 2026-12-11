@@ -1495,3 +1495,99 @@
     gap: 4px;
   }
 }
+
+/* How Close? */
+.alvo-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alvo-meta {
+  margin: 0;
+  color: var(--destaque);
+  font-size: calc(3.4rem * var(--numero-escala));
+  line-height: 1;
+  text-shadow: var(--brilho-numero);
+}
+
+.alvo-vagas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alvo-vaga {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+}
+
+.alvo-vaga.vazia {
+  border-style: dashed;
+  color: var(--texto-suave);
+}
+
+.alvo-numero {
+  width: 48px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.alvo-nome {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.alvo-vaga.vazia .alvo-nome {
+  font-weight: 400;
+}
+
+.alvo-valor {
+  font-size: calc(1.3rem * var(--numero-escala));
+}
+
+.alvo-tirar {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.alvo-tirar:hover {
+  color: var(--alerta);
+}
+
+.alvo-confirmar {
+  justify-content: center;
+}
+
+.alvo-exemplo h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.alvo-exemplo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alvo-exemplo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}

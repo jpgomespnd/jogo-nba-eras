@@ -1,27 +1,14 @@
 import { useEffect, useState } from "react";
-import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
+import { Aviso } from "../componentes/Moldura.jsx";
 import { estatisticas, lerProgresso, numeroDoDia, salvarProgresso, useHoje } from "../diarios/base.js";
 import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
-import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarIndiceDaQuadra, carregarQuadra } from "../diarios/dados.js";
+import MolduraDiario from "../diarios/MolduraDiario.jsx";
 import Numeros from "../diarios/Numeros.jsx";
 import Quadra from "../diarios/Quadra.jsx";
 import { avaliar } from "../diarios/quadra.js";
-import Regras from "../diarios/Regras.jsx";
 import { useTexto } from "../idioma.js";
-import "../diarios/diarios.css";
-
-const CHAVE_REGRAS_VISTAS = (jogo) => `jogo-nba-eras:diario:${jogo}:regras`;
-const REGRAS = [1, 2, 3, 4, 5];
-
-function jaViuAsRegras(jogo) {
-  try {
-    return localStorage.getItem(CHAVE_REGRAS_VISTAS(jogo)) === "1";
-  } catch {
-    return false;
-  }
-}
 
 // "Which Way?" (jogo "caminho") e "Can You Nail It?" (jogo "cravar") do dia.
 // O progresso de cada dia: { escolhas: [coluna por linha], terminou, acertou, nota }.
@@ -34,7 +21,6 @@ export default function JogoDaQuadra({ jogo }) {
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
   const [progresso, setProgresso] = useState(() => lerProgresso(jogo));
-  const [regras, setRegras] = useState(() => !jaViuAsRegras(jogo));
 
   const n = indice ? numeroDoDia(indice.inicio, hoje) : null;
 
@@ -66,15 +52,6 @@ export default function JogoDaQuadra({ jogo }) {
   function arremessar() {
     const { acertou, nota } = avaliar(jogo, dia.desafio, escolhas);
     guardarHoje({ escolhas, terminou: true, acertou, nota });
-  }
-
-  function fecharRegras() {
-    try {
-      localStorage.setItem(CHAVE_REGRAS_VISTAS(jogo), "1");
-    } catch {
-      // Sem armazenamento: as regras abrem de novo na próxima visita.
-    }
-    setRegras(false);
   }
 
   let corpo;
@@ -122,31 +99,8 @@ export default function JogoDaQuadra({ jogo }) {
   }
 
   return (
-    <div className="tela">
-      <Topo />
-      <main className="conteudo diario">
-        <header className="diario-cabeca">
-          <div>
-            <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>
-            <h1 className="chamada-titulo diario-titulo">{t(`${jogo}_titulo`)}</h1>
-          </div>
-          <div className="diario-cabeca-botoes">
-            <BotaoIlimitado jogo={jogo} />
-            <button className="botao botao-discreto" onClick={() => setRegras(true)}>
-              {t("como_jogar")}
-            </button>
-          </div>
-        </header>
-        {corpo}
-      </main>
-      <Rodape>{t("rodape_quadra")}</Rodape>
-      <Regras aberto={regras} aoFechar={fecharRegras} titulo={t("como_jogar")}>
-        <ul className="regras-lista">
-          {REGRAS.map((r) => (
-            <li key={r}>{t(`${jogo}_regra_${r}`)}</li>
-          ))}
-        </ul>
-      </Regras>
-    </div>
+    <MolduraDiario jogo={jogo} n={n} rodape={t("rodape_quadra")}>
+      {corpo}
+    </MolduraDiario>
   );
 }

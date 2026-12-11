@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { JOGO_ALVO } from "./alvo.js";
 import { carregarIlimitado, carregarJogadores } from "./dados.js";
 import { JOGOS_DA_QUADRA } from "./quadra.js";
 
 // Base do modo ilimitado: o sorteio no navegador e o progresso guardado, separado do progresso dos jogos diários.
 
-export const TELAS_ILIMITADAS = ["quem-fez", "carreira", "maior-menor", "top100", ...JOGOS_DA_QUADRA].map(
+export const TELAS_ILIMITADAS = ["quem-fez", "carreira", "maior-menor", "top100", ...JOGOS_DA_QUADRA, JOGO_ALVO].map(
   (jogo) => `${jogo}-ilimitado`,
 );
 
