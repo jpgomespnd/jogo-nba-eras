@@ -37,11 +37,14 @@ export function serieDoLink() {
   return { escolha: { a, b, era, mando }, semente };
 }
 
-// Mantém no endereço a tela aberta (sem criar entradas no histórico), para que recarregar a página volte a ela:
-// ?diario=... nos jogos diários, ?pagina=... nas páginas legais, a série no simulador e nada na tela de escolha.
-export function guardarTelaNoLink(busca) {
+// Mantém no endereço a tela aberta, para que recarregar a página volte a ela e o "voltar" do navegador volte à tela
+// anterior do site: ?diario=... nos jogos diários, ?pagina=... nas páginas legais, a série no simulador e nada na
+// tela de escolha. substituir troca a entrada atual do histórico em vez de criar uma nova (ao abrir o site).
+export function guardarTelaNoLink(busca, substituir = false) {
   const destino = busca ? `${location.pathname}?${busca}` : location.pathname;
-  if (`${location.pathname}${location.search}` !== destino) history.replaceState(null, "", destino);
+  if (`${location.pathname}${location.search}` === destino) return;
+  if (substituir) history.replaceState(null, "", destino);
+  else history.pushState(null, "", destino);
 }
 
 // Copia o texto; o plano B (textarea + execCommand) cobre páginas sem HTTPS, como o site aberto pelo IP no celular.

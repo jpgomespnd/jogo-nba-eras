@@ -8,6 +8,7 @@ import pandas as pd
 from confronto import mvp_da_serie, narrar_serie, preparar, simular_confronto
 from elenco import distribuir_minutos, escolher
 from eras import ambiente, traduzir
+from final_apertado import ataque_no_fim, deve_fazer_falta
 from jogo_detalhado import LIMITE_FALTAS, jogar_detalhado, relogio
 from simulador import FORMATOS, ataque, pontos_esperados, pontos_por_posse, simular_jogos, simular_series
 
@@ -214,3 +215,48 @@ def test_cesta_da_vitoria_aponta_o_lance_do_destaque_decisivo(dados, elenco):
             lance = j["lances"][empate["indice"]]
             assert lance["pontos"] and lance["pts_a"] == lance["pts_b"] and lance["periodo"] not in ("Q1", "Q2", "Q3")
             assert j["prorrogacoes"] > 0
+
+
+@pytest.mark.parametrize("vantagem, restante, esperado", [
+    (2, 20, True), (1, 10, True), (3, 15, True),  # uma posse atrás e o rival pode gastar o relógio todo
+    (2, 35, False), (3, 30, False),  # ainda dá para defender e receber a bola de volta
+    (5, 35, True), (6, 12, True), (5, 50, False),  # duas posses atrás: a falta vem mais cedo
+    (6, 5, False), (7, 30, False), (2, 1, False),  # não dá mais tempo
+    (0, 10, False), (-3, 5, False), (-1, 20, False),  # empatado, ou quem defende está GANHANDO: nunca
+])
+def test_falta_proposital_so_quando_faz_sentido(vantagem, restante, esperado):
+    assert deve_fazer_falta(vantagem, restante) is esperado
+
+
+def test_sem_linha_de_3_tres_pontos_sao_duas_posses(anos_2010):
+    assert deve_fazer_falta(3, 35, tem_3=False) and not deve_fazer_falta(3, 35)
+
+
+def test_ataque_no_fim_perdendo_por_3_busca_a_bola_de_3(anos_2010):
+    gsw, medio, liga = anos_2010
+    a = ataque(gsw, medio, liga)
+    assert ataque_no_fim(a, -3, 10).tentativa_3 > 0.9
+    assert ataque_no_fim(a, -2, 10).tentativa_3 == a.tentativa_3
+    # Quem defende a vantagem toma cuidado para não fazer falta.
+    assert ataque_no_fim(a, -3, 10).lance_livre < a.lance_livre
+
+
+def test_so_quem_perde_faz_falta_proposital(anos_2010, elenco):
+    _, medio, liga = anos_2010
+    escalacao, taxas = elenco
+    faltas = 0
+    for seed in range(60):
+        j = jogar_detalhado(medio, medio, liga, escalacao, escalacao, taxas, taxas, np.random.default_rng(seed))
+        antes = {"CASA": 0, "FORA": 0}
+        for lance in j["lances"]:
+            if "Intentional foul" in lance["texto"]:
+                faltas += 1
+                rival = "FORA" if lance["time"] == "CASA" else "CASA"
+                assert 1 <= antes[lance["time"]] - antes[rival] <= 6
+                minutos, resto = map(int, lance["relogio"].split(":"))
+                assert minutos * 60 + resto <= 40 and lance["periodo"] not in ("Q1", "Q2", "Q3")
+            antes = {"CASA": lance["placar_casa"], "FORA": lance["placar_fora"]}
+        segundos = [lance["segundo"] for lance in j["lances"]]
+        assert segundos == sorted(segundos)
+        assert j["box_casa"].PTS.sum() == j["pts_casa"] and j["box_fora"].PTS.sum() == j["pts_fora"]
+    assert faltas > 0

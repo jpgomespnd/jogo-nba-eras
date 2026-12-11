@@ -105,6 +105,40 @@ function Placar({ acertos, total, erros, pontos }) {
   );
 }
 
+// Depois do fim: a mesma lista nos outros tamanhos, com o resultado dos que já foram jogados.
+function OutrosTamanhos({ principal, tamanhoPrincipal, atual, aoAbrir }) {
+  const t = useTexto();
+  return (
+    <fieldset className="painel top100-tamanhos top100-outros">
+      <legend className="visualmente-oculto">{t("top100_outros_tamanhos")}</legend>
+      <p className="top100-outros-titulo" aria-hidden="true">
+        {t("top100_outros_tamanhos")}
+      </p>
+      <div>
+        {TAMANHOS.map((opcao) => {
+          const rodada = opcao === tamanhoPrincipal ? principal : principal.extras?.[opcao];
+          return (
+            <button
+              key={opcao}
+              type="button"
+              className="botao"
+              aria-pressed={opcao === atual}
+              onClick={() => aoAbrir(opcao)}
+            >
+              <span>Top {opcao}</span>
+              {rodada && (
+                <small className="placar-numero">
+                  {rodada.acertos.length}/{opcao}
+                </small>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function Top100() {
   const t = useTexto();
   const hoje = useHoje();
@@ -140,15 +174,21 @@ export default function Top100() {
   }, [n, tentativa]);
 
   const nomes = useMemo(() => new Map((jogadores ?? []).map((j) => [j[0], j[1]])), [jogadores]);
-  const estado = (n && progresso[n]) || VAZIO_TOP100;
+  const principal = (n && progresso[n]) || VAZIO_TOP100;
   // Listas de franquia: quem joga escolhe o tamanho (top 10, 25, 50 ou 100); as da liga são sempre top 100.
-  const tamanho = dia ? tamanhoDoDia(dia, estado) : null;
+  const tamanhoPrincipal = dia ? tamanhoDoDia(dia, principal) : null;
+  // Rodada extra: depois de terminar o dia, a mesma lista em outro tamanho. Fica guardada à parte, em extras,
+  // e não mexe na sequência nem no recorde (quem joga já viu respostas).
+  const extra = principal.terminou && principal.aberto !== tamanhoPrincipal ? principal.aberto : undefined;
+  const estado = extra ? (principal.extras?.[extra] ?? VAZIO_TOP100) : principal;
+  const tamanho = extra ?? tamanhoPrincipal;
   const lista = useMemo(() => (dia && tamanho ? dia.lista.slice(0, tamanho) : []), [dia, tamanho]);
   const posicoes = useMemo(() => new Map(lista.map(([id], i) => [id, i + 1])), [lista]);
   const pontos = pontuar(lista, estado.acertos);
 
   function guardar(novo) {
-    const tudo = { ...progresso, [n]: novo };
+    const doDia = extra ? { ...principal, extras: { ...principal.extras, [extra]: novo } } : novo;
+    const tudo = { ...progresso, [n]: doDia };
     setProgresso(tudo);
     salvarProgresso(JOGO, tudo);
   }
@@ -167,6 +207,13 @@ export default function Top100() {
     if (novo.erros.length >= ERROS || novo.acertos.length === lista.length) novo = terminar(novo);
     setUltimo({ id, posicao });
     guardar(novo);
+  }
+
+  function abrirTamanho(opcao) {
+    const tudo = { ...progresso, [n]: { ...principal, aberto: opcao } };
+    setUltimo(null);
+    setProgresso(tudo);
+    salvarProgresso(JOGO, tudo);
   }
 
   function fecharRegras() {
@@ -225,9 +272,10 @@ export default function Top100() {
           ) : (
             <Placar acertos={estado.acertos.length} total={tamanho} erros={estado.erros.length} pontos={pontos} />
           )}
+          {extra && <p className="confronto-ajuda">{t("top100_extra_aviso")}</p>}
           {tamanho && !estado.terminou && (
             <>
-              <BuscaJogador jogadores={jogadores} aoEscolher={palpitar} ignorar={tentados} />
+              <BuscaJogador key={tamanho} jogadores={jogadores} aoEscolher={palpitar} ignorar={tentados} />
               <p className="top100-ultimo" role="status">
                 {ultimo &&
                   (ultimo.posicao
@@ -261,9 +309,13 @@ export default function Top100() {
             <div className="acoes">
               <BotaoCompartilharDiario jogo={JOGO} texto={textoDoResultado} />
             </div>
-            <Numeros numeros={recordes(progresso, n)} acertos="top100_recorde" />
+            {!extra && <Numeros numeros={recordes(progresso, n)} acertos="top100_recorde" />}
             <Contagem />
           </section>
+        )}
+
+        {principal.terminou && (
+          <OutrosTamanhos principal={principal} tamanhoPrincipal={tamanhoPrincipal} atual={tamanho} aoAbrir={abrirTamanho} />
         )}
 
         {tamanho && <Grade dia={dia} lista={lista} acertos={estado.acertos} terminou={estado.terminou} />}

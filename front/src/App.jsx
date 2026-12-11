@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { registrarSerie } from "./diarios/confronto.js";
@@ -121,7 +121,33 @@ export default function App() {
       : tela === "serie" || tela === "revelacao"
         ? String(buscaDaSerie(confronto, semente))
         : "";
-  useEffect(() => guardarTelaNoLink(busca), [busca]);
+  const primeiraTela = useRef(true);
+  useEffect(() => {
+    guardarTelaNoLink(busca, primeiraTela.current);
+    primeiraTela.current = false;
+  }, [busca]);
+
+  // O "voltar" e o "avançar" do navegador trocam de tela dentro do site, lendo a tela do endereço.
+  useEffect(() => {
+    function aoVoltar() {
+      const link = serieDoLink();
+      const busca = new URLSearchParams(location.search);
+      const diario = busca.get("diario");
+      const pagina = busca.get("pagina");
+      setFocarEra(false);
+      if (link) {
+        setDiaDoConfronto(null);
+        setEscolha(link.escolha);
+        setSemente(link.semente);
+        setTela("serie");
+      } else {
+        setTela(DIARIOS.includes(diario) ? diario : PAGINAS_LEGAIS.includes(pagina) ? pagina : "escolha");
+      }
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("popstate", aoVoltar);
+    return () => window.removeEventListener("popstate", aoVoltar);
+  }, []);
 
   let pagina;
   if (tela === "diarios") {

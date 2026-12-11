@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from elenco import escolher
+from final_apertado import RELOGIO_DE_POSSE, ataque_no_fim, deve_fazer_falta, duracao_da_posse, em_jogo
 from textos import texto as t
 from simulador import AMORTECIMENTO, DESVIO_RITMO, ataque, ritmo_do_jogo, saldo_por_posse, vantagem_da_casa
 
@@ -44,16 +45,40 @@ class Lado:
 def falta(defesa, segundo, lances, rng):
     i = escolher(defesa.peso("pf"), rng)
     if i is None:
-        return
+        return None
     defesa.box["pf"][i] += 1
     if defesa.box["pf"][i] == LIMITE_FALTAS:
         defesa.eliminado_em[i] = segundo
         lances.append(t(defesa.idioma, "eliminado", a=defesa.nomes[i], sigla=defesa.sigla))
+    return i
 
 
-def posse(atk, defesa, fator, segundo, rng):
-    """Joga uma posse; devolve os pontos, os textos dos lances e quem fez a cesta (ou None)."""
-    a, idioma = atk.ataque, atk.idioma
+def cobrar_lances_livres(atk, i, rng):
+    chance = min(atk.ataque.acerto_ll * atk.elenco["rel_ll"][i], 0.98)
+    acertos = int(rng.random() < chance) + int(rng.random() < chance)
+    atk.box["fta"][i] += 2
+    atk.box["ftm"][i] += acertos
+    atk.box["pts"][i] += acertos
+    return acertos
+
+
+def falta_proposital(atk, defesa, segundo, rng):
+    """A defesa para o jogo com falta; quem ganha põe a bola na mão de quem cobra bem. Devolve o mesmo que posse."""
+    atk.segundo = defesa.segundo = segundo
+    eliminado = []
+    j = falta(defesa, segundo, eliminado, rng)
+    i = escolher(atk.peso("fta") * np.asarray(atk.elenco["rel_ll"]) ** 4, rng)
+    acertos = cobrar_lances_livres(atk, i, rng)
+    texto = t(atk.idioma, "falta_proposital", b=defesa.nomes[j], a=atk.nomes[i], n=acertos)
+    return acertos, eliminado + [texto], atk.nomes[i] if acertos else None
+
+
+def posse(atk, defesa, fator, segundo, rng, a=None):
+    """Joga uma posse; devolve os pontos, os textos dos lances e quem fez a cesta (ou None).
+
+    a: probabilidades do ataque nesta posse, se diferentes das normais do time (final apertado).
+    """
+    a, idioma = a or atk.ataque, atk.idioma
     atk.segundo = defesa.segundo = segundo
     lances = []
     if rng.random() < defesa.taxas["faltas_extras_por_posse"]:
@@ -73,11 +98,7 @@ def posse(atk, defesa, fator, segundo, rng):
         if rng.random() < a.lance_livre:
             i = escolher(atk.peso("fta"), rng)
             falta(defesa, segundo, lances, rng)
-            chance = min(a.acerto_ll * atk.elenco["rel_ll"][i], 0.98)
-            acertos = int(rng.random() < chance) + int(rng.random() < chance)
-            atk.box["fta"][i] += 2
-            atk.box["ftm"][i] += acertos
-            atk.box["pts"][i] += acertos
+            acertos = cobrar_lances_livres(atk, i, rng)
             return acertos, lances + [t(idioma, "lances_livres", a=atk.nomes[i], n=acertos)], atk.nomes[i] if acertos else None
 
         de_3 = rng.random() < a.tentativa_3
@@ -162,25 +183,51 @@ def jogar_detalhado(casa, fora, liga, elenco_casa, elenco_fora, taxas_casa, taxa
     placar = {"casa": 0, "fora": 0}
     lances = []
 
+    def registrar(quem, atk, segundo, resultado):
+        pontos, textos, autor = resultado
+        placar[quem] += pontos
+        periodo, tempo = relogio(segundo)
+        for n, texto in enumerate(textos, start=1):
+            # Os pontos e o autor da cesta ficam no último texto (o lance que encerrou a posse).
+            ultimo = n == len(textos)
+            lances.append({"segundo": segundo, "periodo": periodo, "relogio": tempo, "time": atk.sigla, "texto": texto,
+                           "pontos": pontos if ultimo else 0, "autor": autor if ultimo else None,
+                           "placar_casa": placar["casa"], "placar_fora": placar["fora"]})
+
+    def jogar_final_apertado(fim, restante, quem):
+        """O resto do período no relógio de verdade, com as decisões de quem ganha e de quem perde."""
+        lados = {"casa": (lado_casa, 1 + vantagem), "fora": (lado_fora, 1 - vantagem)}
+        while restante > 1:
+            outro = "fora" if quem == "casa" else "casa"
+            (atk, fator), defesa = lados[quem], lados[outro][0]
+            na_frente = placar[quem] - placar[outro]
+            com_falta = deve_fazer_falta(na_frente, restante, tem_3=atk.ataque.tentativa_3 > 0)
+            if not com_falta and na_frente > 0 and restante <= RELOGIO_DE_POSSE:
+                # Quem ganha está com a bola e ninguém para o jogo: o tempo acaba.
+                return
+            antes = restante
+            restante -= rng.uniform(1, 4) if com_falta else duracao_da_posse(na_frente, restante, rng)
+            segundo = min(fim - restante, fim - 1)
+            resultado = (falta_proposital(atk, defesa, segundo, rng) if com_falta else
+                         posse(atk, defesa, fator, segundo, rng, ataque_no_fim(atk.ataque, na_frente, antes)))
+            registrar(quem, atk, segundo, resultado)
+            quem = outro
+
     def jogar_periodo(inicio, segundos, posses):
+        fim = inicio + segundos
         duracao = segundos / (2 * posses)
         diferenca_inicial = placar["casa"] - placar["fora"]
         for k in range(posses):
             for quem, atk, defesa in (("casa", lado_casa, lado_fora), ("fora", lado_fora, lado_casa)):
                 segundo = inicio + (2 * k + (quem == "fora") + 1) * duracao
+                restante = fim - segundo + duracao
+                if em_jogo(placar["casa"] - placar["fora"], restante):
+                    return jogar_final_apertado(fim, restante, quem)
                 sorte = (placar["casa"] - placar["fora"] - diferenca_inicial - k * esperado) / 100
                 ajuste = vantagem - AMORTECIMENTO * sorte
                 fator = 1 + ajuste if quem == "casa" else 1 - ajuste
-                pontos, textos, autor = posse(atk, defesa, fator, segundo, rng)
-                placar[quem] += pontos
-                segundo = min(segundo, inicio + segundos - 1)
-                periodo, tempo = relogio(segundo)
-                for n, texto in enumerate(textos, start=1):
-                    # Os pontos e o autor da cesta ficam no último texto (o lance que encerrou a posse).
-                    ultimo = n == len(textos)
-                    lances.append({"segundo": segundo, "periodo": periodo, "relogio": tempo, "time": atk.sigla, "texto": texto,
-                                   "pontos": pontos if ultimo else 0, "autor": autor if ultimo else None,
-                                   "placar_casa": placar["casa"], "placar_fora": placar["fora"]})
+                segundo = min(segundo, fim - 1)
+                registrar(quem, atk, segundo, posse(atk, defesa, fator, segundo, rng))
 
     posses = max(int(round(rng.normal(ritmo, DESVIO_RITMO))), 60)
     jogar_periodo(0, 4 * SEGUNDOS_QUARTO, posses)
