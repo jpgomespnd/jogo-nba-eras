@@ -65,18 +65,19 @@ export function proximoDesafio(chaves, vistos) {
   return { atual: sortear(chaves.filter((c) => c !== ultimo)), vistos: [] };
 }
 
-// Higher or Lower: dois jogadores que ainda não saíram e uma estatística que os dois têm, sem empate.
-// Tudo ao acaso; devolve null quando não sobra nenhum par.
-export function sortearRodada(jogadores, usados) {
+// Higher or Lower: um jogador que ainda não saiu e uma estatística que os dois têm, sem empate.
+// anterior: quem estava à direita na rodada passada e agora vira a referência; sem ele (começo da partida), os dois
+// são sorteados. Devolve null quando não sobra ninguém para comparar.
+export function sortearRodada(jogadores, usados, anterior = null) {
   const jaFoi = new Set(usados);
   const livres = jogadores.filter((j) => !jaFoi.has(j.id));
   for (let i = livres.length - 1; i > 0; i -= 1) {
     const k = Math.floor(Math.random() * (i + 1));
     [livres[i], livres[k]] = [livres[k], livres[i]];
   }
-  for (let i = 0; i < livres.length; i += 1) {
-    for (let k = i + 1; k < livres.length; k += 1) {
-      const [a, b] = [livres[i], livres[k]];
+  const referencias = anterior ? [anterior] : livres;
+  for (const a of referencias) {
+    for (const b of livres) {
       const opcoes = Object.keys(a.numeros).filter((e) => e in b.numeros && a.numeros[e] !== b.numeros[e]);
       if (opcoes.length) return { a: a.id, b: b.id, estatistica: sortear(opcoes) };
     }

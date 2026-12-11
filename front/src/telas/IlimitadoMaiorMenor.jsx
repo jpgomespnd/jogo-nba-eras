@@ -9,7 +9,8 @@ import { Cartao, Contando } from "./MaiorMenor.jsx";
 const PARTIDA_NOVA = { rodada: null, usados: [], seguidas: 0, resposta: null, zerou: false, recordeBatido: false };
 const INICIAL = { ...PARTIDA_NOVA, melhor: 0 };
 
-// Higher or Lower sem fim: tudo sorteado na hora, até errar (ou até acabarem os jogadores).
+// Higher or Lower sem fim, até errar (ou até acabarem os jogadores). A cada acerto, quem estava à direita vira a
+// referência, e o adversário e a estatística são sorteados.
 // resposta: null (esperando o palpite), "certo" ou "errado".
 export default function IlimitadoMaiorMenor() {
   const t = useTexto();
@@ -24,8 +25,8 @@ export default function IlimitadoMaiorMenor() {
   const b = rodada && porId.get(rodada.b);
   const valida = Boolean(a && b);
 
-  function proxima(base) {
-    const nova = sortearRodada(dados, base.usados);
+  function proxima(base, anterior) {
+    const nova = sortearRodada(dados, base.usados, anterior);
     setVerFim(false);
     guardar(nova ? { ...base, rodada: nova, resposta: null } : { ...base, resposta: null, zerou: true });
   }
@@ -37,7 +38,7 @@ export default function IlimitadoMaiorMenor() {
       return;
     }
     if (!resposta) return;
-    const depois = setTimeout(() => (resposta === "certo" ? proxima(estado) : setVerFim(true)), PAUSA_ENTRE_RODADAS);
+    const depois = setTimeout(() => (resposta === "certo" ? proxima(estado, b) : setVerFim(true)), PAUSA_ENTRE_RODADAS);
     return () => clearTimeout(depois);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dados, valida, resposta, rodada]);
