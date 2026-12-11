@@ -2041,3 +2041,25 @@
   height: 14px;
   font-size: 0.6rem;
 }
+
+/* Série do Confronto do Dia: o palpite à vista e, no fim, os pontos. */
+.serie-palpite {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.serie-palpite-fim {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.serie-palpite-fim.acertou {
+  border-color: #2fbf71;
+}
+
+.serie-palpite-itens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}

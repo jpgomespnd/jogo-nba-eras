@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
 import { Aviso } from "../componentes/Moldura.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import { proximoDesafio, useDados, useGuardado } from "../diarios/ilimitado.js";
@@ -116,13 +117,15 @@ export default function IlimitadoTop100() {
           )}
           {!estado.terminou && (
             <div className="acoes">
-              <button className="botao botao-discreto" onClick={sortearOutra}>
-                {t("ilimitado_pular")}
-              </button>
-              {tamanho && (
-                <button className="botao botao-discreto" onClick={() => guardar(terminar(estado))}>
-                  {t("top100_desistir")}
+              {tamanho ? (
+                <BotaoConfirmar aoConfirmar={sortearOutra}>{t("ilimitado_pular")}</BotaoConfirmar>
+              ) : (
+                <button className="botao botao-discreto" onClick={sortearOutra}>
+                  {t("ilimitado_pular")}
                 </button>
+              )}
+              {tamanho && (
+                <BotaoConfirmar aoConfirmar={() => guardar(terminar(estado))}>{t("top100_desistir")}</BotaoConfirmar>
               )}
             </div>
           )}

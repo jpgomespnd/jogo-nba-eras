@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { Aviso } from "../componentes/Moldura.jsx";
 import { quadradinhos } from "../diarios/base.js";
@@ -103,9 +104,9 @@ function JogoDePalpites({ jogo, chave, titulo, rodape, classe, children }) {
           {t("palpite_n_de", { n: estado.palpites.length + 1, total: PALPITES })}
         </h2>
         <BuscaJogador key={estado.atual} jogadores={jogadores} aoEscolher={palpitar} ignorar={estado.palpites} />
-        <button className="botao botao-discreto ilimitado-pular" onClick={() => encerrar("pulou", estado.palpites)}>
+        <BotaoConfirmar className="botao botao-discreto ilimitado-pular" aoConfirmar={() => encerrar("pulou", estado.palpites)}>
           {t("ilimitado_pular")}
-        </button>
+        </BotaoConfirmar>
       </section>
     );
     corpo = (

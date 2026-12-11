@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { numero } from "../formato.js";
 import { useTexto } from "../idioma.js";
@@ -269,9 +270,7 @@ export default function Top100() {
                       })
                     : t("top100_nao_esta", { nome: <strong translate="no">{nomes.get(ultimo.id)}</strong> }))}
               </p>
-              <button className="botao botao-discreto" onClick={() => guardar(terminar(estado))}>
-                {t("top100_desistir")}
-              </button>
+              <BotaoConfirmar aoConfirmar={() => guardar(terminar(estado))}>{t("top100_desistir")}</BotaoConfirmar>
             </>
           )}
           {estado.erros.length > 0 && (

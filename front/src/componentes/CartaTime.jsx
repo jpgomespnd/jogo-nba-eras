@@ -1,14 +1,14 @@
 import { campanha, comSinal, numero } from "../formato.js";
 import { useTexto } from "../idioma.js";
 
-export default function CartaTime({ lado, rotulo, temporadas, temporada, times, time, aoTrocarTemporada, aoTrocarTime }) {
+export default function CartaTime({ lado, rotulo, temporadas, temporada, times, time, aoTrocarTemporada, aoTrocarTime, desativado = false }) {
   const t = useTexto();
   return (
     <section className={`carta-time lado-${lado}`} aria-label={rotulo}>
       <div className="carta-controles">
         <label>
           {t("temporada")}
-          <select value={temporada} onChange={(e) => aoTrocarTemporada(e.target.value)}>
+          <select value={temporada} onChange={(e) => aoTrocarTemporada(e.target.value)} disabled={desativado}>
             {temporadas.map((temp) => (
               <option key={temp}>{temp}</option>
             ))}
@@ -16,7 +16,7 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
         </label>
         <label>
           {t("time")}
-          <select translate="no" value={time?.id ?? ""} onChange={(e) => aoTrocarTime(Number(e.target.value))} disabled={!times}>
+          <select translate="no" value={time?.id ?? ""} onChange={(e) => aoTrocarTime(Number(e.target.value))} disabled={!times || desativado}>
             {(times ?? []).map((opcao) => (
               <option key={opcao.id} value={opcao.id}>
                 {opcao.campeao ? `${opcao.nome} 🏆` : opcao.nome}

@@ -2337,9 +2337,15 @@ button.mini:hover {
     font-size: var(--miudo);
   }
 
+  /* Colunas iguais (o led dos visuais de era desliza por elas); as fontes largas dos anos 70 e 80 ficam menores
+     para nenhum nome encostar no vizinho. */
   .escolha .seletor-eras {
-    width: min(100%, 860px);
+    width: min(100%, 980px);
     margin-top: 0;
+  }
+
+  :is([data-era="70"], [data-era="80"]) .escolha .seletor-era {
+    font-size: clamp(1rem, calc(var(--alto) * 2.4), 1.35rem);
   }
 
   .escolha .seletor-era {
@@ -2443,4 +2449,10 @@ button.mini:hover {
     margin: 0 14px 0 0;
     line-height: 38px;
   }
+}
+
+/* Botão de ação sem volta, esperando o segundo toque. */
+.botao.botao-confirmando {
+  border-color: var(--alerta);
+  color: var(--alerta);
 }

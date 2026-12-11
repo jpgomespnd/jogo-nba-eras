@@ -24,17 +24,21 @@ export function conferir(palpite, resultado, nomeDoMvp) {
   return { acertos, pontos };
 }
 
+// A série do simulador no formato do resultado: { lado, jogos, mvp: { nome, pts, reb, ast } }.
+export function resultadoDaSerie({ vencedor, jogos, mvp }) {
+  return {
+    lado: vencedor,
+    jogos: jogos.length,
+    mvp: { nome: mvp.jogador, pts: mvp.pontos, reb: mvp.rebotes, ast: mvp.assistencias },
+  };
+}
+
 // Chamado quando a série do dia termina no simulador: guarda o resultado e os pontos do dia n.
 export function registrarSerie(n, serie) {
   const progresso = lerProgresso(JOGO_CONFRONTO);
   const palpite = progresso[n];
   if (!palpite?.serie || palpite.resultado) return;
-  const { mvp } = serie;
-  const resultado = {
-    lado: serie.vencedor,
-    jogos: serie.jogos.length,
-    mvp: { nome: mvp.jogador, pts: mvp.pontos, reb: mvp.rebotes, ast: mvp.assistencias },
-  };
+  const resultado = resultadoDaSerie(serie);
   const { acertos, pontos } = conferir(palpite, resultado, palpite.nomeDoMvp);
   progresso[n] = { ...palpite, resultado, terminou: true, acertou: acertos.vencedor, pontos };
   salvarProgresso(JOGO_CONFRONTO, progresso);

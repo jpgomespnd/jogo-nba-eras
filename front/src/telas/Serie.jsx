@@ -11,6 +11,7 @@ import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { rotuloDaEra } from "../formato.js";
 import { useTexto } from "../idioma.js";
 import { DURACAO } from "../duracoes.js";
+import { conferir, resultadoDaSerie, textoDoPlacar } from "../diarios/confronto.js";
 import { useCoresDosTimes } from "../visual.js";
 
 const PAUSA_DO_AUTOMATICO = 2200;
@@ -26,7 +27,40 @@ function Pontos({ lado, vitorias }) {
   );
 }
 
-export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, aoTrocarTimes }) {
+// Série do Confronto do Dia: o palpite fica à vista e, no fim, os pontos. palpite: o do diário.
+function PalpiteDoDia({ serie, palpite, terminou }) {
+  const t = useTexto();
+  if (!palpite?.serie) return null;
+  const time = serie[palpite.serie.lado === "a" ? "time_a" : "time_b"];
+  const texto = t("confronto_seu_palpite", {
+    time: <Nome>{time.sigla}</Nome>,
+    placar: textoDoPlacar(palpite.serie),
+    mvp: <Nome>{palpite.nomeDoMvp}</Nome>,
+  });
+  if (!terminou) return <p className="serie-palpite">{texto}</p>;
+  const { acertos, pontos } = conferir(palpite, resultadoDaSerie(serie), palpite.nomeDoMvp);
+  const itens = [
+    ["confronto_item_vencedor", acertos.vencedor],
+    ["confronto_item_placar", acertos.placar],
+    ["confronto_item_mvp", acertos.mvp],
+  ];
+  return (
+    <section className={`painel serie-palpite-fim ${acertos.vencedor ? "acertou" : "errou"}`} aria-live="polite">
+      <p className="diario-veredito">{t("confronto_pontos", { n: pontos })}</p>
+      <p>{texto}</p>
+      <p className="serie-palpite-itens">
+        {itens.map(([chave, ok]) => (
+          <span key={chave}>
+            {t(chave)} {ok ? "✅" : "❌"}
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
+
+// diario: { palpite, aoVerPontos } quando a série é a do Confronto do Dia (sem trocar de times nem jogar de novo).
+export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, aoTrocarTimes, diario }) {
   const [revelados, setRevelados] = useState(0);
   const [atual, setAtual] = useState(0);
   // Final em aberto: { indice, modo: "escolher" | "narrar" }.
@@ -148,9 +182,11 @@ export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, a
           <span className="topo-info">
             <Nome>{a.sigla}</Nome> {a.temporada} vs <Nome>{b.sigla}</Nome> {b.temporada} · {rotuloDaEra(serie.era)}
           </span>
-          <button className="botao botao-discreto" onClick={aoTrocarTimes}>
-            {t("trocar_times")}
-          </button>
+          {!diario && (
+            <button className="botao botao-discreto" onClick={aoTrocarTimes}>
+              {t("trocar_times")}
+            </button>
+          )}
         </Topo>
 
         <main className="conteudo serie">
@@ -164,6 +200,8 @@ export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, a
             <span className={`placar-serie-time led lado-b ${vitorias.b > vitorias.a ? "aceso" : ""}`} translate="no">{b.sigla}</span>
             <span className="placar-serie-situacao">{situacao}</span>
           </div>
+
+          {diario && <PalpiteDoDia serie={serie} palpite={diario.palpite} terminou={terminou} />}
 
           <MiniCartoes
             serie={serie}
@@ -181,7 +219,12 @@ export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, a
             <aside className="controles" aria-label={t("controles")}>
               {terminou ? (
                 <>
-                  <button className="botao botao-principal" onClick={() => aoTerminar(serie)}>
+                  {diario && (
+                    <button className="botao botao-principal" onClick={diario.aoVerPontos}>
+                      {t("confronto_ver_pontos")}
+                    </button>
+                  )}
+                  <button className={`botao ${diario ? "" : "botao-principal"}`} onClick={() => aoTerminar(serie)}>
                     {t("revelar")}
                   </button>
                   <BotaoCompartilhar serie={serie} />
@@ -199,10 +242,12 @@ export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, a
                   </button>
                 </>
               )}
-              <button className="botao" onClick={aoNovaSerie}>
-                {t("jogar_de_novo")}
-              </button>
-              {terminou && (
+              {!diario && (
+                <button className="botao" onClick={aoNovaSerie}>
+                  {t("jogar_de_novo")}
+                </button>
+              )}
+              {terminou && !diario && (
                 <button className="botao" onClick={aoTrocarTimes}>
                   {t("outro_confronto")}
                 </button>

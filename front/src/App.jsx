@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
-import { registrarSerie } from "./diarios/confronto.js";
+import { JOGO_CONFRONTO, registrarSerie } from "./diarios/confronto.js";
+import { lerProgresso } from "./diarios/base.js";
 import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
 import { JOGO_ALVO } from "./diarios/alvo.js";
 import { JOGO_CONECTAR } from "./diarios/conectar.js";
@@ -234,6 +235,11 @@ export default function App() {
           irPara("revelacao");
         }}
         aoFimDaSerie={diaDoConfronto ? (s) => registrarSerie(diaDoConfronto, s) : undefined}
+        diario={
+          diaDoConfronto
+            ? { palpite: lerProgresso(JOGO_CONFRONTO)[diaDoConfronto], aoVerPontos: () => irPara("confronto") }
+            : undefined
+        }
         aoNovaSerie={novaSerie}
         aoTrocarTimes={trocarTimes}
       />

@@ -27,6 +27,8 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   const [times, setTimes] = useState({});
   const [erro, setErro] = useState(null);
   const [tentativa, setTentativa] = useState(0);
+  // Enquanto o jogo aleatório busca os times, as escolhas ficam travadas (senão o sorteio apagaria o que mudou).
+  const [sorteando, setSorteando] = useState(false);
   const secaoEras = useRef(null);
   const idioma = useIdioma();
   const t = useTexto();
@@ -57,21 +59,34 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
   const timeB = timeDe("b");
   const cores = useCoresDosTimes(timeA && { id: timeA.id, temporada: escolha.a.temporada }, timeB && { id: timeB.id, temporada: escolha.b.temporada });
 
+  // O menu muda na hora e o cartão mostra "carregando" até os times da temporada chegarem; se a franquia não
+  // existia naquela temporada, fica o primeiro time da lista.
   function trocarTemporada(lado, temporada) {
+    setEscolha((e) => ({ ...e, [lado]: { ...e[lado], temporada } }));
     buscarTimes(temporada, idioma).then((lista) => {
-      const mesmo = lista.find((t) => t.id === escolha[lado].id);
-      setEscolha((e) => ({ ...e, [lado]: { temporada, id: (mesmo ?? lista[0]).id } }));
+      setEscolha((e) => {
+        if (e[lado].temporada !== temporada || lista.some((t) => t.id === e[lado].id)) return e;
+        return { ...e, [lado]: { temporada, id: lista[0].id } };
+      });
     });
   }
 
   // Jogo aleatório: sorteia os dois times (temporada e franquia) e a era em que a série é jogada.
   async function sortearJogo() {
-    const sorteio = { era: sortear(eras).nome };
-    for (const lado of ["a", "b"]) {
-      const temporada = sortear(temporadas);
-      sorteio[lado] = { temporada, id: sortear(await buscarTimes(temporada, idioma)).id };
+    setSorteando(true);
+    try {
+      const sorteio = { era: sortear(eras).nome };
+      const temporadasSorteadas = { a: sortear(temporadas), b: sortear(temporadas) };
+      const listas = await Promise.all(["a", "b"].map((lado) => buscarTimes(temporadasSorteadas[lado], idioma)));
+      ["a", "b"].forEach((lado, i) => {
+        sorteio[lado] = { temporada: temporadasSorteadas[lado], id: sortear(listas[i]).id };
+      });
+      setEscolha((e) => ({ ...e, ...sorteio }));
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setSorteando(false);
     }
-    setEscolha((e) => ({ ...e, ...sorteio }));
   }
 
   if (erro || !temporadas.length) {
@@ -104,6 +119,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
       time={time}
       aoTrocarTemporada={(t) => trocarTemporada(lado, t)}
       aoTrocarTime={(id) => setEscolha((e) => ({ ...e, [lado]: { ...e[lado], id } }))}
+      desativado={sorteando}
     />
   ));
 
@@ -170,6 +186,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
                 aria-checked={escolha.era === era.nome}
                 tabIndex={escolha.era === era.nome ? 0 : -1}
                 className="seletor-era era-rotulo"
+                disabled={sorteando}
                 onClick={() => escolherEra(era.nome)}
               >
                 {era.rotulo}
@@ -207,10 +224,10 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
             </div>
           </fieldset>
           <div className="acoes">
-            <button className="botao" onClick={sortearJogo}>
-              {t("jogo_aleatorio")}
+            <button className="botao" onClick={sortearJogo} disabled={sorteando} aria-busy={sorteando}>
+              {t(sorteando ? "sorteando" : "jogo_aleatorio")}
             </button>
-            <button className="botao botao-principal" onClick={aoComecar} disabled={!timeA || !timeB}>
+            <button className="botao botao-principal" onClick={aoComecar} disabled={!timeA || !timeB || sorteando}>
               {t("comecar_serie")}
             </button>
           </div>
