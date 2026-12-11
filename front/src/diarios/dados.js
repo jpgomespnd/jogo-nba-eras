@@ -1,3 +1,5 @@
+import { montarCompanheiros } from "./conectar.js";
+
 // Os desafios e a lista de jogadores vêm de scripts/diarios.py. São carregados só quando alguém abre os diários
 // (o Vite separa cada JSON num arquivo próprio), para não pesar no simulador.
 let pedido = null;
@@ -127,6 +129,20 @@ export function carregarDia(jogo, n) {
 // How Close? (de scripts/diario_alvo.py): todos os dias num arquivo só, e os totais de carreira de cada jogador.
 export const carregarAlvo = () => import("./dados/alvo.json").then((m) => m.default);
 export const carregarTotais = () => import("./dados/totais.json").then((m) => m.default);
+
+// Can You Connect Them? (de scripts/diario_conectar.py): todos os dias num arquivo só, e quem jogou com quem.
+export const carregarConectar = () => import("./dados/conectar.json").then((m) => m.default);
+let companheiros = null;
+
+export function carregarCompanheiros() {
+  companheiros ??= import("./dados/companheiros.json")
+    .then((m) => montarCompanheiros(m.default))
+    .catch((erro) => {
+      companheiros = null;
+      throw erro;
+    });
+  return companheiros;
+}
 
 // Modo ilimitado (de scripts/ilimitado.py): um arquivo por jogo, com tudo o que pode ser sorteado.
 const DO_ILIMITADO = import.meta.glob("./dados/ilimitado/*.json", { import: "default" });

@@ -4,6 +4,7 @@ import { ContextoIdioma, IDIOMAS, useTexto } from "../idioma.js";
 import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
 import { JOGO_ALVO } from "../diarios/alvo.js";
+import { JOGO_CONECTAR } from "../diarios/conectar.js";
 import { JOGO_CONEXOES } from "../diarios/conexoes.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 import { JOGO_RANKING } from "../diarios/ranking.js";
@@ -55,6 +56,7 @@ function Abas() {
     JOGO_ALVO,
     JOGO_RANKING,
     JOGO_CONEXOES,
+    JOGO_CONECTAR,
   ];
   const nosDiarios = jogos.includes(tela.replace("-ilimitado", ""));
   return (

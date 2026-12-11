@@ -4,6 +4,7 @@ import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { registrarSerie } from "./diarios/confronto.js";
 import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
 import { JOGO_ALVO } from "./diarios/alvo.js";
+import { JOGO_CONECTAR } from "./diarios/conectar.js";
 import { JOGO_CONEXOES } from "./diarios/conexoes.js";
 import { JOGOS_DA_QUADRA } from "./diarios/quadra.js";
 import { JOGO_RANKING } from "./diarios/ranking.js";
@@ -12,6 +13,7 @@ import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Carreira from "./telas/Carreira.jsx";
 import IlimitadoAlvo from "./telas/IlimitadoAlvo.jsx";
+import IlimitadoConectar from "./telas/IlimitadoConectar.jsx";
 import IlimitadoConexoes from "./telas/IlimitadoConexoes.jsx";
 import IlimitadoMaiorMenor from "./telas/IlimitadoMaiorMenor.jsx";
 import { IlimitadoCarreira, IlimitadoQuemFez } from "./telas/IlimitadoPalpites.jsx";
@@ -20,6 +22,7 @@ import IlimitadoRanking from "./telas/IlimitadoRanking.jsx";
 import IlimitadoTop100 from "./telas/IlimitadoTop100.jsx";
 import JogoDaQuadra from "./telas/JogoDaQuadra.jsx";
 import JogoDasConexoes from "./telas/JogoDasConexoes.jsx";
+import JogoDeConectar from "./telas/JogoDeConectar.jsx";
 import JogoDoAlvo from "./telas/JogoDoAlvo.jsx";
 import JogoDoRanking from "./telas/JogoDoRanking.jsx";
 import Legal from "./telas/Legal.jsx";
@@ -55,6 +58,7 @@ const DIARIOS = [
   JOGO_ALVO,
   JOGO_RANKING,
   JOGO_CONEXOES,
+  JOGO_CONECTAR,
   ...TELAS_ILIMITADAS,
 ];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
@@ -200,6 +204,10 @@ export default function App() {
     pagina = <IlimitadoMaiorMenor />;
   } else if (tela === "top100-ilimitado") {
     pagina = <IlimitadoTop100 />;
+  } else if (tela === JOGO_CONECTAR) {
+    pagina = <JogoDeConectar />;
+  } else if (tela === `${JOGO_CONECTAR}-ilimitado`) {
+    pagina = <IlimitadoConectar />;
   } else if (tela === JOGO_CONEXOES) {
     pagina = <JogoDasConexoes />;
   } else if (tela === `${JOGO_CONEXOES}-ilimitado`) {

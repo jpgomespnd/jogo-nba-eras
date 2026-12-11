@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { numero } from "../formato.js";
 import { useTexto } from "../idioma.js";
@@ -51,6 +51,8 @@ export default function Alvo({ desafio, totais, jogadores, escolhas, fim, aoEsco
     [jogadores, totais, estatistica],
   );
   const completo = escolhas.length === ESCOLHAS;
+  // Para quem quiser: os números dos escolhidos antes de confirmar.
+  const [verNumeros, setVerNumeros] = useState(false);
   const ver = (id) => numero(totalDe(totais, estatistica, id));
   const nota = fim ? avaliar(totais, desafio, escolhas) : null;
   const veredito = nota && (nota.nota >= NOTA_NA_MOSCA ? "alvo_na_mosca" : nota.acertou ? "quadra_cesta" : "quadra_errou");
@@ -97,6 +99,16 @@ export default function Alvo({ desafio, totais, jogadores, escolhas, fim, aoEsco
           aoEscolher={(id) => aoEscolher([...escolhas, id])}
         />
       )}
+      {!fim && (
+        <button
+          className="botao alvo-ver"
+          aria-pressed={verNumeros}
+          disabled={escolhas.length === 0}
+          onClick={() => setVerNumeros(!verNumeros)}
+        >
+          {t(verNumeros ? "alvo_esconder" : "alvo_ver")}
+        </button>
+      )}
       <ol className="alvo-vagas">
         {Array.from({ length: ESCOLHAS }, (_, i) => {
           const id = escolhas[i];
@@ -105,7 +117,7 @@ export default function Alvo({ desafio, totais, jogadores, escolhas, fim, aoEsco
               key={id ?? `vaga-${i}`}
               n={i + 1}
               jogador={porId.get(id)}
-              valor={fim ? ver(id) : null}
+              valor={id !== undefined && (fim || verNumeros) ? ver(id) : null}
               aoTirar={fim ? undefined : () => aoEscolher(escolhas.filter((x) => x !== id))}
             />
           );

@@ -6,6 +6,7 @@ import { JOGO_CONFRONTO } from "../diarios/confronto.js";
 import Contagem from "../diarios/Contagem.jsx";
 import {
   carregarAlvo,
+  carregarConectar,
   carregarIndice,
   carregarIndiceDaCarreira,
   carregarIndiceDoMaiorMenor,
@@ -14,6 +15,7 @@ import {
   carregarQuemFez,
 } from "../diarios/dados.js";
 import { JOGO_ALVO } from "../diarios/alvo.js";
+import { iconeDe, JOGO_CONECTAR } from "../diarios/conectar.js";
 import { JOGO_CONEXOES } from "../diarios/conexoes.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 import { JOGO_RANKING, TAMANHO } from "../diarios/ranking.js";
@@ -36,6 +38,7 @@ const JOGOS = [
   ...[...JOGOS_DA_QUADRA, JOGO_ALVO].map((jogo) => ({ jogo, texto: jogo, fim: porcentagem })),
   { jogo: JOGO_RANKING, texto: "ranking", fim: quandoTermina((r) => `${r.pontos}/${TAMANHO}`) },
   { jogo: JOGO_CONEXOES, texto: "conexoes", fim: quandoTermina((r) => `${r.achados}/4`) },
+  { jogo: JOGO_CONECTAR, texto: "conectar", fim: quandoTermina((r) => (r.acertou ? iconeDe(r.aMais) : "X")) },
 ];
 
 // O dia #1 de cada jogo: { jogo: data }.
@@ -50,6 +53,7 @@ async function carregarInicios() {
     carregarAlvo(),
     carregarIndice(JOGO_RANKING),
     carregarIndice(JOGO_CONEXOES),
+    carregarConectar(),
   ]);
   return Object.fromEntries(JOGOS.map(({ jogo }, k) => [jogo, inicios[k].inicio]));
 }
