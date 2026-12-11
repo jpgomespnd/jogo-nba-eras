@@ -1,26 +1,30 @@
 import { useEffect, useRef, useState } from "react";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
-import { numero } from "../formato.js";
 import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, salvarProgresso, useHoje } from "../diarios/base.js";
 import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarIndiceDoMaiorMenor, carregarMaiorMenor } from "../diarios/dados.js";
-import { ACERTOS_PARA_VENCER, JOGO_MAIOR_MENOR as JOGO, VAZIO_MAIOR_MENOR } from "../diarios/maiorMenor.js";
+import {
+  ACERTOS_PARA_VENCER,
+  JOGO_MAIOR_MENOR as JOGO,
+  mostrar,
+  PAUSA_ENTRE_RODADAS,
+  VAZIO_MAIOR_MENOR,
+} from "../diarios/maiorMenor.js";
 import Numeros from "../diarios/Numeros.jsx";
+import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
 import "../diarios/diarios.css";
 
 const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:maior-menor:regras";
-// Depois do palpite, quanto tempo o número fica revelado antes de a próxima rodada entrar sozinha.
-const PAUSA_ENTRE_RODADAS = 1800;
 const DURACAO_DA_CONTAGEM = 700;
 
 const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // O número revelado sobe de 0 até o valor (como um placar), a não ser para quem prefere menos movimento.
-function Contando({ alvo, formatar }) {
+export function Contando({ alvo, formatar }) {
   const [atual, setAtual] = useState(() => (semMovimento() ? alvo : 0));
   const quadro = useRef(null);
   useEffect(() => {
@@ -61,16 +65,9 @@ function marcarRegrasVistas() {
   }
 }
 
-// Como cada estatística aparece: totais inteiros, médias com 1 casa, percentuais com "%".
-function mostrar(estatistica, valor) {
-  if (estatistica.endsWith("_pct")) return `${numero(valor, 1)}%`;
-  if (estatistica.endsWith("_pj")) return numero(valor, 1);
-  return numero(valor);
-}
-
 const quadrados = (respostas) => respostas.map((ok) => (ok ? "🟩" : "🟥")).join("");
 
-function Cartao({ jogador, rotulo, valor, estado }) {
+export function Cartao({ jogador, rotulo, valor, estado }) {
   const [nome, ...resto] = jogador.nome.split(" ");
   return (
     <article className={`mm-cartao ${estado ?? ""}`}>
@@ -288,9 +285,12 @@ export default function MaiorMenor() {
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>
             <h1 className="chamada-titulo diario-titulo">{t("mm_titulo")}</h1>
           </div>
-          <button className="botao botao-discreto" onClick={() => setRegras(true)}>
-            {t("como_jogar")}
-          </button>
+          <div className="diario-cabeca-botoes">
+            <BotaoIlimitado jogo="maior-menor" />
+            <button className="botao botao-discreto" onClick={() => setRegras(true)}>
+              {t("como_jogar")}
+            </button>
+          </div>
         </header>
         {corpo}
       </main>

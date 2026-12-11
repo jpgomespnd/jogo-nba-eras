@@ -1221,3 +1221,56 @@
 .confronto-mvp-lista li {
   min-width: 0;
 }
+
+/* Modo ilimitado */
+.diario-cabeca-botoes,
+.jogo-diario-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diario-cabeca-botoes {
+  justify-content: flex-end;
+}
+
+.ilimitado-placar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  text-align: center;
+}
+
+.ilimitado-placar div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.ilimitado-placar dd {
+  margin: 0;
+  font-size: calc(1.5rem * var(--numero-escala));
+  line-height: 1.1;
+}
+
+.ilimitado-placar dt {
+  color: var(--texto-suave);
+  font-size: 0.8em;
+}
+
+.ilimitado-pular {
+  margin-top: 10px;
+}
+
+@media (max-width: 520px) {
+  .diario-cabeca:has(.diario-cabeca-botoes) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .diario-cabeca-botoes {
+    justify-content: flex-start;
+  }
+}

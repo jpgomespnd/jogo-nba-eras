@@ -8,7 +8,9 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarQuemFez } from "../diarios/dados.js";
+import { dataPorExtenso, textosDasPistas } from "../diarios/quemFez.jsx";
 import Numeros from "../diarios/Numeros.jsx";
+import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
 import "../diarios/diarios.css";
 
@@ -20,12 +22,6 @@ const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:quem-fez:regras";
 const PRINCIPAIS = ["pts", "reb", "ast", "stl", "blk"];
 const valor = (n) => (n === null || n === undefined ? "—" : numero(n));
 const tentativas = (feitos, tentados) => (feitos === null || tentados === null ? "—" : `${feitos}/${tentados}`);
-
-function dataPorExtenso(iso, idioma) {
-  return new Intl.DateTimeFormat(idioma === "pt" ? "pt-BR" : "en-US", { dateStyle: "long", timeZone: "UTC" }).format(
-    new Date(`${iso}T12:00:00Z`),
-  );
-}
 
 function jaViuAsRegras() {
   try {
@@ -43,7 +39,7 @@ function marcarRegrasVistas() {
   }
 }
 
-function Linha({ linha }) {
+export function Linha({ linha }) {
   const t = useTexto();
   return (
     <section className="painel diario-linha" aria-labelledby="titulo-linha">
@@ -80,29 +76,7 @@ function Linha({ linha }) {
   );
 }
 
-// As seis pistas, na ordem em que abrem: a temporada já vem aberta e cada erro abre a próxima.
-function textosDasPistas(p, t) {
-  const [nosso, deles] = p.placar;
-  const time = <span translate="no">{p.time.nome}</span>;
-  const rival = <span translate="no">{p.rival.nome}</span>;
-  return [
-    t(p.playoffs ? "pista_temporada_playoffs" : "pista_temporada_regular", { temporada: p.temporada }),
-    t(p.venceu ? "pista_venceu" : "pista_perdeu", { nosso, deles }),
-    t(p.em_casa ? "pista_rival_casa" : "pista_rival_fora", { rival }),
-    t("pista_time", { time }),
-    p.medias
-      ? t("pista_medias", {
-          pts: numero(p.medias.pts, 1),
-          reb: numero(p.medias.reb, 1),
-          ast: numero(p.medias.ast, 1),
-          jogos: p.medias.jogos,
-        })
-      : t("pista_sem_medias"),
-    t("pista_iniciais", { iniciais: <span translate="no">{p.iniciais}</span> }),
-  ].map((texto, i) => ({ texto, titulo: t(`pista_titulo_${i + 1}`) }));
-}
-
-function Pistas({ pistas, abertas }) {
+export function Pistas({ pistas, abertas }) {
   const t = useTexto();
   return (
     <section className="painel" aria-labelledby="titulo-pistas">
@@ -128,7 +102,7 @@ function Pistas({ pistas, abertas }) {
   );
 }
 
-function Palpites({ palpites, resposta, nomes }) {
+export function Palpites({ palpites, resposta, nomes }) {
   const t = useTexto();
   if (!palpites.length) return null;
   return (
@@ -255,9 +229,12 @@ export default function QuemFez() {
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n, 1) })}</p>
             <h1 className="chamada-titulo diario-titulo">{t("quem_fez_titulo")}</h1>
           </div>
-          <button className="botao botao-discreto" onClick={() => setRegras(true)}>
-            {t("como_jogar")}
-          </button>
+          <div className="diario-cabeca-botoes">
+            <BotaoIlimitado jogo="quem-fez" />
+            <button className="botao botao-discreto" onClick={() => setRegras(true)}>
+              {t("como_jogar")}
+            </button>
+          </div>
         </header>
 
         {!desafio ? (

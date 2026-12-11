@@ -3,6 +3,7 @@ import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, quadradinhos, useHoje } from "../diarios/base.js";
 import { JOGO_CONFRONTO } from "../diarios/confronto.js";
+import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import {
   carregarIndiceDaCarreira,
@@ -34,11 +35,14 @@ function Cartao({ jogo, inicio, hoje, titulo, resumo, situacao }) {
         {situacao(resultado)}
         {sequencia > 0 && <span className="jogo-diario-sequencia">{t("diario_sequencia_curta", { n: sequencia })}</span>}
       </p>
-      <button className="botao botao-principal" onClick={() => irPara(jogo)}>
-        {resultado?.terminou && (jogo !== JOGO_CONFRONTO || resultado.resultado)
-          ? t("diario_ver_resultado")
-          : t("diario_jogar")}
-      </button>
+      <div className="jogo-diario-botoes">
+        <button className="botao botao-principal" onClick={() => irPara(jogo)}>
+          {resultado?.terminou && (jogo !== JOGO_CONFRONTO || resultado.resultado)
+            ? t("diario_ver_resultado")
+            : t("diario_jogar")}
+        </button>
+        {jogo !== JOGO_CONFRONTO && <BotaoIlimitado jogo={jogo} />}
+      </div>
     </li>
   );
 }

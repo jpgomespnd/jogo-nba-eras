@@ -111,3 +111,8 @@ export function carregarMaiorMenor(n) {
   const carregar = DIAS_DO_MAIOR_MENOR[`./dados/maior-menor/${String(n).padStart(4, "0")}.json`];
   return carregar ? carregar() : Promise.resolve(null);
 }
+
+// Modo ilimitado (de scripts/ilimitado.py): um arquivo por jogo, com tudo o que pode ser sorteado.
+const DO_ILIMITADO = import.meta.glob("./dados/ilimitado/*.json", { import: "default" });
+
+export const carregarIlimitado = (jogo) => DO_ILIMITADO[`./dados/ilimitado/${jogo}.json`]();

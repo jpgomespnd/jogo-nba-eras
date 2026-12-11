@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { registrarSerie } from "./diarios/confronto.js";
+import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
 import { carregarIndiceDoConfronto } from "./diarios/dados.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Carreira from "./telas/Carreira.jsx";
+import IlimitadoMaiorMenor from "./telas/IlimitadoMaiorMenor.jsx";
+import { IlimitadoCarreira, IlimitadoQuemFez } from "./telas/IlimitadoPalpites.jsx";
+import IlimitadoTop100 from "./telas/IlimitadoTop100.jsx";
 import Legal from "./telas/Legal.jsx";
 import MaiorMenor from "./telas/MaiorMenor.jsx";
 import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
@@ -28,7 +32,7 @@ const ESCOLHA_INICIAL = {
 // Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
 const LINK = serieDoLink();
 // O resultado de um jogo diário compartilhado traz ?diario=quem-fez: quem abre cai direto no jogo de hoje.
-const DIARIOS = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor"];
+const DIARIOS = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor", ...TELAS_ILIMITADAS];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
 // ?pagina=termos ou ?pagina=privacidade abre direto a página legal.
 const PAGINAS_LEGAIS = ["termos", "privacidade"];
@@ -164,6 +168,14 @@ export default function App() {
     pagina = <Carreira />;
   } else if (tela === "top100") {
     pagina = <Top100 />;
+  } else if (tela === "quem-fez-ilimitado") {
+    pagina = <IlimitadoQuemFez />;
+  } else if (tela === "carreira-ilimitado") {
+    pagina = <IlimitadoCarreira />;
+  } else if (tela === "maior-menor-ilimitado") {
+    pagina = <IlimitadoMaiorMenor />;
+  } else if (tela === "top100-ilimitado") {
+    pagina = <IlimitadoTop100 />;
   } else if (tela === "serie") {
     pagina = (
       <Serie

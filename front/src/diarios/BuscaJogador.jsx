@@ -27,7 +27,9 @@ export default function BuscaJogador({ jogadores, aoEscolher, ignorar = [], desa
     const ultima = palavras.at(-1);
     const nota = (nome) => {
       const partes = nome.split(" ");
-      if (nome === busca || partes.includes(ultima)) return 0;
+      // Todas as palavras inteiras no nome: "ray allen" mostra Ray Allen antes de Grayson Allen.
+      if (palavras.every((p) => partes.includes(p))) return -1;
+      if (partes.includes(ultima)) return 0;
       return partes.some((p) => p.startsWith(ultima)) ? 1 : 2;
     };
     achados.sort(([a], [b]) => nota(a) - nota(b) || a.localeCompare(b));

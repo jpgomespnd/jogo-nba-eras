@@ -7,7 +7,9 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarIndiceDoTop100, carregarJogadores, carregarTop100 } from "../diarios/dados.js";
+import { tituloDaLista } from "../diarios/tituloDaLista.jsx";
 import Numeros from "../diarios/Numeros.jsx";
+import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
 import { ERROS, JOGO_TOP100 as JOGO, TAMANHOS, VAZIO_TOP100, pontuar, tamanhoDoDia } from "../diarios/top100.js";
 import "../diarios/diarios.css";
@@ -30,25 +32,7 @@ function marcarRegrasVistas() {
   }
 }
 
-// Título e subtítulo da lista do dia, montados nos dois idiomas a partir do tipo de lista.
-function tituloDaLista(dia, t) {
-  const estat = t(`top100_estat_${dia.estatistica}`);
-  if (dia.tipo === "carreira") {
-    return {
-      titulo: t(dia.fase === "playoffs" ? "top100_carreira_playoffs" : "top100_carreira", { estat }),
-      sub: dia.desde ? t("top100_desde_registro", { desde: dia.desde }) : t("top100_sub_carreira"),
-    };
-  }
-  if (dia.tipo === "franquia") {
-    return {
-      titulo: t("top100_franquia", { estat, time: <span translate="no">{dia.time.nome}</span> }),
-      sub: t("top100_sub_franquia", { desde: dia.desde ?? "1970-71" }),
-    };
-  }
-  return { titulo: t("top100_temporada", { estat, temporada: dia.temporada }), sub: t("top100_sub_temporada") };
-}
-
-function Grade({ dia, lista, acertos, terminou }) {
+export function Grade({ dia, lista, acertos, terminou }) {
   const t = useTexto();
   const achados = new Set(acertos);
   const sigla = t(`top100_sigla_${dia.estatistica}`);
@@ -66,7 +50,7 @@ function Grade({ dia, lista, acertos, terminou }) {
                   {nome}
                 </span>
                 <span className="top100-valor placar-numero">
-                  {numero(valor)} <small>{sigla}</small>
+                  {numero(valor, dia.tipo === "media" ? 1 : 0)} <small>{sigla}</small>
                 </span>
               </>
             ) : (
@@ -79,7 +63,7 @@ function Grade({ dia, lista, acertos, terminou }) {
   );
 }
 
-function Placar({ acertos, total, erros, pontos }) {
+export function Placar({ acertos, total, erros, pontos }) {
   const t = useTexto();
   return (
     <dl className="top100-placar">
@@ -332,9 +316,12 @@ export default function Top100() {
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>
             <h1 className="chamada-titulo diario-titulo">{t("top100_titulo")}</h1>
           </div>
-          <button className="botao botao-discreto" onClick={() => setRegras(true)}>
-            {t("como_jogar")}
-          </button>
+          <div className="diario-cabeca-botoes">
+            <BotaoIlimitado jogo="top100" />
+            <button className="botao botao-discreto" onClick={() => setRegras(true)}>
+              {t("como_jogar")}
+            </button>
+          </div>
         </header>
         {corpo}
       </main>

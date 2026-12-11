@@ -8,7 +8,9 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarCarreira, carregarIndiceDaCarreira, carregarJogadores } from "../diarios/dados.js";
+import { textosDasPistas } from "../diarios/carreira.jsx";
 import Numeros from "../diarios/Numeros.jsx";
+import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
 import "../diarios/diarios.css";
 
@@ -16,7 +18,6 @@ const JOGO = "carreira";
 const PALPITES = 6;
 const CHAVE_REGRAS_VISTAS = "jogo-nba-eras:diario:carreira:regras";
 const VAZIO = { palpites: [], acertou: false, terminou: false };
-const PREMIOS = ["mvp", "mvp_finais", "titulos", "all_star", "all_nba", "dpoy", "calouro", "sexto_homem", "evolucao"];
 
 function jaViuAsRegras() {
   try {
@@ -36,7 +37,7 @@ function marcarRegrasVistas() {
 
 const media = (v) => (v === null || v === undefined ? "—" : numero(v, 1));
 
-function Tabela({ linhas }) {
+export function Tabela({ linhas }) {
   const t = useTexto();
   const colunas = ["temporada", "idade", "time", "jogos", "min", "pts", "reb", "ast"];
   return (
@@ -75,33 +76,7 @@ function Tabela({ linhas }) {
   );
 }
 
-const traduzirPosicao = (posicao, t) =>
-  posicao
-    .split("-")
-    .map((p) => t(`posicao_${p.toLowerCase()}`))
-    .join(" / ");
-
-function textosDasPistas(p, t) {
-  const premios = PREMIOS.filter((k) => p.premios[k]).map((k) => t(`premio_${k}`, { n: p.premios[k] }));
-  const origem = [p.escola && t("carreira_escola", { escola: p.escola }), p.pais && t("carreira_pais", { pais: p.pais })]
-    .filter(Boolean)
-    .join(" · ");
-  return [
-    p.posicao ? traduzirPosicao(p.posicao, t) : t("carreira_sem_dado"),
-    p.draft
-      ? p.draft.escolha
-        ? t("carreira_draft", { ano: p.draft.ano, escolha: p.draft.escolha, rodada: p.draft.rodada })
-        : t("carreira_draft_ano", { ano: p.draft.ano })
-      : t("carreira_sem_draft"),
-    origem || t("carreira_sem_dado"),
-    premios.length ? premios.join(" · ") : t("carreira_sem_premios"),
-    <span key="i" translate="no">
-      {p.iniciais}
-    </span>,
-  ].map((texto, i) => ({ texto, titulo: t(`carreira_pista_${i + 1}`) }));
-}
-
-function Pistas({ pistas, abertas }) {
+export function Pistas({ pistas, abertas }) {
   const t = useTexto();
   return (
     <section className="painel" aria-labelledby="titulo-pistas">
@@ -120,7 +95,7 @@ function Pistas({ pistas, abertas }) {
   );
 }
 
-function Palpites({ palpites, resposta, nomes }) {
+export function Palpites({ palpites, resposta, nomes }) {
   const t = useTexto();
   if (!palpites.length) return null;
   return (
@@ -274,9 +249,12 @@ export default function Carreira() {
             <p className="diario-kicker">{t("diario_numero", { n: Math.max(n ?? 1, 1) })}</p>
             <h1 className="chamada-titulo diario-titulo">{t("carreira_titulo")}</h1>
           </div>
-          <button className="botao botao-discreto" onClick={() => setRegras(true)}>
-            {t("como_jogar")}
-          </button>
+          <div className="diario-cabeca-botoes">
+            <BotaoIlimitado jogo="carreira" />
+            <button className="botao botao-discreto" onClick={() => setRegras(true)}>
+              {t("como_jogar")}
+            </button>
+          </div>
         </header>
         {corpo}
       </main>
