@@ -2,14 +2,15 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
 // Cabeçalhos de segurança do site publicado, no formato _headers do Cloudflare Pages. A política de conteúdo só
-// deixa o navegador falar com o próprio site, com as fontes do Google e com a API de VITE_API_URL.
+// deixa o navegador falar com o próprio site, com as fontes do Google, com a API de VITE_API_URL e buscar as
+// fotos livres dos jogadores no Wikimedia (src/diarios/dados/fotos.json usa thumb. e upload.wikimedia.org).
 function cabecalhosDoSite(urlDaApi) {
   const politica = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
-    "img-src 'self' data:",
+    "img-src 'self' data: https://thumb.wikimedia.org https://upload.wikimedia.org",
     `connect-src 'self' ${urlDaApi ? new URL(urlDaApi).origin : "http://localhost:8000"}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
