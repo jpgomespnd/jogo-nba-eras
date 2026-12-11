@@ -3,13 +3,16 @@ import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js"
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { registrarSerie } from "./diarios/confronto.js";
 import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
+import { JOGOS_DA_QUADRA } from "./diarios/quadra.js";
 import { carregarIndiceDoConfronto } from "./diarios/dados.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Carreira from "./telas/Carreira.jsx";
 import IlimitadoMaiorMenor from "./telas/IlimitadoMaiorMenor.jsx";
 import { IlimitadoCarreira, IlimitadoQuemFez } from "./telas/IlimitadoPalpites.jsx";
+import IlimitadoQuadra from "./telas/IlimitadoQuadra.jsx";
 import IlimitadoTop100 from "./telas/IlimitadoTop100.jsx";
+import JogoDaQuadra from "./telas/JogoDaQuadra.jsx";
 import Legal from "./telas/Legal.jsx";
 import MaiorMenor from "./telas/MaiorMenor.jsx";
 import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
@@ -32,7 +35,7 @@ const ESCOLHA_INICIAL = {
 // Quem abre um link compartilhado cai direto na mesma série (mesmos times, era, mando e semente).
 const LINK = serieDoLink();
 // O resultado de um jogo diário compartilhado traz ?diario=quem-fez: quem abre cai direto no jogo de hoje.
-const DIARIOS = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor", ...TELAS_ILIMITADAS];
+const DIARIOS = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor", ...JOGOS_DA_QUADRA, ...TELAS_ILIMITADAS];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
 // ?pagina=termos ou ?pagina=privacidade abre direto a página legal.
 const PAGINAS_LEGAIS = ["termos", "privacidade"];
@@ -176,6 +179,10 @@ export default function App() {
     pagina = <IlimitadoMaiorMenor />;
   } else if (tela === "top100-ilimitado") {
     pagina = <IlimitadoTop100 />;
+  } else if (JOGOS_DA_QUADRA.includes(tela)) {
+    pagina = <JogoDaQuadra key={tela} jogo={tela} />;
+  } else if (JOGOS_DA_QUADRA.includes(tela.replace("-ilimitado", ""))) {
+    pagina = <IlimitadoQuadra key={tela} jogo={tela.replace("-ilimitado", "")} />;
   } else if (tela === "serie") {
     pagina = (
       <Serie

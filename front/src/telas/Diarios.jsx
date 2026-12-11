@@ -7,11 +7,13 @@ import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import {
   carregarIndiceDaCarreira,
+  carregarIndiceDaQuadra,
   carregarIndiceDoMaiorMenor,
   carregarIndiceDoConfronto,
   carregarIndiceDoTop100,
   carregarQuemFez,
 } from "../diarios/dados.js";
+import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 import { JOGO_TOP100 } from "../diarios/top100.js";
 import { ContextoNavegar } from "../navegacao.js";
 import { JOGO as QUEM_FEZ, PALPITES } from "./QuemFez.jsx";
@@ -62,9 +64,10 @@ export default function Diarios() {
       carregarIndiceDoTop100(),
       carregarIndiceDaCarreira(),
       carregarIndiceDoMaiorMenor(),
+      ...JOGOS_DA_QUADRA.map(carregarIndiceDaQuadra),
     ])
-      .then(([quemFez, confronto, top100, carreira, maiorMenor]) =>
-        setDados({ quemFez, confronto, top100, carreira, maiorMenor }),
+      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar]) =>
+        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar }),
       )
       .catch((e) => setErro(e.message));
   }, [tentativa]);
@@ -165,6 +168,23 @@ export default function Diarios() {
                   )
                 }
               />
+              {JOGOS_DA_QUADRA.map((jogo) => (
+                <Cartao
+                  key={jogo}
+                  jogo={jogo}
+                  inicio={dados[jogo].inicio}
+                  hoje={hoje}
+                  titulo={t(`${jogo}_titulo`)}
+                  resumo={t(`${jogo}_resumo`)}
+                  situacao={(r) =>
+                    r?.terminou
+                      ? `${r.nota}%`
+                      : r?.escolhas.length
+                        ? t("quadra_em_andamento", { n: r.escolhas.length })
+                        : t("diario_nao_jogou")
+                  }
+                />
+              ))}
             </ul>
             <Contagem />
           </>

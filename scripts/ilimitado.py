@@ -1,7 +1,7 @@
 """Gera os dados do modo ilimitado dos jogos, em front/src/diarios/dados/ilimitado/. O sorteio é feito no navegador.
 
 - "Whose Career?" e "Quem fez essa linha?": os desafios que não estão nos jogos diários já gerados.
-- Higher or Lower: todos os jogadores com carreira coletada e os números de cada um (nenhum par vem pronto).
+- Higher or Lower, Which Way? e Can You Nail It?: todos os jogadores com carreira coletada e os números de cada um (nada vem pronto).
 - Top 100: listas da liga de 2000-01 em diante, fora as que já estão nos diários.
 
 Uso: python scripts/ilimitado.py
@@ -16,6 +16,7 @@ import pandas as pd
 from banco import conectar_leitura
 from diario_carreira import PASTA_CARREIRA, PASTA_CARREIRAS, desafio as desafio_de_carreira, elegivel
 from diario_maior_menor import numeros, perfil_curto
+from diario_quadra import geracao
 from diario_top100 import PASTA_TOP100, chave, top
 from diarios import ARQUIVO_QUEM_FEZ, PASTA_DADOS, carregar, desafio as desafio_de_linha, gravar, medias_da_temporada
 
@@ -69,7 +70,14 @@ def linhas_livres(atuacoes, usados, rng, total=LINHAS, por_jogador=LINHAS_POR_JO
 
 
 def jogadores_do_maior_menor(candidatos):
-    return [{**perfil_curto(i, d), "numeros": numeros(d)} for i, d in sorted(candidatos.items()) if d["temporadas"]]
+    """Com a geração de quem também pode sair nos jogos da quadra (os jogadores mais conhecidos)."""
+    jogadores = []
+    for i, d in sorted(candidatos.items()):
+        if d["temporadas"]:
+            da_quadra = geracao(d) if elegivel(d) else None
+            jogadores.append({**perfil_curto(i, d), "numeros": numeros(d),
+                              **({} if da_quadra is None else {"geracao": da_quadra})})
+    return jogadores
 
 
 def top_de_medias(tabela, estat):

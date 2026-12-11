@@ -1274,3 +1274,224 @@
     justify-content: flex-start;
   }
 }
+
+/* A quadra: "Which Way?" e "Can You Nail It?" */
+.quadra-painel {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+}
+
+.quadra-estatistica {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.quadra-painel .botao {
+  flex: none;
+}
+
+.quadra-alvo {
+  margin: 2px 0 0;
+  color: var(--texto-suave);
+}
+
+.quadra-alvo strong {
+  color: var(--texto);
+  font-size: calc(1.4rem * var(--numero-escala));
+  line-height: 1.1;
+}
+
+.quadra-linhas {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+}
+
+.quadra-passes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.quadra-passes polyline {
+  fill: none;
+  stroke: var(--destaque);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.quadra-passes .perfeito {
+  stroke: #2fbf71;
+  stroke-dasharray: 2 10;
+}
+
+.quadra-linha {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: 4px 8px;
+}
+
+.quadra-geracao {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.quadra-jogador {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 4px;
+  border: 2px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+  text-align: center;
+}
+
+/* Fora de alcance: apaga o conteúdo, mas não o fundo (a linha do passe passa por baixo). */
+.quadra-jogador.longe > * {
+  opacity: 0.4;
+}
+
+.quadra.fim .quadra-jogador > * {
+  opacity: 1;
+}
+
+.quadra-jogador.livre {
+  border-color: var(--texto-suave);
+}
+
+.quadra-jogador.livre:hover {
+  border-color: var(--destaque);
+}
+
+.quadra-jogador.perfeito {
+  border-color: #2fbf71;
+  border-style: dashed;
+}
+
+.quadra-jogador.escolhido {
+  border-color: var(--destaque);
+  border-style: solid;
+}
+
+.quadra-jogador.escolhido.perfeito {
+  outline: 2px solid #2fbf71;
+  outline-offset: 1px;
+}
+
+.quadra-nome {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.quadra-nome span {
+  min-height: 1.1em;
+  overflow: hidden;
+  color: var(--texto-suave);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quadra-nome strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.quadra-valor {
+  margin: auto 0 0;
+  line-height: 1;
+  font-size: calc(1.15rem * var(--numero-escala));
+}
+
+/* O botão cobre o cartão inteiro; o crédito da foto fica por cima, com área de toque pequena para não roubar o passe. */
+.quadra-botao {
+  position: absolute;
+  inset: -2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.quadra-jogador .foto-credito {
+  z-index: 2;
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  font-size: 0.6rem;
+}
+
+.quadra-jogador .foto-credito::after {
+  inset: 0;
+}
+
+.quadra-cesta {
+  display: block;
+  width: 88px;
+  margin: 8px auto 0;
+  fill: none;
+  stroke: var(--texto-suave);
+  stroke-width: 2;
+}
+
+.quadra-cesta ellipse {
+  stroke: var(--destaque);
+  stroke-width: 4;
+}
+
+.quadra-cesta.caiu path {
+  stroke: #2fbf71;
+}
+
+.quadra-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.quadra-legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  margin-right: 6px;
+  border-top: 4px solid var(--destaque);
+  vertical-align: middle;
+}
+
+.quadra-legenda .perfeito::before {
+  border-top: 4px dotted #2fbf71;
+}
+
+@media (max-width: 520px) {
+  .quadra-linha {
+    gap: 4px;
+  }
+}

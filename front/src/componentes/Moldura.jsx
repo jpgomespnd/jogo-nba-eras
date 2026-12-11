@@ -3,6 +3,7 @@ import { ContextoInicio, ContextoNavegar, ContextoTela } from "../navegacao.js";
 import { ContextoIdioma, IDIOMAS, useTexto } from "../idioma.js";
 import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
+import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 
 // Topo, rodapé e avisos que se repetem nas três telas.
 
@@ -40,9 +41,8 @@ function Abas() {
   const irPara = useContext(ContextoNavegar);
   const tela = useContext(ContextoTela);
   const t = useTexto();
-  const nosDiarios = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor"].includes(
-    tela.replace("-ilimitado", ""),
-  );
+  const jogos = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor", ...JOGOS_DA_QUADRA];
+  const nosDiarios = jogos.includes(tela.replace("-ilimitado", ""));
   return (
     <nav className="abas" aria-label={t("secoes")}>
       <button aria-current={nosDiarios ? undefined : "page"} onClick={() => irPara("escolha")}>
