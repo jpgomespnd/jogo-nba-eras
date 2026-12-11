@@ -7,8 +7,8 @@ import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import {
   carregarAlvo,
+  carregarIndice,
   carregarIndiceDaCarreira,
-  carregarIndiceDaQuadra,
   carregarIndiceDoMaiorMenor,
   carregarIndiceDoConfronto,
   carregarIndiceDoTop100,
@@ -16,6 +16,7 @@ import {
 } from "../diarios/dados.js";
 import { JOGO_ALVO } from "../diarios/alvo.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
+import { JOGO_RANKING, TAMANHO } from "../diarios/ranking.js";
 import { JOGO_TOP100 } from "../diarios/top100.js";
 import { ContextoNavegar } from "../navegacao.js";
 import { JOGO as QUEM_FEZ, PALPITES } from "./QuemFez.jsx";
@@ -66,11 +67,12 @@ export default function Diarios() {
       carregarIndiceDoTop100(),
       carregarIndiceDaCarreira(),
       carregarIndiceDoMaiorMenor(),
-      ...JOGOS_DA_QUADRA.map(carregarIndiceDaQuadra),
+      ...JOGOS_DA_QUADRA.map(carregarIndice),
       carregarAlvo(),
+      carregarIndice(JOGO_RANKING),
     ])
-      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo]) =>
-        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo }),
+      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking]) =>
+        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking }),
       )
       .catch((e) => setErro(e.message));
   }, [tentativa]);
@@ -188,6 +190,20 @@ export default function Diarios() {
                   }
                 />
               ))}
+              <Cartao
+                jogo={JOGO_RANKING}
+                inicio={dados.ranking.inicio}
+                hoje={hoje}
+                titulo={t("ranking_titulo")}
+                resumo={t("ranking_resumo")}
+                situacao={(r) =>
+                  r?.terminou
+                    ? `${r.pontos}/${TAMANHO}`
+                    : r?.lugares.length
+                      ? t("ranking_em_andamento", { n: r.lugares.length })
+                      : t("diario_nao_jogou")
+                }
+              />
             </ul>
             <Contagem />
           </>

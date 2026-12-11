@@ -112,14 +112,15 @@ export function carregarMaiorMenor(n) {
   return carregar ? carregar() : Promise.resolve(null);
 }
 
-// Which Way? e Can You Nail It? (de scripts/diario_quadra.py): um índice e um arquivo por dia em cada jogo.
-const DIAS_DA_QUADRA = import.meta.glob("./dados/{caminho,cravar}/*.json", { import: "default" });
-const INDICES_DA_QUADRA = import.meta.glob("./dados/{caminho,cravar}.json", { import: "default" });
+// Which Way?, Can You Nail It? (de scripts/diario_quadra.py) e Where Does He Rank? (de scripts/diario_ranking.py):
+// um índice e um arquivo por dia em cada jogo.
+const DIAS = import.meta.glob("./dados/{caminho,cravar,ranking}/*.json", { import: "default" });
+const INDICES = import.meta.glob("./dados/{caminho,cravar,ranking}.json", { import: "default" });
 
-export const carregarIndiceDaQuadra = (jogo) => INDICES_DA_QUADRA[`./dados/${jogo}.json`]();
+export const carregarIndice = (jogo) => INDICES[`./dados/${jogo}.json`]();
 
-export function carregarQuadra(jogo, n) {
-  const carregar = DIAS_DA_QUADRA[`./dados/${jogo}/${String(n).padStart(4, "0")}.json`];
+export function carregarDia(jogo, n) {
+  const carregar = DIAS[`./dados/${jogo}/${String(n).padStart(4, "0")}.json`];
   return carregar ? carregar() : Promise.resolve(null);
 }
 

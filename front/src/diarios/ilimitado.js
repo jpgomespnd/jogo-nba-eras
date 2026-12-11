@@ -2,12 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { JOGO_ALVO } from "./alvo.js";
 import { carregarIlimitado, carregarJogadores } from "./dados.js";
 import { JOGOS_DA_QUADRA } from "./quadra.js";
+import { JOGO_RANKING } from "./ranking.js";
 
 // Base do modo ilimitado: o sorteio no navegador e o progresso guardado, separado do progresso dos jogos diários.
 
-export const TELAS_ILIMITADAS = ["quem-fez", "carreira", "maior-menor", "top100", ...JOGOS_DA_QUADRA, JOGO_ALVO].map(
-  (jogo) => `${jogo}-ilimitado`,
-);
+export const TELAS_ILIMITADAS = [
+  "quem-fez",
+  "carreira",
+  "maior-menor",
+  "top100",
+  ...JOGOS_DA_QUADRA,
+  JOGO_ALVO,
+  JOGO_RANKING,
+].map((jogo) => `${jogo}-ilimitado`);
 
 const CHAVE = (jogo) => `jogo-nba-eras:ilimitado:${jogo}`;
 

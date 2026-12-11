@@ -5,6 +5,7 @@ import { registrarSerie } from "./diarios/confronto.js";
 import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
 import { JOGO_ALVO } from "./diarios/alvo.js";
 import { JOGOS_DA_QUADRA } from "./diarios/quadra.js";
+import { JOGO_RANKING } from "./diarios/ranking.js";
 import { carregarIndiceDoConfronto } from "./diarios/dados.js";
 import { temaDaEra, usarIdioma } from "./formato.js";
 import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
@@ -13,9 +14,11 @@ import IlimitadoAlvo from "./telas/IlimitadoAlvo.jsx";
 import IlimitadoMaiorMenor from "./telas/IlimitadoMaiorMenor.jsx";
 import { IlimitadoCarreira, IlimitadoQuemFez } from "./telas/IlimitadoPalpites.jsx";
 import IlimitadoQuadra from "./telas/IlimitadoQuadra.jsx";
+import IlimitadoRanking from "./telas/IlimitadoRanking.jsx";
 import IlimitadoTop100 from "./telas/IlimitadoTop100.jsx";
 import JogoDaQuadra from "./telas/JogoDaQuadra.jsx";
 import JogoDoAlvo from "./telas/JogoDoAlvo.jsx";
+import JogoDoRanking from "./telas/JogoDoRanking.jsx";
 import Legal from "./telas/Legal.jsx";
 import MaiorMenor from "./telas/MaiorMenor.jsx";
 import ConfrontoDoDia from "./telas/ConfrontoDoDia.jsx";
@@ -47,6 +50,7 @@ const DIARIOS = [
   "maior-menor",
   ...JOGOS_DA_QUADRA,
   JOGO_ALVO,
+  JOGO_RANKING,
   ...TELAS_ILIMITADAS,
 ];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
@@ -192,6 +196,10 @@ export default function App() {
     pagina = <IlimitadoMaiorMenor />;
   } else if (tela === "top100-ilimitado") {
     pagina = <IlimitadoTop100 />;
+  } else if (tela === JOGO_RANKING) {
+    pagina = <JogoDoRanking />;
+  } else if (tela === `${JOGO_RANKING}-ilimitado`) {
+    pagina = <IlimitadoRanking />;
   } else if (tela === JOGO_ALVO) {
     pagina = <JogoDoAlvo />;
   } else if (tela === `${JOGO_ALVO}-ilimitado`) {

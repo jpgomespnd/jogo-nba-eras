@@ -5,6 +5,7 @@ import { ContextoVisual, VISUAIS } from "../visual.js";
 import Logo from "./Logo.jsx";
 import { JOGO_ALVO } from "../diarios/alvo.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
+import { JOGO_RANKING } from "../diarios/ranking.js";
 
 // Topo, rodapé e avisos que se repetem nas três telas.
 
@@ -42,7 +43,17 @@ function Abas() {
   const irPara = useContext(ContextoNavegar);
   const tela = useContext(ContextoTela);
   const t = useTexto();
-  const jogos = ["diarios", "quem-fez", "confronto", "top100", "carreira", "maior-menor", ...JOGOS_DA_QUADRA, JOGO_ALVO];
+  const jogos = [
+    "diarios",
+    "quem-fez",
+    "confronto",
+    "top100",
+    "carreira",
+    "maior-menor",
+    ...JOGOS_DA_QUADRA,
+    JOGO_ALVO,
+    JOGO_RANKING,
+  ];
   const nosDiarios = jogos.includes(tela.replace("-ilimitado", ""));
   return (
     <nav className="abas" aria-label={t("secoes")}>
