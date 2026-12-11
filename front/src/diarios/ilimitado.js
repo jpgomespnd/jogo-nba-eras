@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { JOGO_ALVO } from "./alvo.js";
+import { JOGO_CONEXOES } from "./conexoes.js";
 import { carregarIlimitado, carregarJogadores } from "./dados.js";
 import { JOGOS_DA_QUADRA } from "./quadra.js";
 import { JOGO_RANKING } from "./ranking.js";
@@ -14,6 +15,7 @@ export const TELAS_ILIMITADAS = [
   ...JOGOS_DA_QUADRA,
   JOGO_ALVO,
   JOGO_RANKING,
+  JOGO_CONEXOES,
 ].map((jogo) => `${jogo}-ilimitado`);
 
 const CHAVE = (jogo) => `jogo-nba-eras:ilimitado:${jogo}`;

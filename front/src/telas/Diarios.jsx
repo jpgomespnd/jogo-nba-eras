@@ -15,6 +15,7 @@ import {
   carregarQuemFez,
 } from "../diarios/dados.js";
 import { JOGO_ALVO } from "../diarios/alvo.js";
+import { JOGO_CONEXOES } from "../diarios/conexoes.js";
 import { JOGOS_DA_QUADRA } from "../diarios/quadra.js";
 import { JOGO_RANKING, TAMANHO } from "../diarios/ranking.js";
 import { JOGO_TOP100 } from "../diarios/top100.js";
@@ -70,9 +71,10 @@ export default function Diarios() {
       ...JOGOS_DA_QUADRA.map(carregarIndice),
       carregarAlvo(),
       carregarIndice(JOGO_RANKING),
+      carregarIndice(JOGO_CONEXOES),
     ])
-      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking]) =>
-        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking }),
+      .then(([quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking, conexoes]) =>
+        setDados({ quemFez, confronto, top100, carreira, maiorMenor, caminho, cravar, alvo, ranking, conexoes }),
       )
       .catch((e) => setErro(e.message));
   }, [tentativa]);
@@ -201,6 +203,20 @@ export default function Diarios() {
                     ? `${r.pontos}/${TAMANHO}`
                     : r?.lugares.length
                       ? t("ranking_em_andamento", { n: r.lugares.length })
+                      : t("diario_nao_jogou")
+                }
+              />
+              <Cartao
+                jogo={JOGO_CONEXOES}
+                inicio={dados.conexoes.inicio}
+                hoje={hoje}
+                titulo={t("conexoes_titulo")}
+                resumo={t("conexoes_resumo")}
+                situacao={(r) =>
+                  r?.terminou
+                    ? t("conexoes_situacao", { n: r.achados })
+                    : r?.palpites.length
+                      ? t("conexoes_em_andamento", { n: r.achados })
                       : t("diario_nao_jogou")
                 }
               />
