@@ -4,6 +4,24 @@
   box-sizing: border-box;
 }
 
+/* No computador o site inteiro encolhe (--zoom) para caber mais na tela; --letra é o menor tamanho de texto, para as
+   letras pequenas não passarem de 13px para baixo depois de encolhidas. No celular nada muda. */
+:root {
+  --zoom: 1;
+  --letra: 0px;
+}
+
+@media (min-width: 961px) {
+  :root {
+    --zoom: 0.85;
+    --letra: 15.3px;
+  }
+}
+
+#root {
+  zoom: var(--zoom);
+}
+
 html {
   background: var(--fundo);
   color-scheme: var(--esquema);
@@ -15,7 +33,7 @@ body {
   background: var(--fundo) var(--fundo-imagem) no-repeat;
   color: var(--texto);
   font-family: var(--fonte-texto);
-  font-size: var(--texto-tamanho);
+  font-size: max(var(--letra), var(--texto-tamanho));
   line-height: 1.45;
   transition: background-color 250ms ease, color 250ms ease;
 }
@@ -39,7 +57,7 @@ p {
 }
 
 code {
-  font-size: 0.9em;
+  font-size: max(var(--letra), 0.9em);
   overflow-wrap: anywhere;
 }
 
@@ -102,7 +120,7 @@ code {
 
 .rotulo {
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 /* Rótulos e dados pequenos: JetBrains Mono na identidade da marca, a fonte do texto nas eras. */
@@ -140,7 +158,7 @@ code {
 
 /* Moldura */
 .tela {
-  min-height: 100vh;
+  min-height: calc(100vh / var(--zoom));
   display: flex;
   flex-direction: column;
 }
@@ -220,7 +238,7 @@ code {
   border-radius: var(--raio);
   overflow: hidden;
   font-family: var(--fonte-texto);
-  font-size: 0.85rem;
+  font-size: max(var(--letra), 0.85rem);
 }
 
 .seletor-visual button {
@@ -262,7 +280,7 @@ code {
   padding: 14px 40px;
   border-top: 1px solid var(--borda);
   color: var(--texto-suave);
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
 }
 
 .rodape-legal {
@@ -297,7 +315,7 @@ code {
 .legal-data {
   margin-top: 0;
   color: var(--texto);
-  font-size: 0.9rem;
+  font-size: max(var(--letra), 0.9rem);
 }
 
 .legal-secao h2 {
@@ -350,7 +368,7 @@ code {
 
 .aviso-espera {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: max(var(--letra), 0.875rem);
 }
 
 .painel {
@@ -438,7 +456,7 @@ code {
 }
 
 .versus small {
-  font-size: 0.7rem;
+  font-size: max(var(--letra), 0.7rem);
   font-weight: 500;
   font-style: normal;
   letter-spacing: 0.08em;
@@ -467,7 +485,7 @@ code {
   flex-direction: column;
   gap: 4px;
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 select {
@@ -532,7 +550,7 @@ select {
   border: 1px solid var(--cor);
   border-radius: var(--raio);
   background: var(--painel-2);
-  font-size: 0.9em;
+  font-size: max(var(--letra), 0.9em);
 }
 
 [data-era="2020"] .selos li {
@@ -543,7 +561,7 @@ select {
 .aviso-estimado {
   margin: 10px 0 0;
   color: var(--texto-suave);
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
   line-height: 1.35;
 }
 
@@ -554,7 +572,7 @@ select {
   border-radius: var(--raio);
   background: var(--destaque);
   color: var(--sobre-destaque);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -607,7 +625,7 @@ select {
 
 .era-heroi-kicker {
   color: var(--texto-suave);
-  font-size: 0.75rem;
+  font-size: max(var(--letra), 0.75rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -643,7 +661,7 @@ select {
   padding: 3px 10px;
   border: 1.5px solid var(--borda);
   border-radius: var(--raio);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 .era-heroi-chips b {
@@ -853,7 +871,7 @@ button.mini:hover {
 
 .mini-numero {
   color: var(--texto-suave);
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
 }
 
 .mini-placar {
@@ -868,7 +886,7 @@ button.mini:hover {
 
 .mini-vazio .mini-placar {
   color: var(--texto-suave);
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
 }
 
 .mini-ao-vivo {
@@ -877,7 +895,7 @@ button.mini:hover {
 
 .mini-ao-vivo .mini-placar {
   color: var(--alerta);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 .serie-corpo {
@@ -931,7 +949,7 @@ button.mini:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
   border-radius: var(--raio);
 }
 
@@ -951,7 +969,7 @@ button.mini:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
   border-radius: var(--raio);
 }
 
@@ -1449,7 +1467,7 @@ button.mini:hover {
     transform: translate(0, 0) rotate(0);
   }
   to {
-    transform: translate(var(--deriva), 110vh) rotate(calc(var(--giro) * 4));
+    transform: translate(var(--deriva), calc(110vh / var(--zoom))) rotate(calc(var(--giro) * 4));
   }
 }
 
@@ -1501,7 +1519,7 @@ button.mini:hover {
 
 .placar-final {
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
   text-align: center;
   max-width: 10ch;
 }
@@ -1536,7 +1554,7 @@ button.mini:hover {
   width: 64px;
   color: var(--texto-suave);
   font-weight: 600;
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 .lider-a {
@@ -1595,7 +1613,7 @@ button.mini:hover {
 .estilos {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9em;
+  font-size: max(var(--letra), 0.9em);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1643,7 +1661,7 @@ button.mini:hover {
   border: 1px solid var(--alerta);
   color: var(--alerta);
   border-radius: var(--raio);
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
 }
 
 /* Final narrado */
@@ -1652,7 +1670,7 @@ button.mini:hover {
   flex-direction: column;
   align-items: center;
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 .relogio .placar-numero {
@@ -1774,7 +1792,7 @@ button.mini:hover {
 
 .cartao-resultado-rotulo,
 .cartao-resultado-assinatura {
-  font-size: 0.75rem;
+  font-size: max(var(--letra), 0.75rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1943,7 +1961,7 @@ button.mini:hover {
 }
 
 .barra-valor {
-  font-size: 0.8em;
+  font-size: max(var(--letra), 0.8em);
   color: var(--texto-suave);
 }
 
@@ -1975,7 +1993,7 @@ button.mini:hover {
 .legenda {
   margin-top: 44px;
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2004,7 +2022,7 @@ button.mini:hover {
 
 .comparacao > span {
   color: var(--texto-suave);
-  font-size: 0.85em;
+  font-size: max(var(--letra), 0.85em);
 }
 
 .comparacao > .lado-a,
@@ -2024,7 +2042,7 @@ button.mini:hover {
 .nota {
   margin-top: 16px;
   color: var(--texto-suave);
-  font-size: 0.9em;
+  font-size: max(var(--letra), 0.9em);
 }
 
 .tabela-rolavel {
@@ -2097,7 +2115,7 @@ button.mini:hover {
   .controles .botao {
     min-height: 40px;
     padding: 6px 8px;
-    font-size: 0.8rem;
+    font-size: max(var(--letra), 0.8rem);
   }
 
   .controles .botao-principal {
@@ -2129,7 +2147,7 @@ button.mini:hover {
 
   .mini-placar {
     white-space: normal;
-    font-size: 0.9em;
+    font-size: max(var(--letra), 0.9em);
   }
 
   .estilos th,
@@ -2186,14 +2204,14 @@ button.mini:hover {
   .topo .seletor-visual button {
     min-height: 32px;
     padding: 4px 8px;
-    font-size: 0.75rem;
+    font-size: max(var(--letra), 0.75rem);
   }
 
   .topo-info {
     order: 3;
     flex: 1 1 55%;
     min-width: 0;
-    font-size: 0.8rem;
+    font-size: max(var(--letra), 0.8rem);
   }
 
   .topo > .botao,
@@ -2205,7 +2223,7 @@ button.mini:hover {
     order: 4;
     min-height: 32px;
     padding: 4px 10px;
-    font-size: 0.8rem;
+    font-size: max(var(--letra), 0.8rem);
   }
 
   /* Os 7 jogos numa fileira só, rolando para o lado. */
@@ -2224,7 +2242,7 @@ button.mini:hover {
   .mini-placar,
   .mini-vazio .mini-placar {
     white-space: nowrap;
-    font-size: 0.8em;
+    font-size: max(var(--letra), 0.8em);
   }
 
   /* Líderes: nome e número na mesma linha; nome comprido termina em reticências. */
@@ -2238,7 +2256,7 @@ button.mini:hover {
 
   .lideres td {
     white-space: nowrap;
-    font-size: 0.85em;
+    font-size: max(var(--letra), 0.85em);
   }
 
   .lideres td > [translate="no"] {
@@ -2260,5 +2278,169 @@ button.mini:hover {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Computador: a tela de escolha inteira cabe na janela, sem rolar. O que é grande encolhe com a altura da janela
+   (svh). */
+@media (min-width: 961px) {
+  .topo {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .rodape {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 2px;
+    font-size: var(--letra);
+  }
+
+  .rodape-legal {
+    width: auto;
+  }
+
+  .escolha {
+    --alto: calc(1svh / var(--zoom));
+    --vao: clamp(8px, calc(var(--alto) * 3.4 - 18px), 32px);
+    --miudo: max(var(--letra), 0.85em);
+    font-size: clamp(var(--letra), var(--texto-tamanho), 17px);
+    padding-top: var(--vao);
+    padding-bottom: var(--vao);
+    gap: var(--vao);
+    line-height: 1.3;
+  }
+
+  .escolha .era-heroi {
+    gap: clamp(4px, calc(var(--alto) * 0.8), 12px);
+  }
+
+  .escolha .era-heroi .chamada-titulo {
+    font-size: clamp(1.35rem, calc(var(--alto) * 3.4), 2rem);
+  }
+
+  .escolha .era-heroi-kicker {
+    font-size: var(--letra);
+    line-height: 1.1;
+  }
+
+  .escolha .era-heroi-nome {
+    font-size: calc(clamp(4rem, calc(var(--alto) * 24 - 84px), 10rem) * var(--numero-escala));
+  }
+
+  .escolha .era-heroi-descricao {
+    max-width: 92ch;
+  }
+
+  .escolha .era-heroi-chips li {
+    padding: 1px 10px;
+    font-size: var(--miudo);
+  }
+
+  .escolha .seletor-eras {
+    width: min(100%, 860px);
+    margin-top: 0;
+  }
+
+  .escolha .seletor-era {
+    padding: 6px 4px 12px;
+    font-size: clamp(1.1rem, calc(var(--alto) * 3.2), 1.9rem);
+    white-space: nowrap;
+  }
+
+  .escolha .versus {
+    font-size: 2rem;
+  }
+
+  .escolha .versus small {
+    font-size: var(--letra);
+  }
+
+  /* O cartão em duas colunas: o estilo do time à esquerda, os cestinhas à direita. */
+  .escolha .carta-time {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: clamp(6px, calc(var(--alto) * 1.1), 14px) 20px;
+    padding: clamp(10px, calc(var(--alto) * 1.8), 22px) 20px;
+  }
+
+  .escolha :is(.carta-controles, .carta-cabeca, .carta-vazia) {
+    grid-column: 1 / -1;
+  }
+
+  .escolha .carta-controles label {
+    font-size: var(--miudo);
+  }
+
+  .escolha :is(select, .mando-opcao, .acoes .botao) {
+    min-height: 38px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .escolha .sigla {
+    width: 52px;
+    height: 52px;
+    font-size: 1.15rem;
+  }
+
+  .escolha .carta-nome {
+    font-size: clamp(1.25rem, calc(var(--alto) * 3), 1.8rem);
+    line-height: 1.1;
+  }
+
+  .escolha .selo-campeao {
+    margin-top: 2px;
+    padding: 0 8px;
+    font-size: var(--letra);
+  }
+
+  .escolha .selos {
+    grid-column: 1;
+    grid-row: 3 / span 2;
+    align-content: flex-start;
+    gap: 6px;
+  }
+
+  .escolha .selos li {
+    padding: 1px 10px;
+    font-size: var(--miudo);
+  }
+
+  .escolha .carta-time .rotulo {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+    font-size: var(--miudo);
+  }
+
+  .escolha .cestinhas {
+    grid-column: 2;
+    grid-row: 4;
+    gap: 0;
+  }
+
+  .escolha .cestinhas li {
+    padding: 2px 0;
+  }
+
+  .escolha .aviso-estimado {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    margin: 0;
+    font-size: var(--letra);
+  }
+
+  .escolha .rodape-escolha {
+    align-items: center;
+    gap: 12px 24px;
+  }
+
+  /* float tira o título da borda do fieldset e o põe na linha das opções. */
+  .escolha .mando legend {
+    float: left;
+    margin: 0 14px 0 0;
+    line-height: 38px;
   }
 }
