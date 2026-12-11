@@ -714,34 +714,47 @@
   }
 }
 
-/* Identidade da marca: um degradê laranja logo abaixo do topo, atrás do herói da era, que some antes das
-   cartas dos times. O topo continua liso (osso ou preto) para a logo manter as cores dela.
-   O degradê ocupa a largura toda da janela, mesmo com o conteúdo centralizado. */
+/* Identidade da marca: um degradê laranja logo abaixo do topo, em todas as telas, que some antes do meio da
+   página. O topo continua liso (osso ou preto) para a logo manter as cores dela.
+   O degradê nasce do topo (top: 100%), então acompanha a altura dele quando quebra em duas linhas no celular. */
 :is([data-era="claro"], [data-era="escuro"]) {
   & .tela {
+    isolation: isolate;
     overflow-x: clip;
   }
 
-  & .era-heroi {
+  & .topo {
     position: relative;
-    isolation: isolate;
   }
 
-  & .era-heroi::before {
+  & .topo::after {
     content: "";
     position: absolute;
     z-index: -1;
-    top: -32px;
-    left: 50%;
-    width: 100vw;
-    height: calc(100% + 32px + 140px);
-    transform: translateX(-50%);
-    background: var(--degrade-heroi);
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 600px;
+    background: var(--degrade);
     pointer-events: none;
   }
 
-  & :is(.era-heroi-kicker, .era-heroi-descricao) {
+  /* Texto solto em cima do degradê: o cinza apagaria no laranja. Dentro dos painéis ele volta a ser cinza. */
+  & .conteudo {
+    --texto-suave: var(--sobre-degrade);
+  }
+
+  & .conteudo :is(.painel, .carta-time, .cartao-jogo, .confronto-time, .mm-cartao, .aviso, .busca-jogador input, .busca-sugestoes, .palpite, .top100-item, .dialogo) {
+    --texto-suave: var(--suave-no-painel);
+  }
+
+  & :is(.era-heroi-kicker, .era-heroi-descricao, .diario-kicker) {
     color: var(--sobre-degrade-forte);
+  }
+
+  /* A borda laranja da busca também sumiria no laranja. */
+  & .busca-jogador input {
+    border-color: var(--forte);
   }
 
   & .seletor-era {
@@ -764,8 +777,9 @@
 }
 
 [data-era="claro"] {
-  --degrade-heroi: linear-gradient(180deg, #ff8452 0%, #ffb08c 30%, #f6d9c8 58%, transparent 100%);
-  --sobre-degrade: #6b3a22;
+  --degrade: linear-gradient(180deg, #ff8452 0%, #ffb08c 30%, #f6d9c8 58%, transparent 100%);
+  --suave-no-painel: #5f5b52;
+  --sobre-degrade: #5a2e18;
   --sobre-degrade-forte: #3d1a0a;
   /* Led laranja sumiria no laranja: no claro ele fica em tinta. */
   --led-heroi: var(--tinta);
@@ -773,16 +787,10 @@
 }
 
 [data-era="escuro"] {
-  --degrade-heroi: linear-gradient(180deg, #d9480f 0%, #9a330a 22%, #4a1a07 48%, #1a0d07 72%, transparent 100%);
-  --sobre-degrade: #e0b9a5;
+  --degrade: linear-gradient(180deg, #d9480f 0%, #9a330a 22%, #4a1a07 48%, #1a0d07 72%, transparent 100%);
+  --suave-no-painel: #aaa59a;
+  --sobre-degrade: #f5cfbd;
   --sobre-degrade-forte: #ffd2bd;
   --led-heroi: var(--laranja);
   --brilho-led-heroi: 0 0 6px var(--laranja), 0 0 16px color-mix(in srgb, var(--laranja) 70%, transparent);
-}
-
-@media (max-width: 900px) {
-  :is([data-era="claro"], [data-era="escuro"]) .era-heroi::before {
-    top: -20px;
-    height: calc(100% + 20px + 100px);
-  }
 }
