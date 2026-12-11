@@ -443,7 +443,7 @@ const TEXTOS = {
     conectar_regra_4: "Changed your mind? Going back one step is free.",
     conectar_regra_5: "The fewer players in between, the better. Everybody gets the same pair, and a new one arrives at midnight.",
     conectar_ilimitado_regra: "One pair after another, with a clean slate each time. Keep going until you lose one.",
-    rodape_conectar: "Teammates from NBA box scores since 1970-71; the current season is still incomplete. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
+    rodape_conectar: "Teammates from NBA box scores since 1970-71. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
     // Whose Career?
     carreira_titulo: "Whose Career?",
     carreira_resumo: "A real career, season by season, with the teams showing. Name the player in 6 tries.",
@@ -979,7 +979,7 @@ const TEXTOS = {
     conectar_regra_4: "Mudou de ideia? Voltar um passo é de graça.",
     conectar_regra_5: "Quanto menos jogadores no meio, melhor. A dupla é igual para todo mundo, e uma nova chega à meia-noite.",
     conectar_ilimitado_regra: "Uma dupla atrás da outra, sempre com os erros zerados. Continua até perder uma.",
-    rodape_conectar: "Companheiros de time pelos box scores da NBA, desde 1970-71; a temporada atual ainda está incompleta. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
+    rodape_conectar: "Companheiros de time pelos box scores da NBA, desde 1970-71. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
     // Whose Career?
     carreira_titulo: "Whose Career?",
     carreira_resumo: "Uma carreira real, temporada por temporada, com os times à mostra. Descubra o jogador em 6 tentativas.",

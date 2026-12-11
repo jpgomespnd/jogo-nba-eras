@@ -1,13 +1,13 @@
 """Gera o "Can You Connect Them?" dos jogos diários: ir de um jogador a outro passando por companheiros de time.
 
 Companheiros são os que jogaram pelo mesmo time na mesma partida (banco, de 1970-71 em diante). A temporada atual, que
-ainda não está no banco, vem das carreiras coletadas (data/carreiras/): mesmo time na mesma temporada.
+ainda não está no banco, vem direto da NBA com --atualizar (fica em data/temporada_atual.json).
 
 As duas pontas são jogadores de destaque que estrearam de 1990 em diante. O caminho mais curto tem de 1 a 3 jogadores
 no meio, e sempre existe um desse tamanho só com jogadores conhecidos: é o que aparece no fim.
 
-Uso: python scripts/diario_conectar.py [--inicio 2026-12-08] [--dias 365]
-Os dias até hoje já publicados nunca mudam.
+Uso: python scripts/diario_conectar.py [--atualizar] [--inicio 2026-12-08] [--dias 365]
+As duplas até hoje já publicadas nunca mudam. Rode com --atualizar de tempos em tempos, para pegar as trocas novas.
 """
 
 import argparse
@@ -18,7 +18,8 @@ from collections import defaultdict
 from datetime import date
 from itertools import combinations
 
-from banco import conectar_leitura
+from banco import RAIZ_DO_PROJETO, conectar_leitura
+from coletar_jogos import TIPOS, buscar
 from diario_carreira import PASTA_CARREIRAS, elegivel, publicados, total_de_pontos
 from diario_quadra import geracao
 from diarios import DIAS_PADRAO, INICIO_PADRAO, PASTA_DADOS, gravar
@@ -26,6 +27,8 @@ from diarios import DIAS_PADRAO, INICIO_PADRAO, PASTA_DADOS, gravar
 ARQUIVO_DIAS = PASTA_DADOS / "conectar.json"
 ARQUIVO_COMPANHEIROS = PASTA_DADOS / "companheiros.json"
 ARQUIVO_ILIMITADO = PASTA_DADOS / "ilimitado" / "conectar.json"
+ARQUIVO_TEMPORADA_ATUAL = RAIZ_DO_PROJETO / "data" / "temporada_atual.json"
+TEMPORADA_ATUAL = "2026-27"
 SEMENTE = 2053
 ILIMITADOS = 600
 # Quantos jogadores no meio do caminho mais curto, e com que frequência.
@@ -57,14 +60,14 @@ def elencos_do_banco(linhas):
     return dict(elencos)
 
 
-def elencos_das_carreiras(candidatos, depois_de):
-    """As temporadas mais novas que depois_de, que o banco ainda não tem: quem está no mesmo time jogou junto."""
-    times = defaultdict(set)
-    for jogador, dados in candidatos.items():
-        for t in dados["temporadas"]:
-            if t["SEASON_ID"] > depois_de and t["TEAM_ABBREVIATION"] != "TOT" and t["GP"]:
-                times[t["SEASON_ID"], t["TEAM_ID"]].add(jogador)
-    return {chave: {"jogadores": ids, "pares": set(combinations(sorted(ids), 2))} for chave, ids in times.items()}
+def baixar_temporada_atual():
+    """Quem jogou cada partida da temporada atual, até ontem: [[temporada, time, nome do time, jogo, jogador], ...]."""
+    linhas = []
+    for tipo in TIPOS:
+        jogos = buscar(TEMPORADA_ATUAL, tipo, player_or_team_abbreviation="P")
+        for j in jogos[jogos["MIN"] > 0].itertuples():
+            linhas.append([TEMPORADA_ATUAL, int(j.TEAM_ID), j.TEAM_NAME, j.GAME_ID, int(j.PLAYER_ID)])
+    return linhas
 
 
 def grafo(elencos):
@@ -147,9 +150,13 @@ def principal():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--inicio", default=INICIO_PADRAO, help="dia #1 (AAAA-MM-DD)")
     parser.add_argument("--dias", type=int, default=DIAS_PADRAO, help="quantos dias gerar a partir do início")
+    parser.add_argument("--atualizar", action="store_true", help="baixa da NBA os jogos da temporada atual")
     args = parser.parse_args()
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.inicio):
         parser.error("--inicio precisa ser AAAA-MM-DD")
+    if args.atualizar or not ARQUIVO_TEMPORADA_ATUAL.exists():
+        gravar(ARQUIVO_TEMPORADA_ATUAL, baixar_temporada_atual())
+    atual = json.loads(ARQUIVO_TEMPORADA_ATUAL.read_text(encoding="utf-8"))
     antes = json.loads(ARQUIVO_DIAS.read_text(encoding="utf-8")) if ARQUIVO_DIAS.exists() else None
     indice = antes and {"inicio": antes["inicio"], "dias": len(antes["dias"])}
     mantidos = publicados(date.fromisoformat(args.inicio), date.today(), indice)
@@ -159,11 +166,8 @@ def principal():
         elencos = elencos_do_banco(con.execute(SQL_PARTIDAS))
         nomes = {(s, t): n for s, t, n in con.execute(
             "SELECT DISTINCT g.season, tg.team_id, tg.team_name FROM team_games tg JOIN games g USING (game_id)")}
-    ultima = max(temporada for temporada, _ in elencos)
-    novos = elencos_das_carreiras(candidatos, ultima)
-    for temporada, time in novos:
-        nomes[temporada, time] = nomes[ultima, time]
-    elencos |= novos
+    elencos |= elencos_do_banco((temporada, time, jogo, jogador) for temporada, time, _, jogo, jogador in atual)
+    nomes |= {(temporada, time): nome for temporada, time, nome, _, _ in atual}
     vizinhos = grafo(elencos)
 
     conhecidos = {i for i, d in candidatos.items() if d["temporadas"] and elegivel(d) and geracao(d) is not None}
@@ -180,6 +184,11 @@ def principal():
         dias.append(montar_dupla(vizinhos, duplas, conhecidos, rng, recentes))
     if mantidos:
         dias[:mantidos] = antes["dias"][:mantidos]
+        # A dupla fica; o caminho de exemplo muda se as trocas novas abriram um mais curto.
+        for dia in dias[:mantidos]:
+            curto = caminho_mais_curto(vizinhos, dia["de"], dia["para"])
+            if len(curto) - 2 < len(dia["exemplo"]):
+                dia["exemplo"] = curto[1:-1]
     gravar(ARQUIVO_DIAS, {"inicio": args.inicio, "dias": dias})
 
     rng = random.Random(SEMENTE + 1)

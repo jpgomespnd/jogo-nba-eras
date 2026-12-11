@@ -40,7 +40,7 @@ export function situacao({ juntos }, { de, para, exemplo }, corrente, errados) {
   const ultimo = corrente.at(-1) ?? de;
   const acertou = juntos(ultimo, para).length > 0;
   const perdeu = errados.length >= ERROS_MAXIMOS;
-  return { ultimo, acertou, terminou: acertou || perdeu, aMais: corrente.length - exemplo.length };
+  return { ultimo, acertou, terminou: acertou || perdeu, aMais: Math.max(0, corrente.length - exemplo.length) };
 }
 
 export const ICONES = ["🎯", "🏀", "🔗"];

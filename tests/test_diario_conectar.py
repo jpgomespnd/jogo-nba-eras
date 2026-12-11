@@ -2,7 +2,10 @@
 
 import random
 
-from diario_conectar import (caminho_mais_curto, distancias, duplas_possiveis, elencos_das_carreiras, elencos_do_banco,
+import pandas as pd
+
+import diario_conectar
+from diario_conectar import (caminho_mais_curto, distancias, duplas_possiveis, elencos_do_banco,
                              elencos_em_json, grafo, montar_dupla)
 
 LINHAS = [
@@ -34,12 +37,12 @@ def test_caminho_mais_curto():
     assert caminho_mais_curto(vizinhos, 10, 40, permitidos={20, 30}, rng=random.Random(1)) == [10, 20, 30, 40]
 
 
-def test_temporada_nova_vem_das_carreiras():
-    linha = {"SEASON_ID": "2026-27", "TEAM_ID": 1, "TEAM_ABBREVIATION": "BOS", "GP": 20}
-    candidatos = {1: {"temporadas": [linha]}, 2: {"temporadas": [linha, {**linha, "SEASON_ID": "2025-26"}]},
-                  3: {"temporadas": [{**linha, "GP": 0}]}}
-    elencos = elencos_das_carreiras(candidatos, "2025-26")
-    assert list(elencos) == [("2026-27", 1)] and elencos["2026-27", 1]["pares"] == {(1, 2)}
+def test_temporada_atual_so_conta_quem_entrou_em_quadra(monkeypatch):
+    vazia = pd.DataFrame(columns=["TEAM_ID", "TEAM_NAME", "GAME_ID", "PLAYER_ID", "MIN"])
+    jogos = pd.DataFrame([[1, "Cleveland Cavaliers", "j1", 10, 30], [1, "Cleveland Cavaliers", "j1", 20, 0]],
+                         columns=vazia.columns)
+    monkeypatch.setattr(diario_conectar, "buscar", lambda _, tipo, **extras: jogos if tipo == "regular" else vazia)
+    assert diario_conectar.baixar_temporada_atual() == [["2026-27", 1, "Cleveland Cavaliers", "j1", 10]]
 
 
 def test_duplas_tem_o_mesmo_caminho_curto_entre_conhecidos():
