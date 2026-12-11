@@ -8,7 +8,7 @@ import pandas as pd
 from confronto import mvp_da_serie, narrar_serie, preparar, simular_confronto
 from elenco import distribuir_minutos, escolher
 from eras import ambiente, traduzir
-from final_apertado import ataque_no_fim, deve_fazer_falta
+from final_apertado import SEGUNDOS_DO_ULTIMO_ATAQUE, ataque_no_fim, deve_fazer_falta, duracao_da_posse
 from jogo_detalhado import LIMITE_FALTAS, jogar_detalhado, relogio
 from simulador import FORMATOS, ataque, pontos_esperados, pontos_por_posse, simular_jogos, simular_series
 
@@ -220,8 +220,8 @@ def test_cesta_da_vitoria_aponta_o_lance_do_destaque_decisivo(dados, elenco):
 @pytest.mark.parametrize("vantagem, restante, esperado", [
     (2, 20, True), (1, 10, True), (3, 15, True),  # uma posse atrás e o rival pode gastar o relógio todo
     (2, 35, False), (3, 30, False),  # ainda dá para defender e receber a bola de volta
-    (5, 35, True), (6, 12, True), (5, 50, False),  # duas posses atrás: a falta vem mais cedo
-    (6, 5, False), (7, 30, False), (2, 1, False),  # não dá mais tempo
+    (4, 20, True), (5, 28, True), (5, 50, False),  # duas posses atrás: a falta vem mais cedo
+    (5, 8, False), (6, 25, False), (2, 2, False),  # não dá mais tempo, ou já está longe demais
     (0, 10, False), (-3, 5, False), (-1, 20, False),  # empatado, ou quem defende está GANHANDO: nunca
 ])
 def test_falta_proposital_so_quando_faz_sentido(vantagem, restante, esperado):
@@ -229,7 +229,7 @@ def test_falta_proposital_so_quando_faz_sentido(vantagem, restante, esperado):
 
 
 def test_sem_linha_de_3_tres_pontos_sao_duas_posses(anos_2010):
-    assert deve_fazer_falta(3, 35, tem_3=False) and not deve_fazer_falta(3, 35)
+    assert deve_fazer_falta(3, 28, tem_3=False) and not deve_fazer_falta(3, 28)
 
 
 def test_ataque_no_fim_perdendo_por_3_busca_a_bola_de_3(anos_2010):
@@ -252,11 +252,22 @@ def test_so_quem_perde_faz_falta_proposital(anos_2010, elenco):
             if "Intentional foul" in lance["texto"]:
                 faltas += 1
                 rival = "FORA" if lance["time"] == "CASA" else "CASA"
-                assert 1 <= antes[lance["time"]] - antes[rival] <= 6
+                assert 1 <= antes[lance["time"]] - antes[rival] <= 5
                 minutos, resto = map(int, lance["relogio"].split(":"))
-                assert minutos * 60 + resto <= 40 and lance["periodo"] not in ("Q1", "Q2", "Q3")
+                assert minutos * 60 + resto <= 30 and lance["periodo"] not in ("Q1", "Q2", "Q3")
             antes = {"CASA": lance["placar_casa"], "FORA": lance["placar_fora"]}
         segundos = [lance["segundo"] for lance in j["lances"]]
         assert segundos == sorted(segundos)
         assert j["box_casa"].PTS.sum() == j["pts_casa"] and j["box_fora"].PTS.sum() == j["pts_fora"]
     assert faltas > 0
+
+
+def test_perdendo_por_3_ninguem_segura_a_bola_para_chutar_de_2(anos_2010):
+    gsw, medio, liga = anos_2010
+    a, rng = ataque(gsw, medio, liga), np.random.default_rng(1)
+    for restante in range(2, 30):
+        sobra = restante - duracao_da_posse(-3, restante, rng)
+        if restante <= SEGUNDOS_DO_ULTIMO_ATAQUE:
+            assert 0 <= sobra <= 2.5 and ataque_no_fim(a, -3, restante).tentativa_3 > 0.9
+    # Sem a linha de 3, uma cesta não empata: o ataque é rápido.
+    assert all(12 - duracao_da_posse(-3, 12, rng, tem_3=False) > 2.5 for _ in range(50))

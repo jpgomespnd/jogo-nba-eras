@@ -201,12 +201,13 @@ def jogar_detalhado(casa, fora, liga, elenco_casa, elenco_fora, taxas_casa, taxa
             outro = "fora" if quem == "casa" else "casa"
             (atk, fator), defesa = lados[quem], lados[outro][0]
             na_frente = placar[quem] - placar[outro]
-            com_falta = deve_fazer_falta(na_frente, restante, tem_3=atk.ataque.tentativa_3 > 0)
+            tem_3 = atk.ataque.tentativa_3 > 0
+            com_falta = deve_fazer_falta(na_frente, restante, tem_3)
             if not com_falta and na_frente > 0 and restante <= RELOGIO_DE_POSSE:
                 # Quem ganha está com a bola e ninguém para o jogo: o tempo acaba.
                 return
             antes = restante
-            restante -= rng.uniform(1, 4) if com_falta else duracao_da_posse(na_frente, restante, rng)
+            restante -= rng.uniform(1, 4) if com_falta else duracao_da_posse(na_frente, restante, rng, tem_3)
             segundo = min(fim - restante, fim - 1)
             resultado = (falta_proposital(atk, defesa, segundo, rng) if com_falta else
                          posse(atk, defesa, fator, segundo, rng, ataque_no_fim(atk.ataque, na_frente, antes)))
