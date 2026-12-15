@@ -19,6 +19,7 @@ from diario_maior_menor import numeros, perfil_curto
 from diario_quadra import geracao
 from diario_top100 import PASTA_TOP100, chave, top
 from diarios import ARQUIVO_QUEM_FEZ, PASTA_DADOS, carregar, desafio as desafio_de_linha, gravar, medias_da_temporada
+from pistas_carreira import completar as completar_recordes
 from pistas_quem_fez import completar as completar_pistas
 
 PASTA = PASTA_DADOS / "ilimitado"
@@ -133,6 +134,8 @@ def principal():
     rng = random.Random(SEMENTE)
     candidatos = {int(a.stem): ler(a) for a in PASTA_CARREIRAS.glob("*.json")}
     carreiras = carreiras_livres(candidatos, {ler(a)["jogador"] for a in PASTA_CARREIRA.glob("*.json")})
+    with conectar_leitura() as conexao:
+        completar_recordes(carreiras, conexao)
     gravar(PASTA / "carreira.json", carreiras)
     jogadores = jogadores_do_maior_menor(candidatos)
     gravar(PASTA / "maior-menor.json", jogadores)

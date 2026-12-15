@@ -14,8 +14,9 @@ import re
 from collections import Counter
 from datetime import date, timedelta
 
-from banco import RAIZ_DO_PROJETO
+from banco import RAIZ_DO_PROJETO, conectar_leitura
 from diarios import DIAS_PADRAO, INICIO_PADRAO, PASTA_DADOS, gravar, iniciais
+from pistas_carreira import completar as completar_pistas
 
 PASTA_CARREIRAS = RAIZ_DO_PROJETO / "data" / "carreiras"
 PASTA_CARREIRA = PASTA_DADOS / "carreira"
@@ -170,8 +171,11 @@ def principal():
     candidatos = {int(a.stem): json.loads(a.read_text(encoding="utf-8")) for a in PASTA_CARREIRAS.glob("*.json")}
     usados = [json.loads(arquivo_do_dia(n).read_text(encoding="utf-8"))["jogador"] for n in range(1, mantidos + 1)]
     novos = escolher(candidatos, args.dias - mantidos, random.Random(f"{SEMENTE}-{mantidos}"), usados)
-    for numero, player_id in enumerate(novos, start=mantidos + 1):
-        gravar(arquivo_do_dia(numero), desafio(player_id, candidatos[player_id]))
+    novos = [desafio(player_id, candidatos[player_id]) for player_id in novos]
+    with conectar_leitura() as conexao:
+        completar_pistas(novos, conexao)  # recorde de pontos num jogo
+    for numero, novo in enumerate(novos, start=mantidos + 1):
+        gravar(arquivo_do_dia(numero), novo)
     for sobra in PASTA_CARREIRA.glob("*.json"):
         if int(sobra.stem) > args.dias:
             sobra.unlink()
