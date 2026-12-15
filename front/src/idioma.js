@@ -39,7 +39,7 @@ const TEXTOS = {
     voltar_ao_inicio: "What If Hoops, back to the start",
     ao_vivo: "LIVE",
     slogan: "Any team. Any era. Best of 7.",
-    nao_oficial: "is an unofficial project, not affiliated with the NBA.",
+    nao_oficial: "is an unofficial fan project, not affiliated with the NBA. Player photos © NBA.",
     termos: "Terms of use",
     privacidade: "Privacy",
     legal_rotulo: "Legal",
@@ -358,7 +358,7 @@ const TEXTOS = {
     quadra_proxima: "Next court",
     quadra_ilimitado_regra_1: "Courts drawn at random on the spot. Keep going until a shot misses.",
     quadra_ilimitado_regra_2: "Your best run of buckets is saved on this device. It does not change your daily game.",
-    rodape_quadra: "Career stats from the NBA, regular season. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
+    rodape_quadra: "Career stats from the NBA, regular season. Player photos © NBA; without one, a free Wikimedia Commons photo (tap the i) or our jersey drawing.",
     // How Close?
     alvo_titulo: "How Close?",
     alvo_resumo: "One number, one stat. Name 5 players whose careers add up to it.",
@@ -382,7 +382,7 @@ const TEXTOS = {
     mm_estat_stl: "Career steals",
     mm_estat_blk: "Career blocks",
     mm_estat_pf: "Career fouls committed",
-    rodape_alvo: "Career totals from the NBA, regular season. Steals and blocks only exist since 1973-74, threes since 1979-80. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
+    rodape_alvo: "Career totals from the NBA, regular season. Steals and blocks only exist since 1973-74, threes since 1979-80. Player photos © NBA; without one, a free Wikimedia Commons photo (tap the i) or our jersey drawing.",
     // Where Does He Rank?
     ranking_titulo: "Where Does He Rank?",
     ranking_resumo: "10 players, one at a time. Rank them without knowing who comes next.",
@@ -425,7 +425,7 @@ const TEXTOS = {
     conexoes_regra_4: "You have 4 chances. If 3 of your 4 are right, we tell you that you are one away.",
     conexoes_regra_5: "Everybody gets the same 16 players, and new ones arrive at midnight.",
     conexoes_ilimitado_regra: "One challenge after another, with 4 new chances each time. Keep going until you lose one.",
-    rodape_conexoes: "Data from the NBA. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
+    rodape_conexoes: "Data from the NBA. Player photos © NBA; without one, a free Wikimedia Commons photo (tap the i) or our jersey drawing.",
     // Can You Connect Them?
     conectar_titulo: "Can You Connect Them?",
     conectar_resumo: "Get from one player to another through teammates.",
@@ -445,7 +445,7 @@ const TEXTOS = {
     conectar_regra_4: "Changed your mind? Going back one step is free.",
     conectar_regra_5: "The fewer players in between, the better. Everybody gets the same pair, and a new one arrives at midnight.",
     conectar_ilimitado_regra: "One pair after another, with a clean slate each time. Keep going until you lose one.",
-    rodape_conectar: "Teammates from NBA box scores since 1970-71. Photos from Wikimedia Commons under free licenses (tap the i on each photo).",
+    rodape_conectar: "Teammates from NBA box scores since 1970-71. Player photos © NBA; without one, a free Wikimedia Commons photo (tap the i) or our jersey drawing.",
     // Whose Career?
     carreira_titulo: "Whose Career?",
     carreira_resumo: "A real career, season by season, with the teams showing. Name the player in 6 tries.",
@@ -489,7 +489,7 @@ const TEXTOS = {
     carreira_regra_2: "You have {n} guesses. Type a name and pick the player from the list.",
     carreira_regra_3: "Every miss unlocks a clue: position, draft, college or country, awards and initials.",
     carreira_regra_4: "Everybody gets the same career, and a new one arrives at midnight. Share your result without spoilers.",
-    rodape_carreira: "Careers from official NBA stats, every season since 1946-47. Photos from Wikimedia Commons under free licenses (tap the i on each photo for author and license); without a photo, our jersey drawing.",
+    rodape_carreira: "Careers from official NBA stats, every season since 1946-47. Player photos © NBA; without one, a free Wikimedia Commons photo (tap the i) or our jersey drawing.",
     // Top 100
     top100_titulo: "Top 100",
     top100_resumo: "A real list of 100 players. Name as many as you can: the deeper the cut, the more points.",
@@ -587,7 +587,7 @@ const TEXTOS = {
     voltar_ao_inicio: "What If Hoops, voltar ao início",
     ao_vivo: "AO VIVO",
     slogan: "Qualquer time. Qualquer era. Melhor de 7.",
-    nao_oficial: "é um projeto não oficial, sem vínculo com a NBA.",
+    nao_oficial: "é um projeto de fã não oficial, sem vínculo com a NBA. Fotos dos jogadores © NBA.",
     termos: "Termos de uso",
     privacidade: "Privacidade",
     legal_rotulo: "Informações legais",
@@ -896,7 +896,7 @@ const TEXTOS = {
     quadra_proxima: "Próxima quadra",
     quadra_ilimitado_regra_1: "Quadras sorteadas na hora. Continua até errar uma cesta.",
     quadra_ilimitado_regra_2: "Seu recorde de cestas seguidas fica guardado neste aparelho. Não muda nada no seu jogo diário.",
-    rodape_quadra: "Estatísticas de carreira da NBA, temporada regular. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
+    rodape_quadra: "Estatísticas de carreira da NBA, temporada regular. Fotos dos jogadores © NBA; sem ela, uma foto livre do Wikimedia Commons (toque no i) ou um desenho nosso de camisa.",
     // How Close?
     alvo_titulo: "How Close?",
     alvo_resumo: "Um número e uma estatística. Diga 5 jogadores que, somados, chegam lá.",
@@ -920,7 +920,7 @@ const TEXTOS = {
     mm_estat_stl: "Roubos na carreira",
     mm_estat_blk: "Tocos na carreira",
     mm_estat_pf: "Faltas cometidas na carreira",
-    rodape_alvo: "Totais de carreira da NBA, temporada regular. Roubos e tocos só existem desde 1973-74, e bolas de 3 desde 1979-80. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
+    rodape_alvo: "Totais de carreira da NBA, temporada regular. Roubos e tocos só existem desde 1973-74, e bolas de 3 desde 1979-80. Fotos dos jogadores © NBA; sem ela, uma foto livre do Wikimedia Commons (toque no i) ou um desenho nosso de camisa.",
     // Where Does He Rank?
     ranking_titulo: "Where Does He Rank?",
     ranking_resumo: "10 jogadores, um de cada vez. Monte o ranking sem saber quem vem depois.",
@@ -963,7 +963,7 @@ const TEXTOS = {
     conexoes_regra_4: "Você tem 4 chances. Se 3 dos 4 estiverem certos, a gente avisa que falta um.",
     conexoes_regra_5: "Os 16 jogadores são iguais para todo mundo, e novos chegam à meia-noite.",
     conexoes_ilimitado_regra: "Um desafio atrás do outro, com 4 chances novas em cada um. Continua até perder um.",
-    rodape_conexoes: "Dados da NBA. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
+    rodape_conexoes: "Dados da NBA. Fotos dos jogadores © NBA; sem ela, uma foto livre do Wikimedia Commons (toque no i) ou um desenho nosso de camisa.",
     // Can You Connect Them?
     conectar_titulo: "Can You Connect Them?",
     conectar_resumo: "Vá de um jogador a outro passando por companheiros de time.",
@@ -983,7 +983,7 @@ const TEXTOS = {
     conectar_regra_4: "Mudou de ideia? Voltar um passo é de graça.",
     conectar_regra_5: "Quanto menos jogadores no meio, melhor. A dupla é igual para todo mundo, e uma nova chega à meia-noite.",
     conectar_ilimitado_regra: "Uma dupla atrás da outra, sempre com os erros zerados. Continua até perder uma.",
-    rodape_conectar: "Companheiros de time pelos box scores da NBA, desde 1970-71. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto).",
+    rodape_conectar: "Companheiros de time pelos box scores da NBA, desde 1970-71. Fotos dos jogadores © NBA; sem ela, uma foto livre do Wikimedia Commons (toque no i) ou um desenho nosso de camisa.",
     // Whose Career?
     carreira_titulo: "Whose Career?",
     carreira_resumo: "Uma carreira real, temporada por temporada, com os times à mostra. Descubra o jogador em 6 tentativas.",
@@ -1027,7 +1027,7 @@ const TEXTOS = {
     carreira_regra_2: "Você tem {n} palpites. Digite um nome e escolha o jogador na lista.",
     carreira_regra_3: "Cada erro abre uma dica: posição, draft, faculdade ou país, prêmios e iniciais.",
     carreira_regra_4: "Todo mundo recebe a mesma carreira, e uma nova chega à meia-noite. Compartilhe o resultado sem spoiler.",
-    rodape_carreira: "Carreiras com as estatísticas oficiais da NBA, desde 1946-47. Fotos do Wikimedia Commons com licença livre (toque no i de cada foto para ver autor e licença); sem foto, um desenho nosso de camisa.",
+    rodape_carreira: "Carreiras com as estatísticas oficiais da NBA, desde 1946-47. Fotos dos jogadores © NBA; sem ela, uma foto livre do Wikimedia Commons (toque no i) ou um desenho nosso de camisa.",
     // Top 100
     top100_titulo: "Top 100",
     top100_resumo: "Uma lista real de 100 jogadores. Diga o máximo de nomes: quanto mais fundo na lista, mais pontos.",
