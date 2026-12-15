@@ -267,6 +267,10 @@ def principal():
         quem_fez, jogadores = montar(
             conexao, date.fromisoformat(args.inicio), args.dias, date.today(), ler_existentes(ARQUIVO_QUEM_FEZ)
         )
+    # Perfil do jogador para as pistas (import aqui dentro: pistas_quem_fez também importa este arquivo).
+    from pistas_quem_fez import completar
+
+    completar(quem_fez["desafios"])
     gravar(ARQUIVO_QUEM_FEZ, quem_fez)
     jogadores = juntar_jogadores(jogadores, ler_existentes(ARQUIVO_JOGADORES))
     gravar(ARQUIVO_JOGADORES, jogadores)

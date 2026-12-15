@@ -19,6 +19,7 @@ from diario_maior_menor import numeros, perfil_curto
 from diario_quadra import geracao
 from diario_top100 import PASTA_TOP100, chave, top
 from diarios import ARQUIVO_QUEM_FEZ, PASTA_DADOS, carregar, desafio as desafio_de_linha, gravar, medias_da_temporada
+from pistas_quem_fez import completar as completar_pistas
 
 PASTA = PASTA_DADOS / "ilimitado"
 SEMENTE = 2033
@@ -142,7 +143,9 @@ def principal():
         linhas = linhas_livres(atuacoes, usadas, rng)
         medias = medias_da_temporada(conexao, linhas)
         totais = pd.read_sql(SQL_TOTAIS, conexao, params=(PRIMEIRA_TEMPORADA, ULTIMA_TEMPORADA))
-    gravar(PASTA / "quem-fez.json", [desafio_de_linha(a, medias) for a in linhas])
+    quem_fez = [desafio_de_linha(a, medias) for a in linhas]
+    completar_pistas(quem_fez)
+    gravar(PASTA / "quem-fez.json", quem_fez)
 
     nos_diarios = {chave(ler(a)) for a in PASTA_TOP100.glob("*.json")}
     listas = [l for l in listas_recentes(totais) if chave(l) not in nos_diarios]
