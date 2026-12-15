@@ -13,17 +13,14 @@ export const textoDaOrigem = (p, t) =>
     .filter(Boolean)
     .join(" · ");
 
-
 export function textosDasPistas(p, t) {
   const premios = PREMIOS.filter((k) => p.premios[k]).map((k) => t(`premio_${k}`, { n: p.premios[k] }));
   return [
     p.posicao ? traduzirPosicao(p.posicao, t) : t("carreira_sem_dado"),
-    p.draft
-      ? p.draft.escolha
-        ? t("carreira_draft", { ano: p.draft.ano, escolha: p.draft.escolha, rodada: p.draft.rodada })
-        : t("carreira_draft_ano", { ano: p.draft.ano })
-      : t("carreira_sem_draft"),
     textoDaOrigem(p, t) || t("carreira_sem_dado"),
+    p.recorde
+      ? t("carreira_recorde", { pts: p.recorde.pts, temporada: p.recorde.temporada })
+      : t("carreira_sem_recorde"),
     premios.length ? premios.join(" · ") : t("carreira_sem_premios"),
     <span key="i" translate="no">
       {p.iniciais}

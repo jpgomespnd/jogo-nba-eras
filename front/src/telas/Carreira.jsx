@@ -8,7 +8,10 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarCarreira, carregarIndiceDaCarreira, carregarJogadores } from "../diarios/dados.js";
+import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
 import { textosDasPistas } from "../diarios/carreira.jsx";
+import { PULOU_A_PISTA } from "../diarios/quemFez.jsx";
+import { Palpites } from "./QuemFez.jsx";
 import Numeros from "../diarios/Numeros.jsx";
 import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
@@ -95,23 +98,8 @@ export function Pistas({ pistas, abertas }) {
   );
 }
 
-export function Palpites({ palpites, resposta, nomes }) {
-  const t = useTexto();
-  if (!palpites.length) return null;
-  return (
-    <ol className="palpites" aria-label={t("seus_palpites")}>
-      {palpites.map((id, i) => (
-        <li key={id} className={id === resposta ? "palpite certo" : "palpite errado"}>
-          <span className="palpite-numero">{i + 1}</span>
-          <span translate="no">{nomes.get(id)}</span>
-          <span className="palpite-marca" aria-label={t(id === resposta ? "certo" : "errado")}>
-            {id === resposta ? "✓" : "✗"}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+// A mesma lista do "Quem fez", que também mostra as pistas puladas.
+export { Palpites };
 
 export default function Carreira() {
   const t = useTexto();
@@ -149,13 +137,22 @@ export default function Carreira() {
   const nomes = useMemo(() => new Map((jogadores ?? []).map((j) => [j[0], j[1]])), [jogadores]);
   const resultado = (n && progresso[n]) || VAZIO;
 
+  function guardar(dia) {
+    const novo = { ...progresso, [n]: dia };
+    setProgresso(novo);
+    salvarProgresso(JOGO, novo);
+  }
+
+  // id = PULOU_A_PISTA: gasta o palpite só para abrir a próxima pista.
   function palpitar(id) {
     if (resultado.terminou) return;
     const palpites = [...resultado.palpites, id];
     const acertou = id === dia.jogador;
-    const novo = { ...progresso, [n]: { palpites, acertou, terminou: acertou || palpites.length >= PALPITES } };
-    setProgresso(novo);
-    salvarProgresso(JOGO, novo);
+    guardar({ palpites, acertou, terminou: acertou || palpites.length >= PALPITES });
+  }
+
+  function desistir() {
+    if (!resultado.terminou) guardar({ ...resultado, acertou: false, terminou: true, desistiu: true });
   }
 
   function fecharRegras() {
@@ -208,7 +205,9 @@ export default function Carreira() {
               />
               <div>
                 <p className="diario-veredito">
-                  {resultado.acertou ? t("acertou_em", { n: resultado.palpites.length }) : t("nao_foi_dessa_vez")}
+                  {resultado.acertou
+                    ? t("acertou_em", { n: resultado.palpites.length })
+                    : t(resultado.desistiu ? "desistiu" : "nao_foi_dessa_vez")}
                 </p>
                 <p className="diario-resposta">{t("era_ele", { nome: <strong translate="no">{nome}</strong> })}</p>
               </div>
@@ -230,6 +229,14 @@ export default function Carreira() {
               {t("palpite_n_de", { n: resultado.palpites.length + 1, total: PALPITES })}
             </h2>
             <BuscaJogador jogadores={jogadores} aoEscolher={palpitar} ignorar={resultado.palpites} />
+            <div className="palpite-botoes">
+              {resultado.palpites.length < PALPITES - 1 && (
+                <button type="button" className="botao botao-discreto" onClick={() => palpitar(PULOU_A_PISTA)}>
+                  {t("pular_pista")}
+                </button>
+              )}
+              <BotaoConfirmar aoConfirmar={desistir}>{t("desistir")}</BotaoConfirmar>
+            </div>
           </section>
         )}
         <Palpites palpites={resultado.palpites} resposta={dia.jogador} nomes={nomes} />

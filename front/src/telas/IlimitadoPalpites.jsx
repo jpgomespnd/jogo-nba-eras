@@ -20,7 +20,7 @@ const chaveDaCarreira = (d) => String(d.jogador);
 
 // "Whose Career?" e "Quem fez essa linha?": um desafio por vez, com 6 palpites, pistas e o botão de desistir.
 // fim: null (jogando), "acertou", "errou" ou "pulou" (desistiu; o nome antigo fica para não perder o que está guardado).
-// pularPista: só no "Quem fez", que tem o botão de pular a pista.
+// pularPista: mostra o botão de pular a pista (gasta um palpite e abre a próxima).
 function JogoDePalpites({ jogo, chave, titulo, rodape, classe, pularPista = false, children }) {
   const t = useTexto();
   const { dados, jogadores, erro, tentar } = useDados(jogo);
@@ -152,6 +152,7 @@ export function IlimitadoCarreira() {
       titulo={t("carreira_titulo")}
       rodape={t("rodape_carreira")}
       classe="diario-largo carreira"
+      pularPista
     >
       {({ desafio, estado, nomes, acao }) => (
         <div className="carreira-colunas">
