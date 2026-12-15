@@ -6,7 +6,7 @@ import { quadradinhos } from "../diarios/base.js";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import { proximoDesafio, useDados, useGuardado } from "../diarios/ilimitado.js";
 import { textosDasPistas as pistasDaCarreira } from "../diarios/carreira.jsx";
-import { dataPorExtenso, textosDasPistas as pistasDaLinha } from "../diarios/quemFez.jsx";
+import { dataPorExtenso, PULOU_A_PISTA, textosDasPistas as pistasDaLinha } from "../diarios/quemFez.jsx";
 import MolduraIlimitado, { PlacarIlimitado } from "../diarios/MolduraIlimitado.jsx";
 import { useIdioma, useTexto } from "../idioma.js";
 import * as Carreira from "./Carreira.jsx";
@@ -18,9 +18,10 @@ const INICIAL = { atual: null, vistos: [], palpites: [], fim: null, sequencia: 0
 const chaveDaLinha = (d) => `${d.pistas.data}:${d.jogador}`;
 const chaveDaCarreira = (d) => String(d.jogador);
 
-// "Whose Career?" e "Quem fez essa linha?": um desafio por vez, com 6 palpites, pistas e o botão de pular.
-// fim: null (jogando), "acertou", "errou" ou "pulou".
-function JogoDePalpites({ jogo, chave, titulo, rodape, classe, children }) {
+// "Whose Career?" e "Quem fez essa linha?": um desafio por vez, com 6 palpites, pistas e o botão de desistir.
+// fim: null (jogando), "acertou", "errou" ou "pulou" (desistiu; o nome antigo fica para não perder o que está guardado).
+// pularPista: só no "Quem fez", que tem o botão de pular a pista.
+function JogoDePalpites({ jogo, chave, titulo, rodape, classe, pularPista = false, children }) {
   const t = useTexto();
   const { dados, jogadores, erro, tentar } = useDados(jogo);
   const [estado, guardar] = useGuardado(jogo, INICIAL);
@@ -86,7 +87,7 @@ function JogoDePalpites({ jogo, chave, titulo, rodape, classe, children }) {
             <p className="diario-veredito">
               {acertou
                 ? t("acertou_em", { n: estado.palpites.length })
-                : t(estado.fim === "pulou" ? "ilimitado_pulou" : "nao_foi_dessa_vez")}
+                : t(estado.fim === "pulou" ? "desistiu" : "nao_foi_dessa_vez")}
             </p>
             <p className="diario-resposta">{t("era_ele", { nome: <strong translate="no">{nome}</strong> })}</p>
             <p aria-hidden="true">{quadradinhos({ palpites: estado.palpites, acertou })}</p>
@@ -104,9 +105,16 @@ function JogoDePalpites({ jogo, chave, titulo, rodape, classe, children }) {
           {t("palpite_n_de", { n: estado.palpites.length + 1, total: PALPITES })}
         </h2>
         <BuscaJogador key={estado.atual} jogadores={jogadores} aoEscolher={palpitar} ignorar={estado.palpites} />
-        <BotaoConfirmar className="botao botao-discreto ilimitado-pular" aoConfirmar={() => encerrar("pulou", estado.palpites)}>
-          {t("ilimitado_pular")}
-        </BotaoConfirmar>
+        <div className="palpite-botoes">
+          {pularPista && estado.palpites.length < PALPITES - 1 && (
+            <button type="button" className="botao botao-discreto" onClick={() => palpitar(PULOU_A_PISTA)}>
+              {t("pular_pista")}
+            </button>
+          )}
+          <BotaoConfirmar className="botao botao-discreto" aoConfirmar={() => encerrar("pulou", estado.palpites)}>
+            {t("desistir")}
+          </BotaoConfirmar>
+        </div>
       </section>
     );
     corpo = (
@@ -170,6 +178,7 @@ export function IlimitadoQuemFez() {
       titulo={t("quem_fez_titulo")}
       rodape={t("rodape_diario")}
       classe="diario-largo"
+      pularPista
     >
       {({ desafio, estado, nomes, acao }) => (
         <div className="diario-colunas">

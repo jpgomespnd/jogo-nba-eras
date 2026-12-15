@@ -79,10 +79,11 @@ export function estatisticas(progresso, hoje) {
   return { sequencia, melhor, jogados: terminados.length, acertos: acertos.size };
 }
 
-// Quadradinhos do resultado: um vermelho por erro e um verde no acerto (3/6 = 🟥🟥🟩).
+// Quadradinhos do resultado: 🟥 por erro, ⬛ por pista pulada (palpite 0, no "Quem fez") e 🟩 no acerto (🟥⬛🟩).
 export function quadradinhos({ palpites, acertou }) {
-  const erros = acertou ? palpites.length - 1 : palpites.length;
-  return "🟥".repeat(erros) + (acertou ? "🟩" : "");
+  return palpites
+    .map((id, i) => (acertou && i === palpites.length - 1 ? "🟩" : id === 0 ? "⬛" : "🟥"))
+    .join("");
 }
 
 // Link que abre direto um jogo diário (o App lê ?diario= ao carregar).

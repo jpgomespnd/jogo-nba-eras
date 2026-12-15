@@ -8,7 +8,8 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import BuscaJogador from "../diarios/BuscaJogador.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarQuemFez } from "../diarios/dados.js";
-import { dataPorExtenso, textosDasPistas } from "../diarios/quemFez.jsx";
+import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
+import { dataPorExtenso, PULOU_A_PISTA, textosDasPistas } from "../diarios/quemFez.jsx";
 import Numeros from "../diarios/Numeros.jsx";
 import BotaoIlimitado from "../diarios/BotaoIlimitado.jsx";
 import Regras from "../diarios/Regras.jsx";
@@ -107,15 +108,25 @@ export function Palpites({ palpites, resposta, nomes }) {
   if (!palpites.length) return null;
   return (
     <ol className="palpites" aria-label={t("seus_palpites")}>
-      {palpites.map((id, i) => (
-        <li key={id} className={id === resposta ? "palpite certo" : "palpite errado"}>
-          <span className="palpite-numero">{i + 1}</span>
-          <span translate="no">{nomes.get(id)}</span>
-          <span className="palpite-marca" aria-label={t(id === resposta ? "certo" : "errado")}>
-            {id === resposta ? "✓" : "✗"}
-          </span>
-        </li>
-      ))}
+      {palpites.map((id, i) =>
+        id === PULOU_A_PISTA ? (
+          <li key={i} className="palpite pulada">
+            <span className="palpite-numero">{i + 1}</span>
+            <span>{t("pista_pulada")}</span>
+            <span className="palpite-marca" aria-hidden="true">
+              –
+            </span>
+          </li>
+        ) : (
+          <li key={i} className={id === resposta ? "palpite certo" : "palpite errado"}>
+            <span className="palpite-numero">{i + 1}</span>
+            <span translate="no">{nomes.get(id)}</span>
+            <span className="palpite-marca" aria-label={t(id === resposta ? "certo" : "errado")}>
+              {id === resposta ? "✓" : "✗"}
+            </span>
+          </li>
+        ),
+      )}
     </ol>
   );
 }
@@ -135,7 +146,9 @@ ${quadradinhos(resultado)}`;
         <FotoDoJogador id={desafio.jogador} nome={nome} iniciais={p.iniciais} />
         <div>
           <p className="diario-veredito">
-            {resultado.acertou ? t("acertou_em", { n: resultado.palpites.length }) : t("nao_foi_dessa_vez")}
+            {resultado.acertou
+              ? t("acertou_em", { n: resultado.palpites.length })
+              : t(resultado.desistiu ? "desistiu" : "nao_foi_dessa_vez")}
           </p>
           <p className="diario-resposta">
             {t("era_ele", { nome: <strong translate="no">{nome}</strong> })}
@@ -211,13 +224,22 @@ export default function QuemFez() {
   const resultado = progresso[n] ?? { palpites: [], acertou: false, terminou: false };
   const abertas = resultado.terminou ? 6 : Math.min(6, 1 + resultado.palpites.length);
 
+  function guardar(dia) {
+    const novo = { ...progresso, [n]: dia };
+    setProgresso(novo);
+    salvarProgresso(JOGO, novo);
+  }
+
+  // id = PULOU_A_PISTA: gasta o palpite só para abrir a próxima pista.
   function palpitar(id) {
     if (resultado.terminou) return;
     const palpites = [...resultado.palpites, id];
     const acertou = id === desafio.jogador;
-    const novo = { ...progresso, [n]: { palpites, acertou, terminou: acertou || palpites.length >= PALPITES } };
-    setProgresso(novo);
-    salvarProgresso(JOGO, novo);
+    guardar({ palpites, acertou, terminou: acertou || palpites.length >= PALPITES });
+  }
+
+  function desistir() {
+    if (!resultado.terminou) guardar({ ...resultado, acertou: false, terminou: true, desistiu: true });
   }
 
   return (
@@ -259,6 +281,18 @@ export default function QuemFez() {
                   {t("palpite_n_de", { n: resultado.palpites.length + 1, total: PALPITES })}
                 </h2>
                 <BuscaJogador jogadores={dados.jogadores} aoEscolher={palpitar} ignorar={resultado.palpites} />
+                <div className="palpite-botoes">
+                  {resultado.palpites.length < PALPITES - 1 && (
+                    <button
+                      type="button"
+                      className="botao botao-discreto"
+                      onClick={() => palpitar(PULOU_A_PISTA)}
+                    >
+                      {t("pular_pista")}
+                    </button>
+                  )}
+                  <BotaoConfirmar aoConfirmar={desistir}>{t("desistir")}</BotaoConfirmar>
+                </div>
               </section>
             )}
             </div>

@@ -1321,8 +1321,17 @@
   font-size: max(var(--letra), 0.8em);
 }
 
-.ilimitado-pular {
+/* Pular a pista e desistir, embaixo da busca. */
+.palpite-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 10px;
+}
+
+.palpite.pulada {
+  border-left-color: var(--texto-suave);
+  color: var(--texto-suave);
 }
 
 @media (max-width: 520px) {
