@@ -14,12 +14,18 @@ export const ordemCerta = ({ jogadores }) =>
   jogadores.map((_, k) => k).sort((a, b) => jogadores[b].valor - jogadores[a].valor);
 
 // lugares[k]: a posição (de 0 a 9) dada ao jogador k. Vale 1 ponto na posição certa ou numa vizinha.
+// certos[k]: ganhou o ponto; exatos[k]: acertou a posição em cheio (verde; a vizinha fica amarela).
 export function avaliar(desafio, lugares) {
   const ordem = ordemCerta(desafio);
-  const certos = lugares.map((lugar, k) => Math.abs(ordem.indexOf(k) - lugar) <= 1);
+  const distancia = lugares.map((lugar, k) => Math.abs(ordem.indexOf(k) - lugar));
+  const certos = distancia.map((d) => d <= 1);
+  const exatos = distancia.map((d) => d === 0);
   const pontos = certos.filter(Boolean).length;
-  return { ordem, certos, pontos, acertou: pontos >= PONTOS_PARA_VENCER };
+  return { ordem, certos, exatos, pontos, acertou: pontos >= PONTOS_PARA_VENCER };
 }
+
+// "certo" (posição exata), "quase" (uma posição de diferença, também vale o ponto) ou "errado".
+export const situacao = ({ certos, exatos }, k) => (exatos[k] ? "certo" : certos[k] ? "quase" : "errado");
 
 // Modo ilimitado: uma estatística e 10 jogadores conhecidos (os que têm geração), com números diferentes.
 export function sortearRanking(jogadores) {

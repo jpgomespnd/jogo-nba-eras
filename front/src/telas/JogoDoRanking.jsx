@@ -5,7 +5,7 @@ import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import MolduraDiario from "../diarios/MolduraDiario.jsx";
 import Numeros from "../diarios/Numeros.jsx";
-import { avaliar, JOGO_RANKING as JOGO, TAMANHO } from "../diarios/ranking.js";
+import { avaliar, situacao, JOGO_RANKING as JOGO, TAMANHO } from "../diarios/ranking.js";
 import Ranking from "../diarios/Ranking.jsx";
 import { useDia } from "../diarios/useDia.js";
 import { useTexto } from "../idioma.js";
@@ -25,10 +25,12 @@ export default function JogoDoRanking() {
     salvarProgresso(JOGO, novo);
   }
 
-  // Um quadradinho por posição do ranking certo: verde se a pessoa acertou aquele jogador.
+  // Um quadradinho por posição do ranking certo: verde na posição exata, amarelo a uma de distância, vermelho longe.
   function textoParaCompartilhar() {
-    const { ordem, certos, pontos } = avaliar(desafio, lugares);
-    const quadrados = ordem.map((k) => (certos[k] ? "🟩" : "🟥")).join("");
+    const avaliacao = avaliar(desafio, lugares);
+    const { ordem, pontos } = avaliacao;
+    const cor = { certo: "🟩", quase: "🟨", errado: "🟥" };
+    const quadrados = ordem.map((k) => cor[situacao(avaliacao, k)]).join("");
     return `${t("ranking_titulo")} #${n} · ${pontos}/${TAMANHO}\n${quadrados}`;
   }
 

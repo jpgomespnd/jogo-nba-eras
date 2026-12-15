@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { useTexto } from "../idioma.js";
 import { mostrar } from "./maiorMenor.js";
-import { avaliar, TAMANHO } from "./ranking.js";
+import { avaliar, situacao, TAMANHO } from "./ranking.js";
+
+const MARCA = { certo: "✓", quase: "≈", errado: "✗" };
 
 function Foto({ jogador, tamanho }) {
   return (
@@ -34,7 +36,8 @@ export default function Ranking({ desafio, lugares, aoColocar, resultado }) {
   }, [fim]);
 
   if (fim) {
-    const { ordem, certos, pontos, acertou } = avaliar(desafio, lugares);
+    const avaliacao = avaliar(desafio, lugares);
+    const { ordem, pontos, acertou } = avaliacao;
     const veredito = pontos === TAMANHO ? "ranking_perfeito" : acertou ? "ranking_vitoria" : "nao_foi_dessa_vez";
     return (
       <>
@@ -52,13 +55,13 @@ export default function Ranking({ desafio, lugares, aoColocar, resultado }) {
         <h2 className="titulo-secao">{t("ranking_certo")}</h2>
         <ol className="rank-lista">
           {ordem.map((k, i) => (
-            <li key={jogadores[k].id} className={`rank-linha ${certos[k] ? "certo" : "errado"}`}>
+            <li key={jogadores[k].id} className={`rank-linha ${situacao(avaliacao, k)}`}>
               <span className="rank-posicao">{t("ranking_posicao", { n: i + 1 })}</span>
               <Foto jogador={jogadores[k]} tamanho={40} />
               <span className="rank-nome">
                 <span translate="no">{jogadores[k].nome}</span>
                 <small>
-                  <span aria-hidden="true">{certos[k] ? "✓" : "✗"}</span>{" "}
+                  <span aria-hidden="true">{MARCA[situacao(avaliacao, k)]}</span>{" "}
                   {t("ranking_voce", { n: t("ranking_posicao", { n: lugares[k] + 1 }) })}
                 </small>
               </span>

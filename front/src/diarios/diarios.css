@@ -1727,6 +1727,11 @@
   border-left: 5px solid #2fbf71;
 }
 
+/* Uma posição de diferença: também vale o ponto, mas não é a posição exata. */
+.rank-linha.quase {
+  border-left: 5px solid #e3b100;
+}
+
 .rank-linha.errado {
   border-left: 5px solid var(--alerta);
 }
