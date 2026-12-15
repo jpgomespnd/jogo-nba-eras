@@ -549,6 +549,7 @@
 
 .confronto-destaques li {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -942,56 +943,6 @@
   display: flex;
   align-items: center;
   gap: 16px;
-}
-
-.camisa {
-  flex: none;
-}
-
-.foto-jogador {
-  position: relative;
-  flex: none;
-  width: var(--tamanho-foto);
-  margin: 0;
-}
-
-.foto-jogador img {
-  display: block;
-  width: var(--tamanho-foto);
-  height: var(--tamanho-foto);
-  object-fit: cover;
-  object-position: 50% 15%;
-  border-radius: 8px;
-  border: 2px solid var(--borda);
-  background: var(--painel);
-}
-
-.foto-credito {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.6);
-  color: #fff;
-  font: italic 700 11px/1 Georgia, serif;
-  text-decoration: none;
-  opacity: 0.75;
-}
-
-.foto-credito:hover,
-.foto-credito:focus-visible {
-  opacity: 1;
-}
-
-/* Área de toque maior que o desenho, para o dedo acertar no celular. */
-.foto-credito::after {
-  content: "";
-  position: absolute;
-  inset: -12px;
 }
 
 /* Top 100 */

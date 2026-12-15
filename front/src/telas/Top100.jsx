@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import BotaoConfirmar from "../componentes/BotaoConfirmar.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { numero } from "../formato.js";
@@ -47,8 +48,11 @@ export function Grade({ dia, lista, acertos, terminou }) {
             <span className="top100-posicao">{i + 1}</span>
             {achou || terminou ? (
               <>
-                <span className="top100-nome" translate="no">
-                  {nome}
+                <span className="foto-e-nome">
+                  <FotoDoJogador id={id} nome={nome} tamanho={26} />
+                  <span className="top100-nome" translate="no">
+                    {nome}
+                  </span>
                 </span>
                 <span className="top100-valor placar-numero">
                   {numero(valor, dia.tipo === "media" ? 1 : 0)} <small>{sigla}</small>

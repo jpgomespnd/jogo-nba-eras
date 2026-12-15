@@ -1,4 +1,5 @@
 import { campanha, comSinal, numero } from "../formato.js";
+import FotoDoJogador from "./FotoDoJogador.jsx";
 import { useTexto } from "../idioma.js";
 
 export default function CartaTime({ lado, rotulo, temporadas, temporada, times, time, aoTrocarTemporada, aoTrocarTime, desativado = false }) {
@@ -54,7 +55,10 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
           <ol className="cestinhas">
             {time.destaques.map((d) => (
               <li key={d.jogador}>
-                <span translate="no">{d.jogador}</span>
+                <span className="foto-e-nome">
+                  <FotoDoJogador nome={d.jogador} tamanho={20} time={time.id} temporada={temporada} />
+                  <span translate="no">{d.jogador}</span>
+                </span>
                 <span className="placar-numero">{numero(d.pontos_por_jogo, 1)}</span>
               </li>
             ))}

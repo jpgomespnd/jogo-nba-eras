@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { Nome } from "../componentes/Nome.jsx";
 import { ERAS, campanha, numero, rotuloDaEra } from "../formato.js";
@@ -53,7 +54,11 @@ function CartaDoTime({ time, lado }) {
           .slice(0, 3)
           .map((j) => (
             <li key={j.id}>
-              <Nome>{j.nome}</Nome> <span className="placar-numero">{j.pts === null ? "—" : numero(j.pts, 1)}</span>
+              <span className="foto-e-nome">
+                <FotoDoJogador id={j.id} nome={j.nome} tamanho={22} time={time.id} temporada={time.temporada} />
+                <Nome>{j.nome}</Nome>
+              </span>{" "}
+              <span className="placar-numero">{j.pts === null ? "—" : numero(j.pts, 1)}</span>
             </li>
           ))}
       </ul>
@@ -117,7 +122,10 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
                     aria-pressed={palpite.mvp === j.id}
                     onClick={() => aoMudar({ mvp: j.id, nomeDoMvp: j.nome })}
                   >
-                    <span translate="no">{j.nome}</span>
+                    <span className="foto-e-nome">
+                      <FotoDoJogador id={j.id} nome={j.nome} tamanho={32} time={dia[lado].id} temporada={dia[lado].temporada} />
+                      <span translate="no">{j.nome}</span>
+                    </span>
                     {j.pts !== null && <small>{t("confronto_ppg", { pts: numero(j.pts, 1) })}</small>}
                   </button>
                 </li>

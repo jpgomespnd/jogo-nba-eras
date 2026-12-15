@@ -1,4 +1,5 @@
 import { api, usePedido } from "../api.js";
+import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import BotaoCompartilhar from "../componentes/BotaoCompartilhar.jsx";
 import { Nome } from "../componentes/Nome.jsx";
 import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
@@ -83,9 +84,12 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
         {serie.mvp && (
           <section className={`painel mvp lado-${lado}`} aria-label={t("mvp")}>
             <p className="titulo-secao">{t("mvp")}</p>
-            <p className="mvp-nome">
-              <Nome>{serie.mvp.jogador}</Nome> <span className="mvp-sigla" translate="no">{vencedor.sigla}</span>
-            </p>
+            <div className="foto-e-nome mvp-com-foto">
+              <FotoDoJogador nome={serie.mvp.jogador} tamanho={64} time={vencedor.id} temporada={vencedor.temporada} />
+              <p className="mvp-nome">
+                <Nome>{serie.mvp.jogador}</Nome> <span className="mvp-sigla" translate="no">{vencedor.sigla}</span>
+              </p>
+            </div>
             <p className="mvp-numeros">
               <span><b className="placar-numero">{numero(serie.mvp.pontos, 1)}</b> PTS</span>
               <span><b className="placar-numero">{numero(serie.mvp.rebotes, 1)}</b> REB</span>

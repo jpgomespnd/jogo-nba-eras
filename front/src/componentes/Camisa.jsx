@@ -1,7 +1,7 @@
 import { contraste, coresDoTime } from "../cores.js";
 
 // Avatar de camisa: uma regata com as cores aproximadas do time naquela época e o número (ou as iniciais) no peito.
-// Feito por nós em SVG, no lugar de fotos e logos, que são da NBA e dos times.
+// Feito por nós em SVG: aparece quando o jogador não tem foto da NBA nem foto livre.
 const NEUTRA = { principal: "#5b6475", secundaria: "#c9ced8" };
 
 const corDoTexto = (fundo) => (contraste(fundo, "#0b0b0b") >= contraste(fundo, "#ffffff") ? "#0b0b0b" : "#ffffff");

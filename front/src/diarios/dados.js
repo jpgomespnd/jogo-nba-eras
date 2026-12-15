@@ -85,6 +85,34 @@ export function carregarCarreira(n) {
   return carregar ? carregar() : Promise.resolve(null);
 }
 
+// Jogadores com foto oficial na NBA (de scripts/coletar_fotos_nba.py): quem não está aqui receberia a silhueta.
+let fotosNba = null;
+
+export function carregarFotosNba() {
+  fotosNba ??= import("./dados/fotos_nba.json")
+    .then((m) => new Set(m.default))
+    .catch(() => new Set());
+  return fotosNba;
+}
+
+export const fotoNba = (id) => `https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png`;
+
+// O id de um jogador pelo nome, para as telas que só recebem o nome (o simulador). Homônimos se separam pela
+// temporada em que jogaram.
+const porNome = new WeakMap();
+
+export function idPeloNome(lista, nome, temporada) {
+  if (!lista || !nome) return null;
+  if (!porNome.has(lista)) {
+    const mapa = new Map();
+    for (const j of lista) mapa.set(j[1], [...(mapa.get(j[1]) ?? []), j]);
+    porNome.set(lista, mapa);
+  }
+  const iguais = porNome.get(lista).get(nome) ?? [];
+  const daEpoca = temporada && iguais.find(([, , inicio, fim]) => inicio <= temporada && temporada <= fim);
+  return (daEpoca ?? iguais[0])?.[0] ?? null;
+}
+
 // Fotos livres do Wikimedia Commons (de scripts/coletar_fotos.py), com autor e licença para o crédito.
 let fotos = null;
 

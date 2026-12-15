@@ -604,6 +604,93 @@ select {
   border-bottom: 1px solid var(--borda);
 }
 
+/* Foto do jogador (FotoDoJogador.jsx), usada no simulador e nos jogos diários. */
+.camisa {
+  flex: none;
+}
+
+.foto-jogador {
+  position: relative;
+  flex: none;
+  width: var(--tamanho-foto);
+  margin: 0;
+}
+
+.foto-jogador img {
+  display: block;
+  width: var(--tamanho-foto);
+  height: var(--tamanho-foto);
+  object-fit: cover;
+  object-position: 50% 15%;
+  border-radius: 8px;
+  border: 2px solid var(--borda);
+  background: var(--painel);
+}
+
+/* A foto oficial da NBA vem com fundo transparente: o branco a deixa igual à do site da NBA, também no tema escuro. */
+.foto-jogador.foto-nba img {
+  background: #fff;
+}
+
+.foto-credito {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font: italic 700 11px/1 Georgia, serif;
+  text-decoration: none;
+  opacity: 0.75;
+}
+
+.foto-credito:hover,
+.foto-credito:focus-visible {
+  opacity: 1;
+}
+
+/* Área de toque maior que o desenho, para o dedo acertar no celular. */
+.foto-credito::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+/* Foto pequena ao lado do nome (cestinhas do cartão, MVP, listas dos diários). */
+.foto-e-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.foto-e-nome > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.foto-e-nome .foto-jogador img {
+  border-width: 1px;
+  border-radius: 6px;
+}
+
+.foto-e-nome .foto-credito {
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  font-size: 0.55rem;
+}
+
+.mvp-com-foto {
+  gap: 14px;
+}
+
 .carta-vazia {
   color: var(--texto-suave);
   padding: 32px 0;
