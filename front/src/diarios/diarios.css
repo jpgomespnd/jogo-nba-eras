@@ -1723,17 +1723,84 @@
   color: var(--texto);
 }
 
-.rank-linha.certo {
+/* No fim: o seu ranking ao lado do certo, posição por posição. Verde vale ponto; amarelo (uma posição de
+   diferença) só mostra que chegou perto. */
+.rank-comparacao {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  table-layout: fixed;
+}
+
+.rank-comparacao th[scope="col"] {
+  padding: 0 0 2px 8px;
+  text-align: left;
+}
+
+.rank-comparacao th[scope="col"]:first-child {
+  width: 2.6em;
+}
+
+.rank-comparacao .rank-posicao {
+  width: auto;
+  padding-right: 6px;
+  text-align: left;
+}
+
+.rank-celula {
+  padding: 4px 8px;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--painel);
+  vertical-align: middle;
+}
+
+.rank-celula > * {
+  vertical-align: middle;
+}
+
+.rank-celula .foto-jogador,
+.rank-celula .camisa {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.rank-celula .rank-nome {
+  display: inline-flex;
+  width: calc(100% - 44px);
+  overflow-wrap: anywhere;
+}
+
+.rank-celula.certo {
   border-left: 5px solid #2fbf71;
 }
 
-/* Uma posição de diferença: também vale o ponto, mas não é a posição exata. */
-.rank-linha.quase {
+.rank-celula.quase {
   border-left: 5px solid #e3b100;
 }
 
-.rank-linha.errado {
+.rank-celula.errado {
   border-left: 5px solid var(--alerta);
+}
+
+.rank-comparacao .foto-credito {
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  font-size: 0.6rem;
+}
+
+@media (max-width: 520px) {
+  .rank-celula .foto-jogador,
+  .rank-celula .camisa {
+    display: none;
+  }
+
+  .rank-celula .rank-nome {
+    width: 100%;
+    font-size: 0.9em;
+  }
 }
 
 .rank-posicao {

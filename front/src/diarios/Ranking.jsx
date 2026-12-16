@@ -5,6 +5,7 @@ import { mostrar } from "./maiorMenor.js";
 import { avaliar, situacao, TAMANHO } from "./ranking.js";
 
 const MARCA = { certo: "✓", quase: "≈", errado: "✗" };
+const ROTULO = { certo: "ranking_marca_certo", quase: "ranking_marca_quase", errado: "ranking_marca_errado" };
 
 function Foto({ jogador, tamanho }) {
   return (
@@ -52,23 +53,47 @@ export default function Ranking({ desafio, lugares, aoColocar, resultado }) {
           </p>
           {resultado}
         </section>
-        <h2 className="titulo-secao">{t("ranking_certo")}</h2>
-        <ol className="rank-lista">
-          {ordem.map((k, i) => (
-            <li key={jogadores[k].id} className={`rank-linha ${situacao(avaliacao, k)}`}>
-              <span className="rank-posicao">{t("ranking_posicao", { n: i + 1 })}</span>
-              <Foto jogador={jogadores[k]} tamanho={40} />
-              <span className="rank-nome">
-                <span translate="no">{jogadores[k].nome}</span>
-                <small>
-                  <span aria-hidden="true">{MARCA[situacao(avaliacao, k)]}</span>{" "}
-                  {t("ranking_voce", { n: t("ranking_posicao", { n: lugares[k] + 1 }) })}
-                </small>
-              </span>
-              <span className="placar-numero rank-valor">{mostrar(estatistica, jogadores[k].valor)}</span>
-            </li>
-          ))}
-        </ol>
+        {/* Posição por posição: quem você pôs ali (com a cor do acerto) e quem é de verdade (com o número). */}
+        <table className="rank-comparacao">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span className="visualmente-oculto">{t("ranking_posicao_coluna")}</span>
+              </th>
+              <th scope="col" className="titulo-secao">{t("ranking_seu")}</th>
+              <th scope="col" className="titulo-secao">{t("ranking_certo")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ordem.map((certo, i) => {
+              const seu = lugares.indexOf(i);
+              const como = situacao(avaliacao, seu);
+              return (
+                <tr key={i}>
+                  <th scope="row" className="rank-posicao">
+                    {t("ranking_posicao", { n: i + 1 })}
+                  </th>
+                  <td className={`rank-celula ${como}`}>
+                    <Foto jogador={jogadores[seu]} tamanho={32} />
+                    <span className="rank-nome">
+                      <span translate="no">{jogadores[seu].nome}</span>
+                      <small>
+                        <span aria-hidden="true">{MARCA[como]}</span> {t(ROTULO[como])}
+                      </small>
+                    </span>
+                  </td>
+                  <td className="rank-celula">
+                    <Foto jogador={jogadores[certo]} tamanho={32} />
+                    <span className="rank-nome">
+                      <span translate="no">{jogadores[certo].nome}</span>
+                      <small className="placar-numero">{mostrar(estatistica, jogadores[certo].valor)}</small>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </>
     );
   }

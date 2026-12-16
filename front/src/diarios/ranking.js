@@ -4,8 +4,8 @@
 export const JOGO_RANKING = "ranking";
 export const TAMANHO = 10;
 
-// O dia conta como vencido (para a sequência) com pelo menos 6 pontos em 10.
-const PONTOS_PARA_VENCER = 6;
+// O dia conta como vencido (para a sequência) com pelo menos 5 pontos em 10 (só posições exatas pontuam).
+const PONTOS_PARA_VENCER = 5;
 
 const ESTATISTICAS = ["pts", "reb", "ast", "fg3m", "pts_pj", "reb_pj", "ast_pj", "stl_pj", "blk_pj"];
 
@@ -13,19 +13,17 @@ const ESTATISTICAS = ["pts", "reb", "ast", "fg3m", "pts_pj", "reb_pj", "ast_pj",
 export const ordemCerta = ({ jogadores }) =>
   jogadores.map((_, k) => k).sort((a, b) => jogadores[b].valor - jogadores[a].valor);
 
-// lugares[k]: a posição (de 0 a 9) dada ao jogador k. Vale 1 ponto na posição certa ou numa vizinha.
-// certos[k]: ganhou o ponto; exatos[k]: acertou a posição em cheio (verde; a vizinha fica amarela).
+// lugares[k]: a posição (de 0 a 9) dada ao jogador k. Só a posição exata vale 1 ponto; a vizinha fica amarela na
+// tela, mas não pontua.
 export function avaliar(desafio, lugares) {
   const ordem = ordemCerta(desafio);
   const distancia = lugares.map((lugar, k) => Math.abs(ordem.indexOf(k) - lugar));
-  const certos = distancia.map((d) => d <= 1);
-  const exatos = distancia.map((d) => d === 0);
-  const pontos = certos.filter(Boolean).length;
-  return { ordem, certos, exatos, pontos, acertou: pontos >= PONTOS_PARA_VENCER };
+  const pontos = distancia.filter((d) => d === 0).length;
+  return { ordem, distancia, pontos, acertou: pontos >= PONTOS_PARA_VENCER };
 }
 
-// "certo" (posição exata), "quase" (uma posição de diferença, também vale o ponto) ou "errado".
-export const situacao = ({ certos, exatos }, k) => (exatos[k] ? "certo" : certos[k] ? "quase" : "errado");
+// "certo" (posição exata, 1 ponto), "quase" (uma posição de diferença, sem ponto) ou "errado".
+export const situacao = ({ distancia }, k) => (distancia[k] === 0 ? "certo" : distancia[k] === 1 ? "quase" : "errado");
 
 // Modo ilimitado: uma estatística e 10 jogadores conhecidos (os que têm geração), com números diferentes.
 export function sortearRanking(jogadores) {
