@@ -60,7 +60,7 @@ export default function JogoDoRanking() {
               <div className="acoes">
                 <BotaoCompartilharDiario jogo={JOGO} texto={textoParaCompartilhar()} />
               </div>
-              <Numeros numeros={estatisticas(progresso, n)} acertos="mm_dias_vencidos" />
+              <Numeros numeros={estatisticas(progresso, n)} acertos="ranking_dias_vencidos" />
               <Contagem />
             </>
           )

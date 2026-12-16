@@ -320,6 +320,14 @@
   font-size: 1.2em;
 }
 
+/* No fim de cada jogo diário: o botão do próximo jogo que falta hoje, logo acima da contagem. */
+.proximo-diario {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
 /* Página dos jogos diários */
 /* A aba dos jogos: duas colunas de quadros, com altura calculada para os dez caberem na primeira tela. */
 .diario-inicio {
