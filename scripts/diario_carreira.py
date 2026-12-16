@@ -1,5 +1,5 @@
 """Gera o "Whose Career?" dos jogos diários: a tabela de carreira de um jogador, temporada por temporada, com os
-times à mostra e o nome escondido. Cada erro abre uma dica (posição, draft, faculdade ou país, prêmios, iniciais).
+times à mostra e o nome escondido. Cada erro abre uma dica (posição, faculdade ou país, recorde de pontos, prêmios, iniciais).
 
 Os dados vêm da NBA (scripts/coletar_carreiras.py, em data/carreiras/), da história toda.
 

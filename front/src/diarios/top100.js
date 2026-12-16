@@ -9,10 +9,12 @@ export function pontuar(lista, acertos) {
   return acertos.reduce((soma, id) => soma + (posicao.get(id) ?? 0), 0);
 }
 
-// Tamanhos que quem joga pode escolher nas listas de franquia.
+// Tamanhos que quem joga pode escolher, em todas as listas.
 export const TAMANHOS = [10, 25, 50, 100];
 
-// Tamanho da lista do dia: as da liga têm sempre 100; nas de franquia, o escolhido (null antes da escolha).
-export const tamanhoDoDia = (dia, estado) => (dia.tipo === "franquia" ? (estado.tamanho ?? (estado.terminou ? 100 : null)) : 100);
+// Tamanho da lista do dia: o escolhido (null antes da escolha). Até dezembro de 2026 as listas da liga eram sempre
+// top 100 e não guardavam o tamanho: quem já tinha começado uma delas continua no 100.
+export const tamanhoDoDia = (estado) =>
+  estado.tamanho ?? (estado.terminou || estado.acertos.length || estado.erros.length ? 100 : null);
 
 export const VAZIO_TOP100 = { acertos: [], erros: [], terminou: false };

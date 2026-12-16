@@ -5,7 +5,9 @@
 
 **English** | [Português](README.pt-BR.md)
 
-A best-of-7 series simulator between NBA teams from different seasons (1970-71 onward), played under the conditions of an era you pick: the 2009-10 Lakers vs the 2016-17 Warriors in the 1990s, for example.
+**Play it: [What If Hoops](https://what-if-hoops.jpgomespnd.workers.dev)**
+
+A best-of-7 series simulator between NBA teams from different seasons (1970-71 onward), played under the conditions of an era you pick: the 2009-10 Lakers vs the 2016-17 Warriors in the 1990s, for example. The site also has [11 daily NBA games](#daily-games), each with an unlimited mode.
 
 | Validation | Result |
 |---|---|
@@ -29,9 +31,12 @@ flowchart LR
     banco --> sim["Simulator<br/>simulador.py · eras.py<br/>jogo_detalhado.py · confronto.py"]
     sim --> api["FastAPI<br/>api.py"]
     api --> front["React + Vite<br/>front/"]
+    banco --> diarios["Daily games<br/>diario_*.py · ilimitado.py"]
+    diarios --> json["JSON shipped<br/>with the site"]
+    json --> front
 ```
 
-The code and comments are in Portuguese; the website is in English.
+The code and comments are in Portuguese; the website is in English and Portuguese.
 
 ## How it works
 
@@ -50,6 +55,30 @@ The code and comments are in Portuguese; the website is in English.
 | `GET /eras` | Eras with description, pace, three-point volume and points per shot |
 | `POST /serie` | A series game by game: scores, box scores, plays, headlines, leaders, standout performances and the series MVP (no odds) |
 | `POST /revelar` | Each team's odds, the 4-0 to 4-3 distribution and each team's style in the era |
+
+## Daily games
+
+Eleven puzzle games with a new challenge every day at midnight. Everybody gets the same challenge, results can be shared as emoji squares, and every game except the Matchup of the Day has an unlimited mode with random challenges and a best-run record.
+
+| Game | How it works |
+|---|---|
+| Who did it? | A real stat line from one game. Guess the player in 6 tries; each miss unlocks a clue (season, season averages, college or country, position, team, initials). |
+| Matchup of the Day | Two teams from different eras in a best-of-7. Call the winner, the length and the MVP, then watch the series in the simulator. |
+| Top 100 | A real list of 100 players (career, season or playoffs). Name as many as you can; deeper names are worth more. |
+| Whose Career? | A real career, season by season, with the teams showing. Name the player in 6 tries; clues: position, college or country, career high, awards, initials. |
+| Higher or Lower | Two players, one career stat: does the second one have more or less? 10 rounds. |
+| Which Way? | Take the ball to the rim through five generations of players, finding the path with the biggest total. |
+| Can You Nail It? | One target number, five picks: land as close as you can. |
+| How Close? | Name 5 players whose careers add up to a target number. |
+| Where Does He Rank? | 10 players arrive one at a time; place each one in a top-10 without knowing who comes next. Only the exact spot scores. |
+| What Connects Them? | 16 players, 4 secret connections. Find the groups of 4. |
+| Can You Connect Them? | Get from one player to another through teammates. |
+
+**How it's built.** The challenges are generated ahead of time by Python scripts (`diarios.py`, `diario_*.py`, `ilimitado.py`) and shipped with the site as JSON in `front/src/diarios/dados/`, so the daily games never wake the API up. Re-running a script only changes days that haven't been published yet. Progress, streaks and records stay in the browser (`localStorage`); nothing is sent to a server.
+
+**Data.** Box scores come from the database above (1970-71 onward). Careers, positions, colleges, awards and jersey numbers come from the NBA's player pages (`coletar_carreiras.py`), and all-time career totals from the official leaders (`coletar_lideres.py`, `coletar_totais.py`). The connections in What Connects Them? that the NBA data doesn't cover (brothers, dunk contests, names) are listed in `ligacoes.py`.
+
+**Photos.** Official NBA headshots where the NBA has one (`coletar_fotos_nba.py` keeps only real photos, since the CDN answers with a silhouette for the others), then a freely licensed photo from Wikimedia Commons with its credit (`coletar_fotos.py`), and finally a jersey with the player's initials.
 
 ## Running it
 
@@ -86,6 +115,7 @@ Opens at http://localhost:5173. Set `VITE_API_URL` to point it at another API.
 - `tests/test_simulador.py`: simulator properties on fabricated data, no database needed: a team against itself wins ~50%, the order of the teams doesn't matter, home court helps, the box score adds up to the final score, a series ends at 4 wins, translating a team to its own season changes nothing.
 - `tests/test_api.py` and `tests/test_eras_banco.py`: the API (including the production protections: field limits, per-IP rate limit, CORS, headers and cache) and era consistency with real teams. They need a database, the full one or the lean one in `deploy/`, and are skipped without one.
 - `tests/test_eras_antigas.py`: the 1970s and 1980s: how gaps are filled from the games that have the stat, best-of-3 series, teams without 3-pointers, the order of the eras, and that estimates appear only where the NBA has no record.
+- `tests/test_diario_*.py`, `tests/test_diarios.py`, `tests/test_ilimitado.py` and `tests/test_pistas_*.py`: the daily games: published days never change, no repeated challenges, every puzzle has exactly one answer where it should, and the clues come out right.
 
 [GitHub Actions](.github/workflows/ci.yml) runs on every push and pull request: tests, front-end lint and build, and `pip-audit` and `npm audit` for known vulnerabilities. The full database (~140 MB) is not on GitHub, so CI runs the tests on the lean production database (`BANCO_NBA=deploy/nba_eras_api.db`). Dependabot proposes updates for pip, npm and GitHub Actions.
 
@@ -93,12 +123,12 @@ Full validations, with the database: `validar_playoffs.py`, `validar_estimativa.
 
 ## Deploy
 
-The API runs on [Render](https://render.com) (free plan) and the site on [Cloudflare Pages](https://pages.cloudflare.com) (free).
+The API runs on [Render](https://render.com) (free plan) and the site on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/) static assets (free).
 
 | | Free plan | Watch out for |
 |---|---|---|
 | Render (API) | 512 MB of RAM, 0.1 CPU, 750 hours a month | Sleeps after 15 minutes without traffic; the first request then takes about a minute (the site explains the wait). A paid instance (~US$ 7/month) never sleeps. |
-| Cloudflare Pages (site) | 500 builds a month | Nothing relevant for a static site. |
+| Cloudflare Workers (site) | 100,000 requests a day | Static files are free and unlimited; nothing relevant for this site. |
 
 **Lean database.** The API doesn't read the full database: `scripts/banco_enxuto.py` builds `deploy/nba_eras_api.db` (~5 MB, in Git) with the model tables, the playoff games used to find the champions and each player's and team's regular-season totals, already summed (`somas_jogador`, `somas_time`). Rebuild it whenever the full database changes, then commit it:
 
@@ -108,7 +138,7 @@ The API runs on [Render](https://render.com) (free plan) and the site on [Cloudf
 
 The API opens the database read-only, and its responses are identical on both databases.
 
-**API on Render.** New → Blueprint → pick this repository; [`render.yaml`](render.yaml) sets everything up. Render asks for `ORIGENS_DO_FRONT`: the site address (for example `https://what-if-hoops.pages.dev`, plus the custom domain if there is one, comma-separated). Every push to `main` that touches the API redeploys it.
+**API on Render.** New → Blueprint → pick this repository; [`render.yaml`](render.yaml) sets everything up. Render asks for `ORIGENS_DO_FRONT`: the site address (for example `https://what-if-hoops.jpgomespnd.workers.dev`, plus the custom domain if there is one, comma-separated). Every push to `main` that touches the API redeploys it.
 
 | Variable | What it does |
 |---|---|
@@ -122,14 +152,14 @@ The API opens the database read-only, and its responses are identical on both da
 
 The API also compresses responses (a series drops from ~330 KB to ~35 KB) and keeps the deterministic ones in memory: the odds of each matchup (fixed seed), each series by matchup and seed, and each season's teams. HTTPS comes from Render.
 
-**Site on Cloudflare Pages.** Workers & Pages → Create → Pages → connect the repository, with:
+**Site on Cloudflare Workers.** Workers & Pages → Create → Import a repository, with:
 
 - Root directory: `front`
 - Build command: `npm run build`
-- Output directory: `dist`
-- Environment variable: `VITE_API_URL` = the API address on Render (for example `https://what-if-hoops-api.onrender.com`). Without it the build fails on purpose.
+- Deploy command: `npx wrangler deploy --assets=./dist --name=what-if-hoops --compatibility-date=2026-11-01`
+- Build variable: `VITE_API_URL` = the API address on Render (for example `https://what-if-hoops-api.onrender.com`). Without it the build fails on purpose.
 
-The build writes a `_headers` file with the security headers and a content policy that only lets the page talk to itself, Google Fonts and the API.
+Every push to `main` publishes the site. The build writes a `_headers` file with the security headers and a content policy that only lets the page talk to itself, Google Fonts, the API and the two photo sources (cdn.nba.com and Wikimedia Commons).
 
 ## Data
 
@@ -165,4 +195,4 @@ The 1970s are the least accurate era: even with the real stats, the 1975-76 to 1
 
 It doesn't model injuries (on purpose: it's each team at its best), coaching adjustments or individual playoff experience. Team strength comes from team numbers; players only decide who made each play.
 
-Unofficial project, not affiliated with the NBA. [MIT](LICENSE) license.
+Unofficial fan project, not affiliated with the NBA. Player photos © NBA. [MIT](LICENSE) license (code only).

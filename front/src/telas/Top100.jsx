@@ -164,8 +164,8 @@ export default function Top100() {
 
   const nomes = useMemo(() => new Map((jogadores ?? []).map((j) => [j[0], j[1]])), [jogadores]);
   const principal = (n && progresso[n]) || VAZIO_TOP100;
-  // Listas de franquia: quem joga escolhe o tamanho (top 10, 25, 50 ou 100); as da liga são sempre top 100.
-  const tamanhoPrincipal = dia ? tamanhoDoDia(dia, principal) : null;
+  // Quem joga escolhe o tamanho (top 10, 25, 50 ou 100) antes de começar.
+  const tamanhoPrincipal = dia ? tamanhoDoDia(principal) : null;
   // Rodada extra: depois de terminar o dia, a mesma lista em outro tamanho. Fica guardada à parte, em extras,
   // e não mexe na sequência nem no recorde (quem joga já viu respostas).
   const extra = principal.terminou && principal.aberto !== tamanhoPrincipal ? principal.aberto : undefined;
