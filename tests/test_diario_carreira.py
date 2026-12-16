@@ -45,13 +45,18 @@ def candidato(estreia, anos=6, pts=3000, draft="Undrafted"):
 
 
 def test_escolher_reveza_decadas_sem_repetir_e_pula_carreiras_curtas():
-    candidatos = {i: candidato(f"{1960 + 10 * (i % 3)}-61") for i in range(9)}
+    candidatos = {i: candidato(f"{1970 + 10 * (i % 3)}-{71 + 10 * (i % 3)}") for i in range(9)}
     candidatos[99] = candidato("2000-01", anos=3)
     escolhidos = dc.escolher(candidatos, 6, random.Random(2), usados=[0])
     assert len(set(escolhidos)) == 6
     assert 0 not in escolhidos and 99 not in escolhidos
     decadas = [dc.decada_de_estreia(candidatos[i]) for i in escolhidos]
-    assert set(decadas[:3]) == {196, 197, 198}
+    assert set(decadas[:3]) == {197, 198, 199}
+
+
+def test_escolher_pula_carreiras_de_antes_de_1970():
+    candidatos = {1: candidato("1965-66"), 2: candidato("1975-76")}
+    assert dc.escolher(candidatos, 1, random.Random(1)) == [2]
 
 
 def test_escolher_avisa_quando_faltam():

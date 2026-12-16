@@ -2,7 +2,8 @@
 
 O recorde sai do banco: o maior número de pontos num jogo da temporada regular, com a temporada em que aconteceu
 (a primeira vez, se ele repetiu a marca). O banco só tem box scores desde 1970-71; para quem começou antes, o
-recorde ficaria pela metade, então fica None e a tela mostra "Sem registro".
+recorde ficaria pela metade, então fica None e a tela mostra "Sem registro" (desde 15/12/2026 o diário só sorteia
+carreiras a partir de 1970-71; sobraram dois dias já publicados).
 Só acrescenta pistas.recorde: o jogador e as outras pistas de cada dia continuam iguais.
 
 Uso: python scripts/pistas_carreira.py (diario_carreira.py e ilimitado.py também chamam completar no fim)
@@ -45,6 +46,7 @@ def completar(desafios, conexao):
     sem = 0
     for d in desafios:
         d["pistas"]["recorde"] = achados.get(d["jogador"]) if completo(d) else None
+        d["pistas"].pop("altura", None)
         sem += d["pistas"]["recorde"] is None
     return sem
 

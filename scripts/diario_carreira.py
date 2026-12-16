@@ -126,11 +126,16 @@ def decada_de_estreia(dados):
     return int(dados["temporadas"][0]["SEASON_ID"][:3]) if dados["temporadas"] else None
 
 
+# Só carreiras que começaram a partir de 1970-71: o banco não tem os jogos de antes, e a pista do recorde de
+# pontos num jogo ficaria pela metade.
+PRIMEIRA_DECADA = 197
+
+
 def escolher(candidatos, dias, rng, usados=()):
     """candidatos: {player_id: dados}. Sem repetir; as décadas de estreia se revezam enquanto houver de cada uma."""
     por_decada = {}
     for player_id, dados in candidatos.items():
-        if player_id in usados or not elegivel(dados):
+        if player_id in usados or not elegivel(dados) or decada_de_estreia(dados) < PRIMEIRA_DECADA:
             continue
         por_decada.setdefault(decada_de_estreia(dados), []).append(player_id)
     for grupo in por_decada.values():
