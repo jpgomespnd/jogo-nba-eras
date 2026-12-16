@@ -29,9 +29,9 @@ function cabecalhosDoSite(urlDaApi) {
         "  Referrer-Policy: strict-origin-when-cross-origin",
         "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
         "  Strict-Transport-Security: max-age=31536000",
-        // Arquivos com hash no nome nunca mudam: o navegador pode guardar para sempre.
-        "/assets/*",
-        "  Cache-Control: public, max-age=31536000, immutable",
+        // Sem Cache-Control próprio para /assets/*: o Cloudflare aplicava a regra também à resposta 404. Quem abriu
+        // o site durante uma publicação (página nova, arquivo ainda não no ar) guardava o 404 por um ano e via a
+        // tela em branco. O padrão do Cloudflare (revalidar com ETag) custa pouco e nunca prende um erro.
       ];
       this.emitFile({ type: "asset", fileName: "_headers", source: linhas.join("\n") + "\n" });
     },
