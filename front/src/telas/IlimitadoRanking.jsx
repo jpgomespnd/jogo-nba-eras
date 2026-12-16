@@ -7,7 +7,8 @@ import Ranking from "../diarios/Ranking.jsx";
 import { useTexto } from "../idioma.js";
 
 const PARTIDA_NOVA = { seguidas: 0, recordeBatido: false };
-const INICIAL = { ...PARTIDA_NOVA, desafio: null, lugares: [], acertou: false, melhor: 0 };
+// modo: null até quem joga escolher (de novo a cada partida nova), "classico" ou "livre".
+const INICIAL = { ...PARTIDA_NOVA, modo: null, desafio: null, lugares: [], terminou: false, acertou: false, melhor: 0 };
 
 // "Where Does He Rank?" sem fim: um ranking sorteado atrás do outro, até ficar abaixo da meta.
 export default function IlimitadoRanking() {
@@ -16,8 +17,12 @@ export default function IlimitadoRanking() {
   const { dados, erro, tentar } = useDados("maior-menor");
   const [estado, guardar] = useGuardado(JOGO, INICIAL);
   const { desafio, lugares } = estado;
+  // Guardado antes do modo Livre existir: era Clássico e acabava ao colocar o 10º.
+  const modo = estado.modo ?? (lugares.length ? "classico" : null);
+  const terminou = estado.terminou ?? lugares.length === TAMANHO;
 
-  const proximo = (base) => guardar({ ...base, desafio: sortearRanking(dados), lugares: [], acertou: false });
+  const proximo = (base) =>
+    guardar({ ...base, desafio: sortearRanking(dados), lugares: [], terminou: false, acertou: false });
 
   useEffect(() => {
     if (dados && !desafio) proximo(estado);
@@ -25,15 +30,21 @@ export default function IlimitadoRanking() {
   }, [dados, desafio]);
 
   function colocar(novos) {
-    if (novos.length < TAMANHO) {
-      guardar({ ...estado, lugares: novos });
+    if (modo === "livre" || novos.length < TAMANHO) {
+      guardar({ ...estado, modo, lugares: novos, terminou: false });
       return;
     }
+    fechar(novos);
+  }
+
+  function fechar(novos) {
     const { acertou } = avaliar(desafio, novos);
     const seguidas = estado.seguidas + (acertou ? 1 : 0);
     guardar({
       ...estado,
+      modo,
       lugares: novos,
+      terminou: true,
       acertou,
       seguidas,
       melhor: Math.max(estado.melhor, seguidas),
@@ -42,7 +53,7 @@ export default function IlimitadoRanking() {
   }
 
   function continuar() {
-    proximo(estado.acertou ? estado : { ...estado, ...PARTIDA_NOVA });
+    proximo(estado.acertou ? { ...estado, modo } : { ...estado, ...PARTIDA_NOVA, modo: null });
     window.scrollTo(0, 0);
   }
 
@@ -65,7 +76,11 @@ export default function IlimitadoRanking() {
         <Ranking
           desafio={desafio}
           lugares={lugares}
+          modo={modo}
+          terminou={terminou}
+          aoEscolherModo={(m) => guardar({ ...estado, modo: m })}
           aoColocar={colocar}
+          aoConfirmar={() => fechar(lugares)}
           resultado={
             <>
               {!estado.acertou && (

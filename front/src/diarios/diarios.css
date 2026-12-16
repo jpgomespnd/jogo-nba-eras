@@ -1731,6 +1731,73 @@
   color: var(--texto);
 }
 
+/* Livre: os já colocados são botões; o escolhido para mudar de lugar fica destacado. */
+.rank-linha.movel {
+  cursor: pointer;
+}
+
+.rank-linha.movel:hover {
+  border-color: var(--destaque);
+}
+
+.rank-linha.movel.escolhido {
+  border: 2px solid var(--destaque);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 25%, transparent);
+}
+
+.rank-alca {
+  color: var(--texto-suave);
+  font-size: 1.2rem;
+}
+
+.rank-ajuda {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.rank-da-vez .rank-confirmar {
+  margin-left: auto;
+}
+
+/* Antes de começar: Clássico ou Livre, lado a lado (um embaixo do outro no celular). */
+.rank-modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+}
+
+.rank-modos legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+
+.rank-modo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+  white-space: normal;
+}
+
+.rank-modo span {
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .rank-modos {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* No fim: o seu ranking ao lado do certo, posição por posição. Verde vale ponto; amarelo (uma posição de
    diferença) só mostra que chegou perto. */
 .rank-comparacao {
