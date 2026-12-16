@@ -60,6 +60,10 @@ O código e os comentários estão em português; o site está em inglês e port
 
 Onze jogos de quebra-cabeça com um desafio novo todo dia à meia-noite. Todo mundo recebe o mesmo desafio, o resultado pode ser compartilhado em quadradinhos de emoji e todos os jogos, menos o Confronto do Dia, têm um modo ilimitado com desafios sorteados e recorde de sequência.
 
+| Todos os jogos diários | Where Does He Rank?, no fim |
+|---|---|
+| ![Jogos diários](docs/img/diarios.png) | ![Where Does He Rank?](docs/img/ranking.png) |
+
 | Jogo | Como funciona |
 |---|---|
 | Quem fez essa linha? | A linha estatística real de um jogo. Adivinhe o jogador em 6 tentativas; cada erro abre uma dica (temporada, médias na temporada, faculdade ou país, posição, time, iniciais). |

@@ -60,6 +60,10 @@ The code and comments are in Portuguese; the website is in English and Portugues
 
 Eleven puzzle games with a new challenge every day at midnight. Everybody gets the same challenge, results can be shared as emoji squares, and every game except the Matchup of the Day has an unlimited mode with random challenges and a best-run record.
 
+| All the daily games | Where Does He Rank?, at the end |
+|---|---|
+| ![Daily games](docs/img/diarios.png) | ![Where Does He Rank?](docs/img/ranking.png) |
+
 | Game | How it works |
 |---|---|
 | Who did it? | A real stat line from one game. Guess the player in 6 tries; each miss unlocks a clue (season, season averages, college or country, position, team, initials). |
