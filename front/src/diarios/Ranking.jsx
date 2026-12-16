@@ -78,7 +78,16 @@ export default function Ranking({ desafio, lugares, aoColocar, resultado }) {
                     <span className="rank-nome">
                       <span translate="no">{jogadores[seu].nome}</span>
                       <small>
-                        <span aria-hidden="true">{MARCA[como]}</span> {t(ROTULO[como])}
+                        <span aria-hidden="true">{MARCA[como]}</span>{" "}
+                        {como === "certo" ? (
+                          t(ROTULO[como])
+                        ) : (
+                          <>
+                            {/* No celular some o rótulo e fica só "o certo é 9º", para caber numa linha. */}
+                            <span className="rank-rotulo">{`${t(ROTULO[como])} · `}</span>
+                            {t("ranking_e_de_verdade", { n: t("ranking_posicao", { n: ordem.indexOf(seu) + 1 }) })}
+                          </>
+                        )}
                       </small>
                     </span>
                   </td>
