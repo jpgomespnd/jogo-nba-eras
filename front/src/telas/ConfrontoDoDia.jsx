@@ -7,7 +7,7 @@ import { useTexto } from "../idioma.js";
 import { useCoresDosTimes } from "../visual.js";
 import { estatisticas, lerProgresso, numeroDoDia, salvarProgresso, useHoje } from "../diarios/base.js";
 import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
-import { JOGO_CONFRONTO as JOGO, PLACARES, PONTOS, conferir, textoDoPlacar } from "../diarios/confronto.js";
+import { JOGO_CONFRONTO as JOGO, PONTOS, conferir, textoDoPlacar } from "../diarios/confronto.js";
 import Contagem from "../diarios/Contagem.jsx";
 import { carregarConfronto, carregarIndiceDoConfronto } from "../diarios/dados.js";
 import Numeros from "../diarios/Numeros.jsx";
@@ -49,22 +49,60 @@ function CartaDoTime({ time, lado }) {
         {t("campanha_curta", { campanha: campanha(time) })}
         {time.campeao && <span className="selo-campeao">{t("confronto_campeao")}</span>}
       </p>
-      <ul className="confronto-destaques" aria-label={t("confronto_cestinhas")}>
-        {porPontos(time.jogadores)
-          .slice(0, 3)
-          .map((j) => (
-            <li key={j.id}>
-              <span className="foto-e-nome">
-                <FotoDoJogador id={j.id} nome={j.nome} tamanho={22} time={time.id} temporada={time.temporada} />
-                <Nome>{j.nome}</Nome>
-              </span>{" "}
-              <span className="placar-numero">{j.pts === null ? "—" : numero(j.pts, 1)}</span>
-            </li>
-          ))}
-      </ul>
     </article>
   );
 }
+
+// O cartaz da luta: os dois times nas cores da camisa, com o selo "VS" carimbado no meio.
+function Cartaz({ dia }) {
+  return (
+    <div className="confronto-times">
+      <CartaDoTime time={dia.a} lado="a" />
+      <span className="confronto-x" aria-hidden="true">
+        VS
+      </span>
+      <CartaDoTime time={dia.b} lado="b" />
+    </div>
+  );
+}
+
+// A ficha, como na pesagem: os três cestinhas de cada time frente a frente, com foto.
+function Ficha({ dia }) {
+  const t = useTexto();
+  const [a, b] = ["a", "b"].map((lado) => porPontos(dia[lado].jogadores).slice(0, 3));
+  const jogador = (j, time, lado) =>
+    j ? (
+      <span className={`confronto-ficha-jogador lado-${lado}`}>
+        <FotoDoJogador id={j.id} nome={j.nome} tamanho={28} time={time.id} temporada={time.temporada} />
+        <span>
+          <Nome>{j.nome}</Nome> <strong className="placar-numero">{j.pts === null ? "—" : numero(j.pts, 1)}</strong>
+        </span>
+      </span>
+    ) : (
+      <span />
+    );
+  return (
+    <section className="painel confronto-ficha" aria-label={t("confronto_cestinhas")}>
+      <p className="titulo-secao">{t("confronto_cestinhas")}</p>
+      <ol>
+        {[0, 1, 2].map((i) => (
+          <li key={i}>
+            {jogador(a[i], dia.a, "a")}
+            <span className="confronto-ficha-rotulo">{i + 1}º</span>
+            {jogador(b[i], dia.b, "b")}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// A faixa dos placares, de 4-0 para A até 0-4 (4-0 para B), com a cor de cada time mais forte nas pontas.
+const FAIXA = [
+  ...[4, 5, 6, 7].map((jogos) => ({ lado: "a", jogos })),
+  ...[7, 6, 5, 4].map((jogos) => ({ lado: "b", jogos })),
+];
+const textoNaFaixa = (p) => (p.lado === "a" ? textoDoPlacar(p) : `${p.jogos - 4}-4`);
 
 // Antes da série: quem vence e em quantos jogos, e quem será o MVP.
 function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
@@ -80,30 +118,40 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
     <>
       <fieldset className="painel confronto-escolha">
         <legend className="titulo-secao">{t("confronto_quem_vence")}</legend>
-        <div className="confronto-placares">
-          {["a", "b"].map((lado) => (
-            <div key={lado} className={`confronto-placares-lado lado-${lado}`}>
-              <span className="confronto-placares-sigla" translate="no">
-                {sigla(lado)}
-              </span>
-              {PLACARES.filter((p) => p.lado === lado).map((p) => {
-                const escolhido = palpite.serie?.lado === p.lado && palpite.serie?.jogos === p.jogos;
-                return (
-                  <button
-                    key={p.jogos}
-                    type="button"
-                    className={`botao confronto-opcao ${escolhido ? "escolhido" : ""}`}
-                    aria-pressed={escolhido}
-                    aria-label={t("confronto_vence_por", { time: sigla(lado), placar: textoDoPlacar(p) })}
-                    onClick={() => aoMudar({ serie: p })}
-                  >
-                    {textoDoPlacar(p)}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        <div className="confronto-faixa-siglas" aria-hidden="true">
+          <span className="lado-a" translate="no">
+            {sigla("a")}
+          </span>
+          <span className="lado-b" translate="no">
+            {sigla("b")}
+          </span>
         </div>
+        <div className="confronto-faixa">
+          {FAIXA.map((p) => {
+            const escolhido = palpite.serie?.lado === p.lado && palpite.serie?.jogos === p.jogos;
+            return (
+              <button
+                key={`${p.lado}${p.jogos}`}
+                type="button"
+                className={`confronto-opcao lado-${p.lado} jogos-${p.jogos} ${escolhido ? "escolhido" : ""}`}
+                aria-pressed={escolhido}
+                aria-label={t("confronto_vence_por", { time: sigla(p.lado), placar: textoDoPlacar(p) })}
+                onClick={() => aoMudar({ serie: p })}
+              >
+                {textoNaFaixa(p)}
+              </button>
+            );
+          })}
+        </div>
+        {palpite.serie && (
+          <p className="confronto-ajuda">
+            {t("confronto_palpite_em", {
+              time: <Nome>{sigla(palpite.serie.lado)}</Nome>,
+              jogos: palpite.serie.jogos,
+              pontos: PONTOS.placar,
+            })}
+          </p>
+        )}
       </fieldset>
 
       <fieldset className="painel confronto-escolha confronto-escolha-mvp">
@@ -125,6 +173,11 @@ function PalpiteAntes({ dia, palpite, aoMudar, aoComecar }) {
                     <span className="foto-e-nome">
                       <FotoDoJogador id={j.id} nome={j.nome} tamanho={32} time={dia[lado].id} temporada={dia[lado].temporada} />
                       <span translate="no">{j.nome}</span>
+                      {palpite.mvp === j.id && (
+                        <span className="confronto-mvp-marca" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
                     </span>
                     {j.pts !== null && <small>{t("confronto_ppg", { pts: numero(j.pts, 1) })}</small>}
                   </button>
@@ -335,13 +388,8 @@ export default function ConfrontoDoDia({ aoAssistir, aoRessimular }) {
           </section>
         ) : (
           <>
-            <div className="confronto-times">
-              <CartaDoTime time={dia.a} lado="a" />
-              <span className="confronto-x" aria-hidden="true">
-                ×
-              </span>
-              <CartaDoTime time={dia.b} lado="b" />
-            </div>
+            <Cartaz dia={dia} />
+            <Ficha dia={dia} />
             <PalpiteAntes
               dia={dia}
               palpite={palpite}

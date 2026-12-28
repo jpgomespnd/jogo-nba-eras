@@ -499,39 +499,67 @@
   color: var(--texto-suave);
 }
 
+/* O cartaz: dois blocos colados, cada um na cor da camisa do time, e o "VS" carimbado por cima. */
 .confronto-times {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+  overflow: hidden;
+  box-shadow: var(--relevo);
 }
 
 .confronto-x {
-  align-self: center;
-  color: var(--texto-suave);
-  font-size: 1.6rem;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  padding: 4px 12px;
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border: 2px solid var(--texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.8rem;
+  line-height: 1;
 }
 
 .confronto-time {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 16px;
-  background: var(--painel);
-  border: 1px solid var(--borda);
-  border-top: 4px solid var(--cor);
-  border-radius: var(--raio);
-  box-shadow: var(--relevo);
+  padding: 16px 18px 18px;
+  background: var(--camisa);
+  color: var(--sobre-camisa);
+  --texto-suave: var(--sobre-camisa);
+}
+
+.confronto-time .confronto-nome {
+  color: var(--camisa-texto);
+}
+
+/* Espaço no lado de dentro para o "VS" não cobrir os nomes. */
+.confronto-time.lado-a {
+  padding-right: 38px;
+}
+
+.confronto-time.lado-b {
+  padding-left: 38px;
+  text-align: right;
+  align-items: flex-end;
 }
 
 .confronto-temporada {
-  color: var(--texto-suave);
-  font-size: max(var(--letra), 0.9em);
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.85em);
+  opacity: 0.85;
 }
 
 .confronto-nome {
-  font-size: 1.3rem;
-  line-height: 1.15;
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  line-height: 1;
+  color: inherit;
 }
 
 .confronto-campanha {
@@ -539,27 +567,59 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
+  font-size: max(var(--letra), 0.9em);
+}
+
+.confronto-time.lado-b .confronto-campanha {
+  justify-content: flex-end;
+}
+
+/* A ficha: os cestinhas frente a frente, A à esquerda e B à direita. */
+.confronto-ficha ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.confronto-ficha li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--borda);
+}
+
+.confronto-ficha-rotulo {
   color: var(--texto-suave);
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.8em);
+}
+
+.confronto-ficha-jogador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: max(var(--letra), 0.9em);
+}
+
+.confronto-ficha-jogador > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.confronto-ficha-jogador.lado-b {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.confronto-ficha-jogador strong {
+  color: var(--cor);
 }
 
 .confronto-campanha .selo-campeao {
   margin: 0;
-}
-
-.confronto-destaques {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.confronto-destaques li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .confronto-escolha {
@@ -589,36 +649,98 @@
   font-size: max(var(--letra), 0.9em);
 }
 
-.confronto-placares,
 .confronto-mvps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-.confronto-placares-lado {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+/* A faixa dos placares: oito casas coladas, a cor do time forte nas varridas e clara nos 4-3. */
+.confronto-faixa-siglas {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
 }
 
-.confronto-placares-sigla {
-  grid-column: 1 / -1;
-  font-weight: 700;
+.confronto-faixa-siglas span {
   color: var(--cor);
 }
 
-.confronto-opcao {
-  min-height: 44px;
-  padding: 0 4px;
-  justify-content: center;
+.confronto-faixa {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+  overflow: hidden;
 }
 
-.confronto-opcao.escolhido,
+.confronto-opcao {
+  min-height: 48px;
+  padding: 0 2px;
+  border: 0;
+  border-left: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--camisa) var(--forca), var(--painel));
+  color: var(--texto);
+  font-family: var(--fonte-titulo);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.confronto-opcao:first-child {
+  border-left: 0;
+}
+
+.confronto-opcao.jogos-4 {
+  --forca: 100%;
+  color: var(--sobre-camisa);
+}
+
+.confronto-opcao.jogos-5 {
+  --forca: 60%;
+}
+
+.confronto-opcao.jogos-6 {
+  --forca: 35%;
+}
+
+.confronto-opcao.jogos-7 {
+  --forca: 18%;
+}
+
+.confronto-opcao:hover {
+  outline: 2px solid var(--texto);
+  outline-offset: -4px;
+}
+
+.confronto-opcao:focus-visible {
+  outline: 3px solid var(--destaque);
+  outline-offset: -3px;
+}
+
+.confronto-opcao.escolhido {
+  background: var(--texto);
+  color: var(--destaque);
+  outline: 3px solid var(--destaque);
+  outline-offset: -3px;
+}
+
 .confronto-mvp.escolhido {
-  background: var(--cor);
-  border-color: var(--cor);
-  color: var(--sobre);
+  background: var(--texto);
+  border-color: var(--texto);
+  border-left-color: var(--cor);
+  color: var(--painel);
+}
+
+.confronto-mvp-marca {
+  margin-left: 6px;
+  color: var(--destaque);
+  font-weight: 700;
+}
+
+.confronto-comecar .botao-principal {
+  min-height: 56px;
+  padding: 0 28px;
+  font-size: 1.2rem;
 }
 
 .confronto-mvp-lista {
@@ -733,7 +855,8 @@
 .mm-topo {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 14px;
 }
 
 .mm-topo p {
@@ -746,14 +869,51 @@
   text-transform: uppercase;
 }
 
-.mm-seguidas {
-  margin-left: 10px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: rgb(255 140 0 / 0.18);
-  color: var(--texto);
-  font-size: max(var(--letra), 0.8rem);
-  vertical-align: middle;
+/* A pilha de acertos seguidos: cada acerto novo põe uma carta em cima, que cai girando. */
+.mm-pilha {
+  position: relative;
+  width: 48px;
+  height: 58px;
+  margin-left: auto;
+  flex: none;
+}
+
+.mm-pilha > * {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  width: 38px;
+  height: 50px;
+  box-sizing: border-box;
+  border: 2px solid var(--texto);
+  background: var(--painel);
+}
+
+.mm-pilha > :nth-child(1) {
+  transform: rotate(8deg);
+}
+
+.mm-pilha > :nth-child(2) {
+  transform: rotate(-5deg);
+}
+
+.mm-pilha strong {
+  top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  animation: mm-carta 0.35s ease-out;
+}
+
+@keyframes mm-carta {
+  from {
+    transform: translateY(-14px) rotate(-14deg);
+    opacity: 0;
+  }
 }
 
 .mm-foi {
@@ -779,8 +939,12 @@
 .mm-progresso li {
   flex: 1;
   height: 6px;
-  border-radius: 3px;
+  border-radius: min(var(--raio), 3px);
   background: var(--borda);
+}
+
+.mm-progresso li.atual {
+  background: var(--texto);
 }
 
 .mm-progresso li.certo {
@@ -870,10 +1034,28 @@
   line-height: 1.25;
 }
 
+.mm-pergunta {
+  margin: 0;
+  font-size: max(var(--letra), 0.95rem);
+}
+
+.mm-botoes {
+  display: grid;
+  gap: 10px;
+}
+
 .mm-botao {
-  min-height: 52px;
+  min-height: 64px;
   justify-content: center;
-  font-size: 1.05rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
+  text-transform: uppercase;
+}
+
+.mm-botao.mm-mais {
+  background: var(--destaque);
+  border-color: var(--texto);
+  color: var(--sobre-destaque);
 }
 
 .mm-veredito {
@@ -908,6 +1090,16 @@
 
   .mm-valor {
     font-size: 1.8rem;
+  }
+
+  .mm-botoes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-pilha strong {
+    animation: none;
   }
 }
 
@@ -1122,21 +1314,21 @@
     flex-direction: column;
   }
 
-  .confronto-times {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .confronto-x {
-    justify-self: center;
-  }
-
-  .confronto-placares,
   .confronto-mvps {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .confronto-time {
-    padding: 12px 14px;
+    padding: 12px 14px 14px;
+  }
+
+  .confronto-opcao {
+    font-size: 0.95rem;
+  }
+
+  .confronto-x {
+    font-size: 1.3rem;
+    padding: 3px 8px;
   }
 }
 
@@ -1235,13 +1427,13 @@
     grid-column: 1 / -1;
   }
 
-  .diario.confronto:has(> .confronto-escolha-mvp) > :is(.confronto-times, .confronto-escolha, .confronto-comecar) {
+  .diario.confronto:has(> .confronto-escolha-mvp) > :is(.confronto-times, .confronto-ficha, .confronto-escolha, .confronto-comecar) {
     grid-column: 1;
   }
 
   .diario.confronto:has(> .confronto-escolha-mvp) > .confronto-escolha-mvp {
     grid-column: 2;
-    grid-row: span 3;
+    grid-row: span 4;
   }
 
   .carreira-tabela .carreira-rolagem {
@@ -1364,9 +1556,14 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
   background: var(--painel);
+}
+
+.quadra-painel > div {
+  flex: 1;
+  min-width: 0;
 }
 
 .quadra-estatistica {
@@ -1378,15 +1575,102 @@
   flex: none;
 }
 
+/* O alvo do cravar num visor de LED. */
 .quadra-alvo {
-  margin: 2px 0 0;
-  color: var(--texto-suave);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  margin: 0;
+  padding: 4px 12px 6px;
+  background: #0b0b0b;
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", monospace;
+  font-size: max(var(--letra), 0.7rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .quadra-alvo strong {
-  color: var(--texto);
-  font-size: calc(1.4rem * var(--numero-escala));
-  line-height: 1.1;
+  font-family: "JetBrains Mono", monospace;
+  font-size: calc(1.8rem * var(--numero-escala));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: 0 0 10px rgb(255 90 31 / 0.6);
+}
+
+/* A quadra em si: o piso, a bola em cima e a cesta embaixo. */
+.quadra {
+  padding: 10px 10px 12px;
+  background: color-mix(in srgb, var(--destaque) 9%, var(--painel));
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+}
+
+.quadra-bola {
+  display: block;
+  width: 30px;
+  margin: 0 auto 4px;
+  fill: var(--destaque);
+  stroke: var(--texto);
+  stroke-width: 1.5;
+}
+
+.quadra-bola path {
+  fill: none;
+}
+
+/* A régua do resultado. */
+.quadra-regua {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.quadra-regua-barra {
+  position: relative;
+  height: 28px;
+  border: 2px solid var(--texto);
+  background: repeating-linear-gradient(90deg, var(--painel) 0 10%, var(--borda) 10% calc(10% + 1px));
+}
+
+.quadra-regua-barra span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  max-width: 100%;
+  background: var(--destaque);
+  border-right: 2px solid var(--texto);
+  animation: quadra-regua 0.8s ease-out;
+}
+
+.quadra-regua-barra span.passou {
+  background: var(--alerta);
+}
+
+.quadra-regua-barra i {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--texto);
+}
+
+@keyframes quadra-regua {
+  from {
+    width: 0;
+  }
+}
+
+.quadra-regua-texto {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--texto-suave);
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.8rem);
 }
 
 .quadra-linhas {
@@ -1441,7 +1725,7 @@
   min-width: 0;
   padding: 8px 4px;
   border: 2px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
   text-align: center;
 }
@@ -1468,9 +1752,21 @@
   border-style: dashed;
 }
 
+/* Quem recebeu o passe acende em preto, com o número em laranja. */
 .quadra-jogador.escolhido {
-  border-color: var(--destaque);
+  border-color: var(--texto);
   border-style: solid;
+  background: var(--texto);
+  color: var(--painel);
+}
+
+.quadra-jogador.escolhido .quadra-nome span {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.quadra-jogador.escolhido .quadra-valor {
+  color: var(--destaque);
 }
 
 .quadra-jogador.escolhido.perfeito {
@@ -1511,7 +1807,7 @@
   position: absolute;
   inset: -2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: transparent;
   cursor: pointer;
 }
@@ -1547,6 +1843,12 @@
   stroke: #2fbf71;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .quadra-regua-barra span {
+    animation: none;
+  }
+}
+
 .quadra-legenda {
   display: flex;
   flex-wrap: wrap;
@@ -1573,6 +1875,19 @@
   .quadra-linha {
     gap: 4px;
   }
+
+  /* No cravar, com o alvo, a estatística vai numa linha só e o alvo e o botão dividem a de baixo. */
+  .quadra-painel:has(.quadra-alvo) {
+    flex-wrap: wrap;
+  }
+
+  .quadra-painel:has(.quadra-alvo) > div {
+    flex-basis: 100%;
+  }
+
+  .quadra-painel:has(.quadra-alvo) .botao {
+    flex: 1;
+  }
 }
 
 /* How Close? */
@@ -1590,10 +1905,63 @@
   text-shadow: var(--brilho-numero);
 }
 
-.alvo-vagas {
+/* A torre: os blocos sobem do chão até a linha tracejada do alvo. */
+.alvo-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.alvo-torre {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: flex-end;
+  min-height: 420px;
+  padding: 0 14px;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+  background: repeating-linear-gradient(0deg, var(--painel) 0 42px, var(--borda) 42px 43px);
+}
+
+.alvo-torre.passou .alvo-vagas {
+  animation: alvo-balanca 0.6s ease-in-out 2;
+  transform-origin: bottom center;
+}
+
+@keyframes alvo-balanca {
+  25% {
+    transform: rotate(-1.5deg);
+  }
+
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+.alvo-linha {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  z-index: 1;
+  margin: 0;
+  border-top: 4px dashed var(--texto);
+  pointer-events: none;
+}
+
+.alvo-linha span {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+}
+
+.alvo-vagas {
+  display: flex;
+  flex-direction: column-reverse;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1602,21 +1970,119 @@
 .alvo-vaga {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 68px;
-  padding: 8px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--painel);
+  gap: 10px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 4px 4px 4px 10px;
+  border: 2px solid var(--texto);
+  border-bottom-width: 0;
+  background: color-mix(in srgb, var(--destaque) var(--forca, 100%), var(--painel));
+  color: var(--sobre-destaque);
+  transition: height 0.4s ease-out;
 }
 
+.alvo-vaga:first-child {
+  border-bottom-width: 2px;
+}
+
+.alvo-vaga.bloco-2 {
+  --forca: 75%;
+}
+
+.alvo-vaga.bloco-3 {
+  --forca: 55%;
+  color: var(--texto);
+}
+
+.alvo-vaga.bloco-4 {
+  --forca: 38%;
+  color: var(--texto);
+}
+
+.alvo-vaga.bloco-5 {
+  --forca: 24%;
+  color: var(--texto);
+}
+
+/* As vagas vazias ficam por cima, apagadas; a próxima, tracejada em laranja. */
 .alvo-vaga.vazia {
-  border-style: dashed;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
   color: var(--texto-suave);
+  opacity: 0.4;
+}
+
+.alvo-vaga.vazia:not(.proxima) {
+  display: none;
+}
+
+.alvo-vaga.vazia.proxima {
+  margin-bottom: 4px;
+  border: 2px dashed var(--destaque);
+  opacity: 1;
+}
+
+.alvo-contas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 130px;
+}
+
+.alvo-conta {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 10px;
+  border: 2px solid var(--texto);
+  background: var(--painel);
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.75rem);
+  text-transform: uppercase;
+}
+
+.alvo-conta strong {
+  font-size: calc(1.8rem * var(--numero-escala));
+  line-height: 1.1;
+}
+
+.alvo-conta.escura {
+  background: var(--texto);
+  color: var(--painel);
+}
+
+.alvo-conta.escura span {
+  color: var(--destaque);
+}
+
+@media (max-width: 520px) {
+  .alvo-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .alvo-contas {
+    width: auto;
+    flex-direction: row;
+  }
+
+  .alvo-conta {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alvo-torre.passou .alvo-vagas {
+    animation: none;
+  }
+
+  .alvo-vaga {
+    transition: none;
+  }
 }
 
 .alvo-numero {
-  width: 48px;
+  width: 36px;
   text-align: center;
   font-weight: 700;
 }
@@ -1640,7 +2106,7 @@
   height: 44px;
   border: 0;
   background: transparent;
-  color: var(--texto-suave);
+  color: inherit;
   font-size: 1.5rem;
   cursor: pointer;
 }
@@ -1680,13 +2146,20 @@
   align-items: center;
   gap: 14px;
   padding: 10px 14px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--painel);
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--painel);
+  transform: rotate(-1.5deg);
+  box-shadow: var(--relevo);
 }
 
 .rank-da-vez p {
   margin: 0;
+}
+
+.rank-da-vez .diario-kicker {
+  color: var(--destaque);
 }
 
 .rank-nome-da-vez {
@@ -1696,10 +2169,12 @@
   text-transform: uppercase;
 }
 
+/* A escada: cada degrau um pouco mais para dentro, do 1º (em cima) ao 10º. */
 .rank-lista {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  margin-top: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1712,11 +2187,24 @@
   width: 100%;
   min-height: 52px;
   padding: 4px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
   background: var(--painel);
   color: var(--texto);
   text-align: left;
+}
+
+.rank-lista > li {
+  margin-left: calc(var(--degrau, 0) * 6px);
+}
+
+.rank-lista > li.rank-linha {
+  width: auto;
+}
+
+.rank-lista .rank-posicao {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
 }
 
 .rank-linha.vazia {
@@ -1726,9 +2214,30 @@
   cursor: pointer;
 }
 
-.rank-linha.vazia:hover {
-  border-color: var(--destaque);
-  color: var(--texto);
+.rank-linha.vazia {
+  background: transparent;
+}
+
+.rank-por-aqui {
+  display: none;
+  margin-left: auto;
+  font-weight: 700;
+}
+
+/* Passar o dedo (ou o mouse) num degrau livre acende ele em laranja: "Fulano aqui?". */
+.rank-linha.vazia:is(:hover, :focus-visible) {
+  border-style: solid;
+  border-color: var(--texto);
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+}
+
+.rank-linha.vazia:is(:hover, :focus-visible) .rank-por-aqui {
+  display: inline;
+}
+
+.rank-linha.vazia:is(:hover, :focus-visible) .rank-vazia-texto:empty {
+  display: none;
 }
 
 /* Livre: os já colocados são botões; o escolhido para mudar de lugar fica destacado. */
@@ -1825,7 +2334,7 @@
 .rank-celula {
   padding: 4px 8px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
   vertical-align: middle;
 }
@@ -2075,58 +2584,125 @@
   align-self: flex-end;
 }
 
-/* Can You Connect Them? */
+/* Can You Connect Them?: a bola vai de mão em mão pela quadra, em zigue-zague, do começo até a cesta. */
 .elos {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   margin: 0;
-  padding: 0;
+  padding: 14px;
   list-style: none;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--destaque) 9%, var(--painel));
 }
 
 .elo {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 60px;
-  padding: 6px 12px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
+  gap: 10px;
+  width: min(85%, 300px);
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
   background: var(--painel);
 }
 
-.elo.ponta {
-  border: 2px solid var(--destaque);
+.elo.lado-e {
+  align-self: flex-start;
+}
+
+.elo.lado-d {
+  align-self: flex-end;
+}
+
+.elo.ponta.comeco {
+  background: var(--texto);
+  color: var(--painel);
+}
+
+.elo.ponta.cesta {
+  background: var(--destaque);
+  color: var(--sobre-destaque);
 }
 
 .elo-nome {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   font-weight: 600;
 }
 
+.elo-nome small {
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.7rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.elo.ponta.comeco .elo-nome small {
+  color: var(--destaque);
+}
+
 .elo.ponta .elo-nome {
   font-family: var(--fonte-titulo);
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   font-weight: var(--titulo-peso);
   line-height: 1.1;
   text-transform: uppercase;
 }
 
+/* O passe: uma linha no meio da quadra com o time e a temporada em que jogaram juntos. */
 .elo-ligacao {
-  padding-left: 34px;
-  font-size: max(var(--letra), 0.85rem);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0;
+  font-family: var(--fonte-numero);
+  font-size: max(var(--letra), 0.78rem);
+}
+
+.elo-ligacao::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 3px solid var(--texto);
+}
+
+.elo-ligacao span {
+  position: relative;
+  padding: 2px 6px;
+  border: 1px solid var(--texto);
+  background: var(--painel);
+  text-align: center;
+}
+
+/* O que falta: tracejado em laranja até a cesta. */
+.elo-ligacao.falta::before {
+  border-left: 3px dashed var(--destaque);
+}
+
+.elo-ligacao.falta span {
+  border: 0;
+  background: transparent;
+  color: var(--destaque);
+  font-weight: 700;
 }
 
 .elo-busca {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 4px 0;
+  margin: 10px 0 0;
   padding: 12px;
   border: 2px dashed var(--texto-suave);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
 }
 
@@ -2505,3 +3081,127 @@
 }
 
 
+
+/* Quem fez essa linha?: a atuação num placar de LED de ginásio, com uma luz vermelha por erro. O placar é preto
+   em todos os temas, como o de verdade. */
+.placar-led {
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+  color: #f1ede4;
+  --texto-suave: #aaa59a;
+  --borda: #333;
+}
+
+.placar-led .titulo-secao {
+  color: #aaa59a;
+}
+
+.placar-led .linha-principais dt {
+  color: #f1ede4;
+  order: 2;
+}
+
+.placar-led .linha-principais > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.placar-led .linha-principais dd {
+  font-family: var(--fonte-numero);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ff5a1f;
+  text-shadow: 0 0 10px rgb(255 90 31 / 0.6);
+  font-size: calc(2.4rem * var(--numero-escala));
+}
+
+.placar-led .linha-secundarias dd {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.placar-erros {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #333;
+  font-family: "JetBrains Mono", monospace;
+  font-size: max(var(--letra), 0.75em);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #aaa59a;
+}
+
+.placar-erros ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.placar-erros li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2a2a2a;
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.placar-erros li.acesa {
+  background: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
+}
+
+/* As pistas viram cartões: as abertas acendem em preto, as fechadas ficam tracejadas esperando o erro. */
+.pistas-cartao .pista {
+  align-items: center;
+  padding: 10px 12px;
+  border: 2px solid var(--texto);
+}
+
+.pistas-cartao .pista:last-child {
+  border-bottom: 2px solid var(--texto);
+}
+
+.pistas-cartao .pista.aberta {
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+  color: #f1ede4;
+}
+
+.pistas-cartao .pista.aberta:first-child {
+  background: var(--painel);
+  color: inherit;
+}
+
+.pistas-cartao .pista.aberta .pista-rotulo {
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.pistas-cartao .pista.aberta:first-child .pista-rotulo {
+  color: var(--texto-suave);
+}
+
+.pistas-cartao .pista.fechada {
+  border-style: dashed;
+  border-color: var(--texto-suave);
+}
+
+.pistas-cartao .pista.fechada:last-child {
+  border-bottom-style: dashed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placar-erros li {
+    transition: none;
+  }
+}
+
+/* Nos temas da marca o LED é mono; nas eras ele usa a fonte de números da época. */
+:is([data-era="claro"], [data-era="escuro"]) .placar-led .linha-principais dd {
+  font-family: "JetBrains Mono", monospace;
+}

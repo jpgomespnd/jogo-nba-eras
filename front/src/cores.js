@@ -129,6 +129,8 @@ export function coresDoConfronto(a, b, tema) {
     const letras = cores && contraste(cores.secundaria, camisa) >= 2.5 ? cores.secundaria : sobre(camisa);
     estilo[`--camisa-${lado}`] = camisa;
     estilo[`--camisa-texto-${lado}`] = letras;
+    // Para texto pequeno sobre a camisa, onde a secundária pode não ter contraste bastante.
+    estilo[`--sobre-camisa-${lado}`] = sobre(camisa);
   }
   return estilo;
 }

@@ -89,14 +89,49 @@ export function Cartao({ jogador, rotulo, valor, estado }) {
   );
 }
 
-function Progresso({ respostas }) {
+function Progresso({ respostas, atual }) {
   const t = useTexto();
   return (
     <ol className="mm-progresso" aria-label={t("mm_progresso", { n: respostas.length })}>
       {Array.from({ length: 10 }, (_, i) => (
-        <li key={i} className={i < respostas.length ? (respostas[i] ? "certo" : "errado") : ""} />
+        <li
+          key={i}
+          className={i < respostas.length ? (respostas[i] ? "certo" : "errado") : i === atual ? "atual" : ""}
+        />
       ))}
     </ol>
+  );
+}
+
+// A pergunta com os dois nomes e os botões grandes de Mais e Menos (o diário e o ilimitado usam os mesmos).
+export function BotoesMaisMenos({ nome, valor, aoResponder }) {
+  const t = useTexto();
+  return (
+    <>
+      <p className="mm-pergunta">
+        {t("mm_pergunta", { nome: <strong translate="no">{nome}</strong>, valor: <strong>{valor}</strong> })}
+      </p>
+      <div className="mm-botoes">
+        <button className="botao mm-botao mm-mais" onClick={() => aoResponder(true)}>
+          <span aria-hidden="true">▲</span> {t("mm_maior")}
+        </button>
+        <button className="botao mm-botao" onClick={() => aoResponder(false)}>
+          <span aria-hidden="true">▼</span> {t("mm_menor")}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// A sequência de acertos vira uma pilha de cartas: duas tortas atrás e a da frente com o número.
+function PilhaDeAcertos({ n }) {
+  const t = useTexto();
+  return (
+    <span className="mm-pilha" role="img" aria-label={t("mm_seguidas", { n })}>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+      <strong aria-hidden="true">×{n}</strong>
+    </span>
   );
 }
 
@@ -200,13 +235,11 @@ export default function MaiorMenor() {
     corpo = (
       <>
         <div className="mm-topo">
-          <p className="mm-rodada">
-            {t("mm_rodada", { n: k + 1 })}
-            {emSequencia >= 2 && !mostrarFim && <span className="mm-seguidas">🔥 {t("mm_seguidas", { n: emSequencia })}</span>}
-          </p>
+          <p className="mm-rodada">{t("mm_rodada", { n: k + 1 })}</p>
           <p className="mm-placar">{t("mm_acertos", { n: acertos })}</p>
+          {emSequencia >= 2 && !mostrarFim && <PilhaDeAcertos key={emSequencia} n={emSequencia} />}
         </div>
-        <Progresso respostas={estado.respostas} />
+        <Progresso respostas={estado.respostas} atual={mostrarFim ? null : k} />
         {mostrarFim ? (
           <section className={`painel diario-resultado ${estado.acertou ? "acertou" : "errou"}`} aria-live="polite">
             <p className="diario-veredito">{t("mm_fim", { n: acertos })}</p>
@@ -244,14 +277,11 @@ export default function MaiorMenor() {
                   )}
                 </>
               ) : (
-                <>
-                  <button className="botao mm-botao" onClick={() => responder(true)}>
-                    <span aria-hidden="true">↑</span> {t("mm_maior")}
-                  </button>
-                  <button className="botao mm-botao" onClick={() => responder(false)}>
-                    <span aria-hidden="true">↓</span> {t("mm_menor")}
-                  </button>
-                </>
+                <BotoesMaisMenos
+                  nome={dia.jogadores[k + 1].nome}
+                  valor={mostrar(rodada.estatistica, rodada.a)}
+                  aoResponder={responder}
+                />
               )}
             </div>
             <Cartao

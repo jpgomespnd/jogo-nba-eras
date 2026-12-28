@@ -46,15 +46,42 @@ function Placar({ jogo, desafio, escolhas, aoArremessar }) {
     <div className="quadra-painel">
       <div>
         <h2 className="quadra-estatistica">{t(`mm_estat_${desafio.estatistica}`)}</h2>
-        {jogo === "cravar" && (
-          <p className="quadra-alvo">
-            {t("quadra_alvo")} <strong className="placar-numero">{mostrar(desafio.estatistica, desafio.alvo)}</strong>
-          </p>
-        )}
       </div>
+      {jogo === "cravar" && (
+        <p className="quadra-alvo">
+          <span>{t("quadra_alvo")}</span>
+          <strong className="placar-numero">{mostrar(desafio.estatistica, desafio.alvo)}</strong>
+        </p>
+      )}
       <button className="botao botao-principal" disabled={escolhas.length < LINHAS} onClick={aoArremessar}>
         {escolhas.length < LINHAS ? t("quadra_escolhidos", { n: escolhas.length }) : t("quadra_arremessar")}
       </button>
+    </div>
+  );
+}
+
+// Depois do arremesso, a régua: até onde a soma chegou e onde estava a meta (o alvo no cravar, o caminho perfeito no
+// caminho). Passou do alvo, a barra fica vermelha.
+function Regua({ jogo, soma, meta, ver }) {
+  const t = useTexto();
+  const fim = Math.max(meta, soma) * 1.1 || 1;
+  const passou = jogo === "cravar" && soma > meta;
+  const diferenca = Math.abs(meta - soma);
+  return (
+    <div className="quadra-regua">
+      <div className="quadra-regua-barra" aria-hidden="true">
+        <span className={passou ? "passou" : ""} style={{ width: `${(100 * soma) / fim}%` }} />
+        <i style={{ left: `${(100 * meta) / fim}%` }} />
+      </div>
+      <p className="quadra-regua-texto">
+        <span>0</span>
+        <span>
+          {diferenca === 0
+            ? t("quadra_na_meta")
+            : t(passou ? "quadra_passou" : "quadra_faltou", { n: ver(diferenca) })}
+        </span>
+        <span>{ver(meta)}</span>
+      </p>
     </div>
   );
 }
@@ -104,12 +131,17 @@ export default function Quadra({ jogo, desafio, escolhas, fim, aoEscolher, aoArr
             <span className="placar-numero">{nota.nota}%</span>
           </p>
           <p>{t(`${jogo}_fim`, { soma: ver(nota.soma), meta: ver(nota.meta) })}</p>
+          <Regua jogo={jogo} soma={nota.soma} meta={nota.meta} ver={ver} />
           {resultado}
         </section>
       ) : (
         <Placar jogo={jogo} desafio={desafio} escolhas={escolhas} aoArremessar={aoArremessar} />
       )}
       <div className={`quadra ${fim ? "fim" : ""}`}>
+        <svg className="quadra-bola" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" />
+          <path d="M2 16 H30 M16 2 V30 M6 6 Q16 16 6 26 M26 6 Q16 16 26 26" />
+        </svg>
         <div className="quadra-linhas">
           <svg
             className="quadra-passes"

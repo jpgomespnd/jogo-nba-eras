@@ -171,7 +171,7 @@ export default function Ranking({ desafio, lugares, modo, terminou, aoEscolherMo
           const posicao = t("ranking_posicao", { n: i + 1 });
           if (jogador && !livre) {
             return (
-              <li key={i} className="rank-linha">
+              <li key={i} className="rank-linha" style={{ "--degrau": i }}>
                 <span className="rank-posicao">{posicao}</span>
                 <Foto jogador={jogador} tamanho={40} />
                 <span className="rank-nome" translate="no">
@@ -184,7 +184,7 @@ export default function Ranking({ desafio, lugares, modo, terminou, aoEscolherMo
             // Livre: tocar escolhe quem vai mudar de lugar; com alguém escolhido, tocar aqui troca os dois.
             const escolhido = movendo === k;
             return (
-              <li key={i}>
+              <li key={i} style={{ "--degrau": i }}>
                 <button
                   className={`rank-linha movel ${escolhido ? "escolhido" : ""}`}
                   aria-pressed={escolhido}
@@ -209,14 +209,19 @@ export default function Ranking({ desafio, lugares, modo, terminou, aoEscolherMo
           }
           const quem = movendo === null ? daVez : jogadores[movendo];
           return (
-            <li key={i}>
+            <li key={i} style={{ "--degrau": i }}>
               <button
                 className="rank-linha vazia"
                 aria-label={t("ranking_colocar", { nome: quem.nome, posicao })}
                 onClick={() => (movendo === null ? aoColocar([...lugares, i]) : mover(i))}
               >
                 <span className="rank-posicao">{posicao}</span>
-                <span>{i === 0 ? t("ranking_mais") : i === TAMANHO - 1 ? t("ranking_menos") : ""}</span>
+                <span className="rank-vazia-texto">
+                  {i === 0 ? t("ranking_mais") : i === TAMANHO - 1 ? t("ranking_menos") : ""}
+                </span>
+                <span className="rank-por-aqui" aria-hidden="true">
+                  {t("ranking_por_aqui", { nome: quem.nome })}
+                </span>
               </button>
             </li>
           );

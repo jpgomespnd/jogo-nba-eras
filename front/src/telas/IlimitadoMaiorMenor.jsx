@@ -4,7 +4,7 @@ import { sortearRodada, useDados, useGuardado } from "../diarios/ilimitado.js";
 import { mostrar, PAUSA_ENTRE_RODADAS } from "../diarios/maiorMenor.js";
 import MolduraIlimitado, { PlacarIlimitado } from "../diarios/MolduraIlimitado.jsx";
 import { useTexto } from "../idioma.js";
-import { Cartao, Contando } from "./MaiorMenor.jsx";
+import { BotoesMaisMenos, Cartao, Contando } from "./MaiorMenor.jsx";
 
 const PARTIDA_NOVA = { rodada: null, usados: [], seguidas: 0, resposta: null, zerou: false, recordeBatido: false };
 const INICIAL = { ...PARTIDA_NOVA, melhor: 0 };
@@ -107,14 +107,11 @@ export default function IlimitadoMaiorMenor() {
                 </p>
               </>
             ) : (
-              <>
-                <button className="botao mm-botao" onClick={() => responder(true)}>
-                  <span aria-hidden="true">↑</span> {t("mm_maior")}
-                </button>
-                <button className="botao mm-botao" onClick={() => responder(false)}>
-                  <span aria-hidden="true">↓</span> {t("mm_menor")}
-                </button>
-              </>
+              <BotoesMaisMenos
+                nome={b.nome}
+                valor={mostrar(estatistica, a.numeros[estatistica])}
+                aoResponder={responder}
+              />
             )}
           </div>
           <Cartao

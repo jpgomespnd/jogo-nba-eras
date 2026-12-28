@@ -184,7 +184,10 @@ export function IlimitadoQuemFez() {
       {({ desafio, estado, nomes, acao }) => (
         <div className="diario-colunas">
           <div className="diario-coluna">
-            <QuemFez.Linha linha={desafio.linha} />
+            <QuemFez.Linha
+              linha={desafio.linha}
+              erros={estado.palpites.filter((id) => id !== desafio.jogador).length}
+            />
             {acao}
           </div>
           <div className="diario-coluna">

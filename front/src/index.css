@@ -78,6 +78,7 @@ code {
   --sobre: var(--sobre-a);
   --camisa: var(--camisa-a, var(--cor-a));
   --camisa-texto: var(--camisa-texto-a, var(--sobre-a));
+  --sobre-camisa: var(--sobre-camisa-a, var(--sobre-a));
 }
 
 .lado-b,
@@ -88,6 +89,7 @@ code {
   --sobre: var(--sobre-b);
   --camisa: var(--camisa-b, var(--cor-b));
   --camisa-texto: var(--camisa-texto-b, var(--sobre-b));
+  --sobre-camisa: var(--sobre-camisa-b, var(--sobre-b));
 }
 
 .faixa-a,

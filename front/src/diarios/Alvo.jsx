@@ -12,20 +12,25 @@ const iniciais = (nome) =>
     .slice(0, 2)
     .join("");
 
-function Vaga({ n, jogador, valor, aoTirar }) {
+// A torre: o alvo fica a 85% da altura, e cada bloco, com os números à mostra, tem a altura da sua parte da soma.
+const ALVO_NA_TORRE = 0.85;
+const ALTURA_DA_TORRE = 420;
+const MENOR_BLOCO = 56;
+
+function Vaga({ n, jogador, valor, altura, proxima, aoTirar }) {
   const t = useTexto();
   if (!jogador) {
     return (
-      <li className="alvo-vaga vazia">
+      <li className={`alvo-vaga vazia ${proxima ? "proxima" : ""}`}>
         <span className="alvo-numero">{n}</span>
-        <span className="alvo-nome">{t("alvo_vaga")}</span>
+        <span className="alvo-nome">{proxima ? t("alvo_vaga") : ""}</span>
       </li>
     );
   }
   const [id, nome] = jogador;
   return (
-    <li className="alvo-vaga">
-      <FotoDoJogador id={id} nome={nome} tamanho={48} iniciais={iniciais(nome)} />
+    <li className={`alvo-vaga bloco-${n}`} style={altura ? { height: `${altura}px` } : undefined}>
+      <FotoDoJogador id={id} nome={nome} tamanho={36} iniciais={iniciais(nome)} />
       <span className="alvo-nome" translate="no">
         {nome}
       </span>
@@ -55,6 +60,10 @@ export default function Alvo({ desafio, totais, jogadores, escolhas, fim, aoEsco
   const [verNumeros, setVerNumeros] = useState(false);
   const ver = (id) => numero(totalDe(totais, estatistica, id));
   const nota = fim ? avaliar(totais, desafio, escolhas) : null;
+  const mostrando = fim || verNumeros;
+  const soma = escolhas.reduce((total, id) => total + (totalDe(totais, estatistica, id) ?? 0), 0);
+  const alturaDe = (id) =>
+    Math.max(MENOR_BLOCO, (ALTURA_DA_TORRE * ALVO_NA_TORRE * (totalDe(totais, estatistica, id) ?? 0)) / alvo);
   const veredito = nota && (nota.nota >= NOTA_NA_MOSCA ? "alvo_na_mosca" : nota.acertou ? "quadra_cesta" : "quadra_errou");
 
   // Ao confirmar, a tela sobe até o resultado. Não vale ao reabrir um jogo já terminado.
@@ -109,20 +118,43 @@ export default function Alvo({ desafio, totais, jogadores, escolhas, fim, aoEsco
           {t(verNumeros ? "alvo_esconder" : "alvo_ver")}
         </button>
       )}
-      <ol className="alvo-vagas">
-        {Array.from({ length: ESCOLHAS }, (_, i) => {
-          const id = escolhas[i];
-          return (
-            <Vaga
-              key={id ?? `vaga-${i}`}
-              n={i + 1}
-              jogador={porId.get(id)}
-              valor={id !== undefined && (fim || verNumeros) ? ver(id) : null}
-              aoTirar={fim ? undefined : () => aoEscolher(escolhas.filter((x) => x !== id))}
-            />
-          );
-        })}
-      </ol>
+      <div className="alvo-area">
+        <div className={`alvo-torre ${mostrando && soma > alvo ? "passou" : ""}`}>
+          <p className="alvo-linha" style={{ bottom: `${ALTURA_DA_TORRE * ALVO_NA_TORRE}px` }}>
+            <span>
+              {t("quadra_alvo")} {numero(alvo)}
+            </span>
+          </p>
+          <ol className="alvo-vagas">
+            {Array.from({ length: ESCOLHAS }, (_, i) => {
+              const id = escolhas[i];
+              return (
+                <Vaga
+                  key={id ?? `vaga-${i}`}
+                  n={i + 1}
+                  jogador={porId.get(id)}
+                  valor={id !== undefined && mostrando ? ver(id) : null}
+                  altura={id !== undefined && mostrando ? alturaDe(id) : null}
+                  proxima={i === escolhas.length && !fim}
+                  aoTirar={fim ? undefined : () => aoEscolher(escolhas.filter((x) => x !== id))}
+                />
+              );
+            })}
+          </ol>
+        </div>
+        {mostrando && escolhas.length > 0 && (
+          <div className="alvo-contas">
+            <p className="alvo-conta escura">
+              <span>{t("alvo_soma")}</span>
+              <strong className="placar-numero">{numero(soma)}</strong>
+            </p>
+            <p className="alvo-conta">
+              <span>{t(soma > alvo ? "alvo_sobram" : "alvo_faltam")}</span>
+              <strong className="placar-numero">{numero(Math.abs(alvo - soma))}</strong>
+            </p>
+          </div>
+        )}
+      </div>
       {fim ? (
         <section className="painel alvo-exemplo">
           <h2>{t("alvo_exemplo")}</h2>

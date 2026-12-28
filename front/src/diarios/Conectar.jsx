@@ -13,12 +13,14 @@ const iniciais = (nome) =>
     .slice(0, 2)
     .join("");
 
-function Jogador({ id, nome, ponta, aoTirar }) {
+// Os jogadores vão em zigue-zague pela quadra (lado "e" ou "d"); o primeiro é o começo e o último, a cesta.
+function Jogador({ id, nome, ponta, lado = "e", aoTirar }) {
   const t = useTexto();
   return (
-    <li className={`elo ${ponta ? "ponta" : ""}`}>
-      <FotoDoJogador id={id} nome={nome} tamanho={ponta ? 56 : 44} iniciais={iniciais(nome)} />
+    <li className={`elo lado-${lado} ${ponta ? `ponta ${ponta}` : ""}`}>
+      <FotoDoJogador id={id} nome={nome} tamanho={ponta ? 52 : 44} iniciais={iniciais(nome)} />
       <span className="elo-nome" translate="no">
+        {ponta && <small>{t(ponta === "comeco" ? "conectar_comeco" : "conectar_cesta")}</small>}
         {nome}
       </span>
       {aoTirar && (
@@ -34,7 +36,7 @@ function Jogador({ id, nome, ponta, aoTirar }) {
 function Ligacao({ texto }) {
   return (
     <li className="elo-ligacao">
-      <span aria-hidden="true">↓</span> <span translate="no">{texto}</span>
+      <span translate="no">{texto}</span>
     </li>
   );
 }
@@ -84,7 +86,12 @@ export default function Conectar({ desafio, companheiros, jogadores, corrente, e
   const emFila = (ids) =>
     ids.map((id, i) => (
       <Fragment key={id}>
-        <Jogador id={id} nome={nome(id)} ponta={id === de || id === para} />
+        <Jogador
+          id={id}
+          nome={nome(id)}
+          ponta={id === de ? "comeco" : id === para ? "cesta" : null}
+          lado={i % 2 ? "d" : "e"}
+        />
         {i < ids.length - 1 && <Ligacao texto={ligacao(id, ids[i + 1])} />}
       </Fragment>
     ));
@@ -123,11 +130,16 @@ export default function Conectar({ desafio, companheiros, jogadores, corrente, e
   const vidas = ERROS_MAXIMOS - errados.length;
   return (
     <ol className="elos">
-      <Jogador id={de} nome={nome(de)} ponta />
+      <Jogador id={de} nome={nome(de)} ponta="comeco" />
       {corrente.map((id, i) => (
         <Fragment key={id}>
           <Ligacao texto={ligacao(corrente[i - 1] ?? de, id)} />
-          <Jogador id={id} nome={nome(id)} aoTirar={i === corrente.length - 1 ? voltar : undefined} />
+          <Jogador
+            id={id}
+            nome={nome(id)}
+            lado={i % 2 ? "e" : "d"}
+            aoTirar={i === corrente.length - 1 ? voltar : undefined}
+          />
         </Fragment>
       ))}
       <li className="elo-busca">
@@ -143,7 +155,10 @@ export default function Conectar({ desafio, companheiros, jogadores, corrente, e
           {aviso}
         </p>
       </li>
-      <Jogador id={para} nome={nome(para)} ponta />
+      <li className="elo-ligacao falta" aria-hidden="true">
+        <span>?</span>
+      </li>
+      <Jogador id={para} nome={nome(para)} ponta="cesta" lado={corrente.length % 2 ? "e" : "d"} />
     </ol>
   );
 }

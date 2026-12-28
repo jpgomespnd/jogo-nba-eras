@@ -40,10 +40,13 @@ function marcarRegrasVistas() {
   }
 }
 
-export function Linha({ linha }) {
+// O placar de LED do ginásio: os números grandes acesos, os arremessos embaixo e uma luz vermelha por erro.
+const led = (n) => (Number.isInteger(n) && n >= 0 && n < 10 ? `0${n}` : valor(n));
+
+export function Linha({ linha, erros = 0, total = PALPITES }) {
   const t = useTexto();
   return (
-    <section className="painel diario-linha" aria-labelledby="titulo-linha">
+    <section className="painel diario-linha placar-led" aria-labelledby="titulo-linha">
       <h2 id="titulo-linha" className="titulo-secao">
         {t("quem_fez_a_linha")}
       </h2>
@@ -51,7 +54,7 @@ export function Linha({ linha }) {
         {PRINCIPAIS.map((c) => (
           <div key={c}>
             <dt>{t(`sigla_${c}`)}</dt>
-            <dd className="placar-numero">{valor(linha[c])}</dd>
+            <dd className="placar-numero">{led(linha[c])}</dd>
           </div>
         ))}
       </dl>
@@ -73,6 +76,14 @@ export function Linha({ linha }) {
           <dd>{valor(linha.minutes)}</dd>
         </div>
       </dl>
+      <div className="placar-erros">
+        <span>{t("erros")}</span>
+        <ol aria-label={t("erros_de", { n: erros, total })}>
+          {Array.from({ length: total }, (_, i) => (
+            <li key={i} className={i < erros ? "acesa" : ""} />
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
@@ -84,7 +95,7 @@ export function Pistas({ pistas, abertas }) {
       <h2 id="titulo-pistas" className="titulo-secao">
         {t("pistas")}
       </h2>
-      <ol className="pistas">
+      <ol className="pistas pistas-cartao">
         {pistas.map((pista, i) =>
           i < abertas ? (
             <li key={i} className="pista aberta">
@@ -266,7 +277,10 @@ export default function QuemFez() {
         ) : (
           <div className="diario-colunas">
             <div className="diario-coluna">
-            <Linha linha={desafio.linha} />
+            <Linha
+              linha={desafio.linha}
+              erros={resultado.palpites.filter((id) => id !== desafio.jogador).length}
+            />
             {resultado.terminou ? (
               <Resultado
                 desafio={desafio}
