@@ -625,7 +625,7 @@ select {
   object-fit: cover;
   object-position: 50% 15%;
   border-radius: var(--raio);
-  border: 2px solid var(--borda);
+  border: 2px solid var(--cor-da-foto, var(--borda));
   background: var(--painel);
 }
 
@@ -677,7 +677,7 @@ select {
 }
 
 .foto-e-nome .foto-jogador img {
-  border-width: 1px;
+  border-width: 2px;
   border-radius: var(--raio);
 }
 
@@ -2785,5 +2785,62 @@ button.mini:hover {
 @media (max-width: 600px) {
   .faixa-resultados {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Revelação no computador: o cartão do resultado e a faixa dos jogos à esquerda, o MVP à direita, sem deixar
+   metade da tela vazia. No celular fica tudo empilhado, como antes. */
+.revelacao-topo {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+@media (min-width: 901px) {
+  .revelacao-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    grid-template-areas: "resultado mvp" "faixa mvp";
+    align-items: start;
+    gap: 16px 28px;
+  }
+
+  .revelacao-topo > .cartao-resultado {
+    grid-area: resultado;
+    max-width: none;
+  }
+
+  .revelacao-topo > .faixa-resultados {
+    grid-area: faixa;
+    max-width: none;
+  }
+
+  .revelacao-topo > .mvp {
+    grid-area: mvp;
+    align-self: center;
+  }
+}
+
+/* Celular: a era ocupava a primeira tela inteira e escondia os times. A descrição fica em duas linhas, os
+   números da era saem (voltam no computador) e o nome da era encolhe. */
+@media (max-width: 520px) {
+  .escolha .era-heroi {
+    gap: 6px;
+  }
+
+  .escolha .era-heroi-nome {
+    font-size: calc(3.6rem * var(--numero-escala));
+  }
+
+  .escolha .era-heroi-descricao {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.85rem;
+  }
+
+  .escolha .era-heroi-chips {
+    display: none;
   }
 }

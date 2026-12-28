@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "./api.js";
 import { buscaDaSerie, guardarTelaNoLink, serieDoLink } from "./compartilhar.js";
 import { diarioDoLink, hojeLocal, numeroDoDia } from "./diarios/base.js";
 import { JOGO_CONFRONTO, registrarSerie } from "./diarios/confronto.js";
@@ -95,6 +96,11 @@ export default function App() {
     document.documentElement.lang = idioma === "pt" ? "pt-BR" : "en";
     salvarIdioma(idioma);
   }, [idioma]);
+
+  // O servidor grátis dorme quando fica parado: quem entra por um jogo diário já o acorda para o simulador.
+  useEffect(() => {
+    api.saude().catch(() => {});
+  }, []);
 
   // O endereço volta a ser o do site: recarregar a página não reabre a série do link.
 

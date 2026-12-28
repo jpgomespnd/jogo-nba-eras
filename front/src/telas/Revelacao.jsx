@@ -61,6 +61,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
         <span className="topo-info">{t("serie_encerrada", { era: rotuloDaEra(serie.era) })}</span>
       </Topo>
       <main className="conteudo revelacao">
+        <div className="revelacao-topo">
         <header className={`cartao-resultado lado-${lado}`}>
           <p className="cartao-resultado-rotulo">{t("resultado_da_serie")}</p>
           <h1 className="revelacao-titulo">
@@ -112,6 +113,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
             </p>
           </section>
         )}
+        </div>
 
         {!chances ? (
           <Aviso erro={erro} aoTentar={tentarDeNovo}>

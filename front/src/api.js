@@ -25,6 +25,7 @@ function postar(caminho, dados) {
 }
 
 export const api = {
+  saude: () => pedir("/saude"),
   temporadas: () => pedir("/temporadas"),
   times: (temporada, idioma) => pedir(`/times?temporada=${encodeURIComponent(temporada)}&idioma=${idioma}`),
   eras: (idioma) => pedir(`/eras?idioma=${idioma}`),

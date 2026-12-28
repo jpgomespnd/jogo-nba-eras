@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { carregarFotos, carregarFotosNba, carregarJogadores, fotoNba, idPeloNome } from "../diarios/dados.js";
 import { useTexto } from "../idioma.js";
+import { coresDoTime } from "../cores.js";
 import Camisa from "./Camisa.jsx";
 
 const iniciaisDe = (nome = "") =>
@@ -51,9 +52,11 @@ export default function FotoDoJogador({ id, nome, tamanho = 96, ...camisa }) {
       />
     );
   }
+  // A foto da NBA é a mais recente do jogador (pode ser de outro time): a borda na cor do time da tela situa a foto.
+  const corDoTime = camisa.time && coresDoTime(camisa.time, camisa.temporada ?? 2000)?.principal;
   const credito = fonte.credito && t("foto_credito", { autor: fonte.credito.autor, licenca: fonte.credito.licenca });
   return (
-    <figure className={`foto-jogador ${fonte.credito ? "" : "foto-nba"}`} style={{ "--tamanho-foto": `${tamanho}px` }}>
+    <figure className={`foto-jogador ${fonte.credito ? "" : "foto-nba"}`} style={{ "--tamanho-foto": `${tamanho}px`, "--cor-da-foto": corDoTime || undefined }}>
       <img
         key={fonte.url}
         src={fonte.url}

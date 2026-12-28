@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, usePedido } from "../api.js";
 import BotaoCompartilhar from "../componentes/BotaoCompartilhar.jsx";
 import BoxScore from "../componentes/BoxScore.jsx";
@@ -15,6 +15,7 @@ import { conferir, resultadoDaSerie, textoDoPlacar } from "../diarios/confronto.
 import { useCoresDosTimes } from "../visual.js";
 
 const PAUSA_DO_AUTOMATICO = 2200;
+const PAUSA_DO_INICIO = 700;
 
 // Quatro pontos por time: os cheios são as vitórias na série.
 function Pontos({ lado, vitorias }) {
@@ -111,6 +112,18 @@ export default function Serie({ pedido, aoTerminar, aoFimDaSerie, aoNovaSerie, a
     },
     [serie, revelados, mostrar],
   );
+
+  // O clique em "Começar a série" já foi na tela de escolha: o jogo 1 aparece logo depois de a série chegar
+  // (uma pausa curta mostra o confronto antes).
+  const comecou = useRef(false);
+  useEffect(() => {
+    if (!serie || comecou.current || revelados > 0) return;
+    const inicio = setTimeout(() => {
+      comecou.current = true;
+      avancar(false);
+    }, PAUSA_DO_INICIO);
+    return () => clearTimeout(inicio);
+  }, [serie, revelados, avancar]);
 
   // No automático os finais apertados são simulados direto, sem pop-up.
   useEffect(() => {

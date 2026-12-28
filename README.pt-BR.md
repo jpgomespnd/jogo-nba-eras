@@ -60,28 +60,28 @@ O código e os comentários estão em português; o site está em inglês e port
 
 Doze jogos de quebra-cabeça com um desafio novo todo dia à meia-noite. Todo mundo recebe o mesmo desafio, o resultado pode ser compartilhado em quadradinhos de emoji e todos os jogos, menos o Confronto do Dia, têm um modo ilimitado com desafios sorteados e recorde de sequência.
 
-| Todos os jogos diários | Where Does He Rank?, no fim |
+| Todos os jogos diários | Qual a Posição?, no fim |
 |---|---|
-| ![Jogos diários](docs/img/diarios.png) | ![Where Does He Rank?](docs/img/ranking.png) |
+| ![Jogos diários](docs/img/diarios.png) | ![Qual a Posição?](docs/img/ranking.png) |
 
 | Jogo | Como funciona |
 |---|---|
 | Quem fez essa linha? | A linha estatística real de um jogo. Adivinhe o jogador em 6 tentativas; cada erro abre uma dica (temporada, médias na temporada, faculdade ou país, posição, time, iniciais). |
 | Confronto do Dia | Dois times de eras diferentes numa melhor de 7. Palpite o vencedor, em quantos jogos e o MVP, e depois assista à série no simulador. |
 | Top 100 | Uma lista real de 100 jogadores (carreira, temporada ou playoffs). Diga quantos conseguir; os nomes mais fundos valem mais. |
-| Whose Career? | Uma carreira real, temporada por temporada, com os times à mostra. Diga o jogador em 6 tentativas; dicas: posição, faculdade ou país, recorde de pontos, prêmios, iniciais. |
-| Higher or Lower | Dois jogadores, uma estatística de carreira: o segundo tem mais ou menos? 10 rodadas. |
-| Which Way? | Leve a bola até a cesta por cinco gerações de jogadores, achando o caminho que soma mais. |
-| Can You Nail It? | Um número-alvo, cinco escolhas: chegue o mais perto possível. |
-| How Close? | Diga 5 jogadores cujas carreiras somadas chegam a um número-alvo. |
-| Where Does He Rank? | 10 jogadores chegam um de cada vez; ponha cada um num top 10 sem saber quem vem depois. Só a posição exata pontua. |
-| What Connects Them? | 16 jogadores, 4 ligações secretas. Ache os grupos de 4. |
-| Can You Connect Them? | Vá de um jogador a outro passando por companheiros de time. |
+| De Quem É a Carreira? | Uma carreira real, temporada por temporada, com os times à mostra. Diga o jogador em 6 tentativas; dicas: posição, faculdade ou país, recorde de pontos, prêmios, iniciais. |
+| Mais ou Menos | Dois jogadores, uma estatística de carreira: o segundo tem mais ou menos? 10 rodadas. |
+| Qual Caminho? | Leve a bola até a cesta por cinco gerações de jogadores, achando o caminho que soma mais. |
+| Crava o Número | Um número-alvo, cinco escolhas: chegue o mais perto possível. |
+| Chega Perto? | Diga 5 jogadores cujas carreiras somadas chegam a um número-alvo. |
+| Qual a Posição? | 10 jogadores chegam um de cada vez; ponha cada um num top 10 sem saber quem vem depois. Só a posição exata pontua. |
+| O Que Eles Têm em Comum? | 16 jogadores, 4 ligações secretas. Ache os grupos de 4. |
+| Liga os Dois | Vá de um jogador a outro passando por companheiros de time. |
 | Deep Cut | 5 perguntas (ex.: "fez 35 pontos pelo Nets"), 24 segundos cada. Diga um jogador que se encaixe: quanto menos conhecido, mais pontos, da Bandeja (+10) ao Deep Cut (+100) para o nome menos conhecido da lista. |
 
 **Como é feito.** Os desafios são gerados com antecedência por scripts Python (`diarios.py`, `diario_*.py`, `ilimitado.py`) e vão junto com o site em JSON, em `front/src/diarios/dados/`; assim os jogos diários nunca acordam a API. Rodar um script de novo só muda os dias que ainda não foram publicados. Progresso, sequências e recordes ficam no navegador (`localStorage`); nada vai para um servidor.
 
-**Dados.** Os box scores vêm do banco acima (1970-71 em diante). Carreiras, posições, faculdades, prêmios e números de camisa vêm das páginas de jogador da NBA (`coletar_carreiras.py`), e os totais de carreira da história toda, dos líderes oficiais (`coletar_lideres.py`, `coletar_totais.py`). As ligações do What Connects Them? que os dados da NBA não cobrem (irmãos, torneios de enterrada, nomes) estão em `ligacoes.py`.
+**Dados.** Os box scores vêm do banco acima (1970-71 em diante). Carreiras, posições, faculdades, prêmios e números de camisa vêm das páginas de jogador da NBA (`coletar_carreiras.py`), e os totais de carreira da história toda, dos líderes oficiais (`coletar_lideres.py`, `coletar_totais.py`). As ligações do O Que Eles Têm em Comum? que os dados da NBA não cobrem (irmãos, torneios de enterrada, nomes) estão em `ligacoes.py`.
 
 **Fotos.** A foto oficial da NBA quando ela existe (`coletar_fotos_nba.py` guarda só as fotos reais, porque o CDN responde com uma silhueta para os outros), depois uma foto de licença livre do Wikimedia Commons com o crédito (`coletar_fotos.py`) e, por último, uma camisa com as iniciais do jogador.
 
