@@ -2594,35 +2594,9 @@ button.mini:hover {
   transform: rotate(-6deg);
 }
 
-@media (min-width: 901px) {
-  .duelo {
-    position: relative;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .duelo .carta-time.lado-a {
-    --pad-d: 52px;
-  }
-
-  .duelo .carta-time.lado-b {
-    --pad-e: 52px;
-    border-left: 0;
-  }
-
-  .duelo .versus {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 2;
-    transform: translate(-50%, -50%);
-  }
-
-  .duelo .versus small {
-    padding: 2px 6px;
-    background: var(--painel);
-    color: var(--texto);
-  }
+/* No computador as cartas ficam separadas, cada uma inteira, e o VS no vão entre elas. */
+.duelo .versus small {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* Série: o placar de cada jogo vira um painel de LED de ginásio (preto, números em laranja, o traço do time
