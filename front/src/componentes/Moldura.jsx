@@ -130,7 +130,6 @@ const ESPERA_PARA_EXPLICAR = 4000;
 function Carregando({ children }) {
   const [demorando, setDemorando] = useState(false);
   const t = useTexto();
-  const irPara = useContext(ContextoNavegar);
   useEffect(() => {
     const relogio = setTimeout(() => setDemorando(true), ESPERA_PARA_EXPLICAR);
     return () => clearTimeout(relogio);
@@ -139,15 +138,7 @@ function Carregando({ children }) {
     <div className="aviso carregando" role="status">
       {children}
       {demorando && (
-        <>
-          <p className="aviso-espera">{t("acordando")}</p>
-          <p className="aviso-espera">
-            {t("acordando_diarios")}{" "}
-            <button type="button" className="botao botao-discreto" onClick={() => irPara("diarios")}>
-              {t("ver_diarios")}
-            </button>
-          </p>
-        </>
+        <p className="aviso-espera">{t("acordando")}</p>
       )}
     </div>
   );
