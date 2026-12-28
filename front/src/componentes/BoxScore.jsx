@@ -32,9 +32,13 @@ const NOMES_DAS_COLUNAS_EN = {
   LL: "Free throws",
 };
 
+// Colunas em que o maior número é o melhor do time (erros e faltas não contam; arremessos vêm como "8/15").
+const MELHOR_E_O_MAIOR = ["PTS", "REB", "AST", "ROB", "TOC"];
+
 function Tabela({ time, linhas, lado }) {
   const t = useTexto();
   const pt = useIdioma() === "pt";
+  const melhor = Object.fromEntries(MELHOR_E_O_MAIOR.map((c) => [c, Math.max(...linhas.map((l) => l[c] ?? 0))]));
   return (
     <div className="box-tabela">
       <table>
@@ -59,7 +63,9 @@ function Tabela({ time, linhas, lado }) {
                 {l.eliminado && <span className="etiqueta-falta">{t("eliminado")}</span>}
               </th>
               {COLUNAS.map((c) => (
-                <td key={c}>{l[c]}</td>
+                <td key={c} className={melhor[c] > 0 && l[c] === melhor[c] ? "box-melhor" : undefined}>
+                  {l[c]}
+                </td>
               ))}
             </tr>
           ))}
@@ -89,8 +95,15 @@ export default function BoxScore({ jogo, serie, aoFechar }) {
       onClick={(e) => e.target === caixa.current && aoFechar()}
     >
       <div className="dialogo-cabeca">
-        <h2 id="titulo-box">
-          {t("titulo_box", { n: jogo.numero, placar: <><Nome>{a.sigla}</Nome> {jogo.pts_a}–{jogo.pts_b} <Nome>{b.sigla}</Nome></> })}
+        <h2 id="titulo-box" className="box-titulo">
+          <span className="box-jogo">{t("jogo_n", { n: jogo.numero })}</span>
+          <span className="box-placar" aria-label={`${a.sigla} ${jogo.pts_a}, ${b.sigla} ${jogo.pts_b}`}>
+            <Nome>{a.sigla}</Nome>
+            <b className={jogo.pts_a > jogo.pts_b ? "venceu" : ""}>{jogo.pts_a}</b>
+            <small>{t("final")}</small>
+            <b className={jogo.pts_b > jogo.pts_a ? "venceu" : ""}>{jogo.pts_b}</b>
+            <Nome>{b.sigla}</Nome>
+          </span>
         </h2>
         <button className="botao botao-discreto" onClick={aoFechar} autoFocus>
           {t("fechar")}

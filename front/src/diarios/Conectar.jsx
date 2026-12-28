@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { useTexto } from "../idioma.js";
 import BuscaJogador from "./BuscaJogador.jsx";
+import LuzesDeErro from "./LuzesDeErro.jsx";
 import { ERROS_MAXIMOS, iconeDe, ondeJogaram, situacao } from "./conectar.js";
 
 const VEREDITOS = ["conectar_perfeito", "conectar_quase", "conectar_conectou"];
@@ -145,10 +146,12 @@ export default function Conectar({ desafio, companheiros, jogadores, corrente, e
       <li className="elo-busca">
         <p className="elo-pergunta">
           <span>{t("conectar_pergunta", { nome: nome(ultimo) })}</span>
-          <span className="elo-vidas" role="img" aria-label={t("conexoes_chances", { n: vidas })}>
-            {"❤️".repeat(vidas)}
-            {"🖤".repeat(errados.length)}
-          </span>
+          <LuzesDeErro
+            className="elo-vidas"
+            erros={errados.length}
+            total={ERROS_MAXIMOS}
+            rotulo={t("conexoes_chances", { n: vidas })}
+          />
         </p>
         <BuscaJogador jogadores={disponiveis} ignorar={ignorar} aoEscolher={escolher} />
         <p className="elo-aviso" aria-live="assertive">

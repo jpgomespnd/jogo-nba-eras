@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import LuzesDeErro from "./LuzesDeErro.jsx";
 import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { useIdioma, useTexto } from "../idioma.js";
 import { avaliar, CHANCES, embaralhar, jaTentou, POR_GRUPO } from "./conexoes.js";
@@ -102,9 +103,8 @@ export default function Conexoes({ grupos, jogadores, palpites, aoPalpitar, resu
             ))}
           </div>
           <div className="con-painel">
-            <p className="con-chances" role="img" aria-label={t("conexoes_chances", { n: CHANCES - erros })}>
-              {"❤️".repeat(CHANCES - erros)}
-              {"🖤".repeat(erros)}
+            <p className="con-chances">
+              <LuzesDeErro erros={erros} total={CHANCES} rotulo={t("conexoes_chances", { n: CHANCES - erros })} />
             </p>
             <p className="con-aviso" aria-live="polite">
               {aviso ? t(aviso) : t("conexoes_pedido")}

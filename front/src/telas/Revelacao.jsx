@@ -61,7 +61,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
         <span className="topo-info">{t("serie_encerrada", { era: rotuloDaEra(serie.era) })}</span>
       </Topo>
       <main className="conteudo revelacao">
-        <header className="cartao-resultado">
+        <header className={`cartao-resultado lado-${lado}`}>
           <p className="cartao-resultado-rotulo">{t("resultado_da_serie")}</p>
           <h1 className="revelacao-titulo">
             <span className="resultado-placar placar-numero">{resultado.replace("-", "–")}</span>
@@ -80,6 +80,20 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
             <span>{t("uma_serie")}</span>
           </p>
         </header>
+
+        <ol className="faixa-resultados" aria-label={t("jogos_da_serie")}>
+          {jogos.map((j) => {
+            const venceuA = j.pts_a > j.pts_b;
+            return (
+              <li key={j.numero} className={`lado-${venceuA ? "a" : "b"}`}>
+                <span>{t("jogo_n", { n: j.numero })}</span>
+                <b className="placar-numero">
+                  <Nome>{venceuA ? a.sigla : b.sigla}</Nome> {Math.max(j.pts_a, j.pts_b)}-{Math.min(j.pts_a, j.pts_b)}
+                </b>
+              </li>
+            );
+          })}
+        </ol>
 
         {serie.mvp && (
           <section className={`painel mvp lado-${lado}`} aria-label={t("mvp")}>
@@ -105,7 +119,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
           </Aviso>
         ) : (
           <>
-            <Zebrometro chances={chances} lado={lado} vencedor={vencedor} t={t} />
+            <Zebrometro chances={chances} lado={lado} vencedor={vencedor} a={a} b={b} t={t} />
             <div className="revelacao-grade">
               <Distribuicao chances={chances} a={a} b={b} lado={lado} resultado={resultado} t={t} />
               <section className="painel">
@@ -216,7 +230,7 @@ export default function Revelacao({ confronto, serie, aoNovaSerie, aoOutraEra, a
   );
 }
 
-function Zebrometro({ chances, lado, vencedor, t }) {
+function Zebrometro({ chances, lado, vencedor, a, b, t }) {
   const chance = lado === "a" ? chances.chance_a : chances.chance_b;
   const zebra = chance < 0.5;
   return (
@@ -233,9 +247,11 @@ function Zebrometro({ chances, lado, vencedor, t }) {
         aria-label={t("chances", { a: porcento(chances.chance_a), b: porcento(chances.chance_b) })}
       >
         <span className="medidor-a" style={{ width: `${100 * chances.chance_a}%` }}>
-          {porcento(chances.chance_a)}
+          <small translate="no">{a.sigla}</small> {porcento(chances.chance_a)}
         </span>
-        <span className="medidor-b">{porcento(chances.chance_b)}</span>
+        <span className="medidor-b">
+          {porcento(chances.chance_b)} <small translate="no">{b.sigla}</small>
+        </span>
       </div>
     </section>
   );

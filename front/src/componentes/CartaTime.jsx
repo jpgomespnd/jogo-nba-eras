@@ -56,7 +56,7 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
             {time.destaques.map((d) => (
               <li key={d.jogador}>
                 <span className="foto-e-nome">
-                  <FotoDoJogador nome={d.jogador} tamanho={20} time={time.id} temporada={temporada} />
+                  <FotoDoJogador nome={d.jogador} tamanho={28} time={time.id} temporada={temporada} />
                   <span translate="no">{d.jogador}</span>
                 </span>
                 <span className="placar-numero">{numero(d.pontos_por_jogo, 1)}</span>

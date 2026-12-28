@@ -1,5 +1,6 @@
 import { useTexto } from "../idioma.js";
 import { SeloCesta } from "./Comemoracoes.jsx";
+import FotoDoJogador from "./FotoDoJogador.jsx";
 import { Nome, Texto } from "./Nome.jsx";
 
 const ESTATISTICAS = [
@@ -62,13 +63,19 @@ export default function CartaoJogo({ jogo, serie, narrado, aoAbrirBox }) {
             return (
               <tr key={chave}>
                 <td className="lider-a">
-                  <Nome>{la.jogador}</Nome> <b className="placar-numero">{la.valor}</b>
+                  <span className="lider-com-foto">
+                    <Nome>{la.jogador}</Nome> <b className="placar-numero">{la.valor}</b>
+                    <FotoDoJogador nome={la.jogador} tamanho={26} time={a.id} temporada={a.temporada} />
+                  </span>
                 </td>
                 <th scope="row" title={t(nome)}>
                   {chave}
                 </th>
                 <td className="lider-b">
-                  <b className="placar-numero">{lb.valor}</b> <Nome>{lb.jogador}</Nome>
+                  <span className="lider-com-foto">
+                    <FotoDoJogador nome={lb.jogador} tamanho={26} time={b.id} temporada={b.temporada} />
+                    <b className="placar-numero">{lb.valor}</b> <Nome>{lb.jogador}</Nome>
+                  </span>
                 </td>
               </tr>
             );

@@ -624,7 +624,7 @@ select {
   height: var(--tamanho-foto);
   object-fit: cover;
   object-position: 50% 15%;
-  border-radius: 8px;
+  border-radius: var(--raio);
   border: 2px solid var(--borda);
   background: var(--painel);
 }
@@ -678,7 +678,7 @@ select {
 
 .foto-e-nome .foto-jogador img {
   border-width: 1px;
-  border-radius: 6px;
+  border-radius: var(--raio);
 }
 
 .foto-e-nome .foto-credito {
@@ -2457,7 +2457,10 @@ button.mini:hover {
     grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
     grid-template-rows: auto auto auto 1fr;
     gap: clamp(6px, calc(var(--alto) * 1.1), 14px) 20px;
-    padding: clamp(10px, calc(var(--alto) * 1.8), 22px) 20px;
+    padding-top: clamp(10px, calc(var(--alto) * 1.8), 22px);
+    padding-bottom: clamp(10px, calc(var(--alto) * 1.8), 22px);
+    --pad-e: 20px;
+    --pad-d: 20px;
   }
 
   .escolha :is(.carta-controles, .carta-cabeca, .carta-vazia) {
@@ -2544,4 +2547,269 @@ button.mini:hover {
 .botao.botao-confirmando {
   border-color: var(--alerta);
   color: var(--alerta);
+}
+
+/* Escolha do confronto como cartaz de luta: o alto de cada carta na cor da camisa do time, as duas cartas
+   coladas e o "VS" carimbado na emenda. No celular as cartas ficam uma embaixo da outra e o VS entre elas. */
+.carta-time {
+  --pad-e: 24px;
+  --pad-d: 24px;
+  padding-left: var(--pad-e);
+  padding-right: var(--pad-d);
+}
+
+.carta-cabeca {
+  margin-left: calc(-1 * var(--pad-e));
+  margin-right: calc(-1 * var(--pad-d));
+  padding: 14px var(--pad-d) 14px var(--pad-e);
+  background: var(--camisa);
+  color: var(--sobre-camisa);
+  --texto: var(--sobre-camisa);
+  --texto-suave: var(--sobre-camisa);
+}
+
+.carta-cabeca .carta-nome {
+  color: var(--camisa-texto);
+}
+
+.carta-cabeca .led {
+  --cor: var(--camisa-texto);
+}
+
+.carta-cabeca .sigla {
+  outline: 2px solid var(--sobre-camisa);
+  outline-offset: -2px;
+}
+
+.cestinhas .foto-e-nome {
+  gap: 10px;
+}
+
+.duelo .versus > span {
+  display: inline-block;
+  padding: 4px 14px;
+  background: var(--destaque);
+  color: var(--sobre-destaque);
+  border: 2px solid var(--texto);
+  transform: rotate(-6deg);
+}
+
+@media (min-width: 901px) {
+  .duelo {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .duelo .carta-time.lado-a {
+    --pad-d: 52px;
+  }
+
+  .duelo .carta-time.lado-b {
+    --pad-e: 52px;
+    border-left: 0;
+  }
+
+  .duelo .versus {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+  }
+
+  .duelo .versus small {
+    padding: 2px 6px;
+    background: var(--painel);
+    color: var(--texto);
+  }
+}
+
+/* Série: o placar de cada jogo vira um painel de LED de ginásio (preto, números em laranja, o traço do time
+   embaixo da sigla), em qualquer visual. */
+.cartao-jogo .placar {
+  padding: 14px 18px;
+  background: #0b0b0b;
+  color: #f1ede4;
+  border-radius: var(--raio);
+}
+
+.cartao-jogo .placar-grande {
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 700;
+  text-shadow: 0 0 12px color-mix(in srgb, #ff5a1f 55%, transparent);
+}
+
+.cartao-jogo .placar-final {
+  color: #aaa59a;
+}
+
+[data-era="90"] .cartao-jogo .placar-grande {
+  padding: 0;
+  border: 0;
+}
+
+/* Líderes do jogo com a foto do jogador ao lado do número. */
+.lider-com-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Faixa dos 7 jogos: cada jogo pintado na cor de quem venceu; o aberto contornado em laranja. */
+.mini:is(.venceu-a, .venceu-b) {
+  background: var(--cor);
+  color: var(--sobre);
+}
+
+.mini:is(.venceu-a, .venceu-b) .mini-numero {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.mini[aria-current="true"] {
+  outline: 3px solid #ff5a1f;
+  outline-offset: 2px;
+}
+
+/* Revelação: o cartão do campeão na cor da camisa dele. */
+.cartao-resultado {
+  background: var(--camisa);
+  color: var(--sobre-camisa);
+  border: 2px solid var(--texto);
+}
+
+.cartao-resultado .resultado-placar {
+  color: var(--camisa-texto);
+}
+
+/* O MVP num cartão preto inclinado, com a foto. */
+.painel.mvp {
+  background: #0b0b0b;
+  color: #f1ede4;
+  border: 2px solid #0b0b0b;
+  border-left: 8px solid var(--cor);
+  transform: rotate(-1deg);
+  max-width: 720px;
+}
+
+.painel.mvp :is(.titulo-secao, .mvp-sigla, .rotulo) {
+  color: #ff5a1f;
+}
+
+.painel.mvp .mvp-numeros b {
+  color: #ff5a1f;
+}
+
+/* As chances: a barra dividida nas cores dos times, com as siglas. */
+.medidor {
+  height: 48px;
+  border: 2px solid var(--texto);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 1.1rem;
+}
+
+.medidor span {
+  gap: 8px;
+}
+
+.medidor small {
+  font-family: var(--fonte-titulo);
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+
+/* Box score: o placar em LED no alto e o melhor de cada coluna, em cada time, em laranja. */
+.box-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.box-jogo {
+  font-size: 0.7em;
+  color: var(--texto-suave);
+}
+
+.box-placar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px;
+  background: #0b0b0b;
+  color: #f1ede4;
+  border-radius: var(--raio);
+}
+
+.box-placar b {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  color: #aaa59a;
+}
+
+.box-placar b.venceu {
+  color: #ff5a1f;
+  text-shadow: 0 0 10px color-mix(in srgb, #ff5a1f 55%, transparent);
+}
+
+.box-placar small {
+  color: #aaa59a;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.45em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.box-tabela td {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.box-tabela td.box-melhor {
+  color: var(--destaque);
+  font-weight: 800;
+}
+
+/* Um só padrão de botão: o principal laranja e alto, os outros claros com contorno. */
+.botao-principal {
+  min-height: 52px;
+  padding: 12px 24px;
+}
+
+/* Revelação: a faixa com o placar de cada jogo, na cor de quem venceu. */
+.faixa-resultados {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 720px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faixa-resultados li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  background: var(--cor);
+  color: var(--sobre);
+  border: 2px solid var(--texto);
+  border-radius: var(--raio);
+}
+
+.faixa-resultados span {
+  font-size: max(var(--letra), 0.7rem);
+  opacity: 0.8;
+}
+
+.faixa-resultados b {
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .faixa-resultados {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

@@ -295,10 +295,6 @@
     color: var(--fundo);
   }
 
-  & .versus span {
-    color: var(--laranja);
-  }
-
   & .selos li {
     background: transparent;
     border: 1.5px solid var(--forte);
@@ -329,7 +325,7 @@
   }
 
   & .mini[aria-current="true"] {
-    outline: 3px solid var(--forte);
+    outline: 3px solid var(--laranja);
     outline-offset: 2px;
   }
 

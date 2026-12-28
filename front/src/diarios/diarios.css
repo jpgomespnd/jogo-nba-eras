@@ -969,7 +969,7 @@
   gap: 8px;
   padding: 14px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
   text-align: center;
   min-width: 0;
@@ -2448,7 +2448,7 @@
   min-height: 104px;
   padding: 8px 2px 6px;
   border: 2px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
   text-align: center;
 }
@@ -2484,7 +2484,7 @@
   position: absolute;
   inset: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: transparent;
   cursor: pointer;
 }
@@ -2512,7 +2512,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--raio);
   color: #14110d;
   text-align: center;
 }
@@ -2557,7 +2557,7 @@
   gap: 4px 12px;
   padding: 10px 14px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: var(--raio);
   background: var(--painel);
 }
 
@@ -3204,4 +3204,106 @@
 /* Nos temas da marca o LED é mono; nas eras ele usa a fonte de números da época. */
 :is([data-era="claro"], [data-era="escuro"]) .placar-led .linha-principais dd {
   font-family: "JetBrains Mono", monospace;
+}
+
+/* Central dos jogos: cada jogo é um ingresso com uma luz de status (verde acertou, vermelha errou, apagada se
+   ainda não terminou hoje) e a sequência de dias como uma pilha de cartões "×N". */
+.quadro {
+  position: relative;
+}
+
+.quadro-luz {
+  position: absolute;
+  top: 10px;
+  right: 54px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--texto) 18%, transparent);
+  pointer-events: none;
+}
+
+.luz-verde .quadro-luz {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.luz-vermelha .quadro-luz {
+  background: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
+}
+
+.quadro:not(:has(.quadro-ilimitado)) .quadro-luz {
+  right: 12px;
+}
+
+.luz-verde {
+  border-left: 6px solid #22c55e;
+}
+
+.luz-vermelha {
+  border-left: 6px solid #ff3b30;
+}
+
+.quadro-sequencia {
+  position: relative;
+  margin-left: 8px;
+  padding: 0 6px;
+  background: #0b0b0b;
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", monospace;
+  box-shadow: 2px -2px 0 -1px var(--painel), 3px -3px 0 0 #0b0b0b, 5px -5px 0 -1px var(--painel), 6px -6px 0 0 #0b0b0b;
+}
+
+.diario-contagem time {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #0b0b0b;
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", monospace;
+  border-radius: var(--raio);
+  text-shadow: 0 0 8px color-mix(in srgb, #ff5a1f 55%, transparent);
+}
+
+@media (min-width: 1000px) {
+  .conteudo.diario-inicio {
+    max-width: 1080px;
+  }
+
+  .quadros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(clamp(80px, calc((100svh / var(--zoom) - 240px) / 4.5), 150px), auto);
+  }
+
+  .quadro:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .quadro:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  .quadro-resumo {
+    display: block;
+  }
+}
+
+/* Chances de Conectar e Conexões: luzes de placar no lugar dos corações. */
+.luzes-erro {
+  display: inline-flex;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.luzes-erro span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--texto) 20%, transparent);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.luzes-erro span.acesa {
+  background: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
 }

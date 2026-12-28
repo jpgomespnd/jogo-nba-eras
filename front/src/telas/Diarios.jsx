@@ -20,8 +20,11 @@ function Quadro({ jogo, texto, fim, inicio, hoje }) {
   const hojeFoi = progresso[n];
   const resultado = hojeFoi ? fim(hojeFoi) : null;
   const { sequencia } = estatisticas(progresso, n);
+  // A luz do ingresso: verde se acertou hoje, vermelha se errou, apagada se ainda não terminou.
+  const luz = hojeFoi?.terminou ? (hojeFoi.acertou ? "verde" : "vermelha") : "apagada";
   return (
-    <li className="quadro">
+    <li className={`quadro luz-${luz}`}>
+      <span className="quadro-luz" aria-hidden="true" />
       <button className="quadro-jogar" onClick={() => irPara(jogo)}>
         <strong className="quadro-titulo">{t(`${texto}_titulo`)}</strong>
         <span className="quadro-resumo">{t(`${texto}_resumo`, { n: PALPITES })}</span>
@@ -35,7 +38,7 @@ function Quadro({ jogo, texto, fim, inicio, hoje }) {
           )}
           {sequencia > 0 && (
             <span className="quadro-sequencia" role="img" aria-label={t("diario_sequencia_curta", { n: sequencia })}>
-              {`🔥 ${sequencia}`}
+              ×{sequencia}
             </span>
           )}
         </span>
