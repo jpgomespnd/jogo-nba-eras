@@ -7,7 +7,7 @@
 
 **Jogue: [What If Hoops](https://what-if-hoops.jpgomespnd.workers.dev)**
 
-Simulador de séries melhor de 7 entre times de temporadas diferentes da NBA (1970-71 em diante), jogadas no ambiente de uma era escolhida: Lakers 2009-10 x Warriors 2016-17 nos anos 90, por exemplo. O site também tem [11 jogos diários de NBA](#jogos-diários), cada um com modo ilimitado.
+Simulador de séries melhor de 7 entre times de temporadas diferentes da NBA (1970-71 em diante), jogadas no ambiente de uma era escolhida: Lakers 2009-10 x Warriors 2016-17 nos anos 90, por exemplo. O site também tem [12 jogos diários de NBA](#jogos-diários), cada um com modo ilimitado.
 
 | Validação | Resultado |
 |---|---|
@@ -58,7 +58,7 @@ O código e os comentários estão em português; o site está em inglês e port
 
 ## Jogos diários
 
-Onze jogos de quebra-cabeça com um desafio novo todo dia à meia-noite. Todo mundo recebe o mesmo desafio, o resultado pode ser compartilhado em quadradinhos de emoji e todos os jogos, menos o Confronto do Dia, têm um modo ilimitado com desafios sorteados e recorde de sequência.
+Doze jogos de quebra-cabeça com um desafio novo todo dia à meia-noite. Todo mundo recebe o mesmo desafio, o resultado pode ser compartilhado em quadradinhos de emoji e todos os jogos, menos o Confronto do Dia, têm um modo ilimitado com desafios sorteados e recorde de sequência.
 
 | Todos os jogos diários | Where Does He Rank?, no fim |
 |---|---|
@@ -77,6 +77,7 @@ Onze jogos de quebra-cabeça com um desafio novo todo dia à meia-noite. Todo mu
 | Where Does He Rank? | 10 jogadores chegam um de cada vez; ponha cada um num top 10 sem saber quem vem depois. Só a posição exata pontua. |
 | What Connects Them? | 16 jogadores, 4 ligações secretas. Ache os grupos de 4. |
 | Can You Connect Them? | Vá de um jogador a outro passando por companheiros de time. |
+| Deep Cut | 5 perguntas (ex.: "fez 35 pontos pelo Nets"), 24 segundos cada. Diga um jogador que se encaixe: quanto menos conhecido, mais pontos, da Bandeja (+10) ao Deep Cut (+100) para o nome menos conhecido da lista. |
 
 **Como é feito.** Os desafios são gerados com antecedência por scripts Python (`diarios.py`, `diario_*.py`, `ilimitado.py`) e vão junto com o site em JSON, em `front/src/diarios/dados/`; assim os jogos diários nunca acordam a API. Rodar um script de novo só muda os dias que ainda não foram publicados. Progresso, sequências e recordes ficam no navegador (`localStorage`); nada vai para um servidor.
 

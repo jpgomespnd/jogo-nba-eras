@@ -7,7 +7,7 @@
 
 **Play it: [What If Hoops](https://what-if-hoops.jpgomespnd.workers.dev)**
 
-A best-of-7 series simulator between NBA teams from different seasons (1970-71 onward), played under the conditions of an era you pick: the 2009-10 Lakers vs the 2016-17 Warriors in the 1990s, for example. The site also has [11 daily NBA games](#daily-games), each with an unlimited mode.
+A best-of-7 series simulator between NBA teams from different seasons (1970-71 onward), played under the conditions of an era you pick: the 2009-10 Lakers vs the 2016-17 Warriors in the 1990s, for example. The site also has [12 daily NBA games](#daily-games), each with an unlimited mode.
 
 | Validation | Result |
 |---|---|
@@ -58,7 +58,7 @@ The code and comments are in Portuguese; the website is in English and Portugues
 
 ## Daily games
 
-Eleven puzzle games with a new challenge every day at midnight. Everybody gets the same challenge, results can be shared as emoji squares, and every game except the Matchup of the Day has an unlimited mode with random challenges and a best-run record.
+Twelve puzzle games with a new challenge every day at midnight. Everybody gets the same challenge, results can be shared as emoji squares, and every game except the Matchup of the Day has an unlimited mode with random challenges and a best-run record.
 
 | All the daily games | Where Does He Rank?, at the end |
 |---|---|
@@ -77,6 +77,7 @@ Eleven puzzle games with a new challenge every day at midnight. Everybody gets t
 | Where Does He Rank? | 10 players arrive one at a time; place each one in a top-10 without knowing who comes next. Only the exact spot scores. |
 | What Connects Them? | 16 players, 4 secret connections. Find the groups of 4. |
 | Can You Connect Them? | Get from one player to another through teammates. |
+| Deep Cut | 5 prompts (e.g. "scored 35 for the Nets"), 24 seconds each. Name a player who fits: the less known the player, the more you score, from Layup (+10) to Deep Cut (+100) for the least known name on the list. |
 
 **How it's built.** The challenges are generated ahead of time by Python scripts (`diarios.py`, `diario_*.py`, `ilimitado.py`) and shipped with the site as JSON in `front/src/diarios/dados/`, so the daily games never wake the API up. Re-running a script only changes days that haven't been published yet. Progress, streaks and records stay in the browser (`localStorage`); nothing is sent to a server.
 
