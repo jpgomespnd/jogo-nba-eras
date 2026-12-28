@@ -40,7 +40,34 @@ const CLASSICOS = [
   { a: ["2015-16", 1610612739], b: ["1990-91", 1610612741], era: "anos 2010" },
 ];
 
-// Jogo grande: dois campeões ou um dos clássicos. Aí o VS fica dourado.
+// Times que todo mundo queria ver, mesmo sem título: [temporada, id].
+const TIMES_ESPECIAIS = [
+  // Showtime Lakers nos anos sem título.
+  ["1983-84", 1610612747], ["1985-86", 1610612747], ["1988-89", 1610612747], ["1989-90", 1610612747], ["1990-91", 1610612747],
+  // Suns do "Seven Seconds or Less".
+  ["2004-05", 1610612756], ["2005-06", 1610612756], ["2006-07", 1610612756],
+  // Grizzlies do "Grit and Grind".
+  ["2010-11", 1610612763], ["2012-13", 1610612763],
+  // Thunder de Durant, Westbrook e Harden, e depois de Westbrook e Paul George.
+  ["2010-11", 1610612760], ["2011-12", 1610612760], ["2017-18", 1610612760], ["2018-19", 1610612760],
+  // Clippers da "Lob City".
+  ["2012-13", 1610612746], ["2013-14", 1610612746], ["2014-15", 1610612746],
+  // Rockets de Harden.
+  ["2014-15", 1610612745], ["2017-18", 1610612745], ["2018-19", 1610612745],
+  // Kings de Webber, Bibby e Peja.
+  ["2000-01", 1610612758], ["2002-03", 1610612758],
+  // Finalistas que ficaram sem o título: 76ers de Iverson, Knicks de Ewing, Magic de Shaq e Penny, Pacers de Reggie
+  // Miller, Blazers de Drexler, Celtics de Bird e o Heat de LeBron, Wade e Bosh.
+  ["2000-01", 1610612755], ["1993-94", 1610612752], ["1994-95", 1610612753], ["1999-00", 1610612754],
+  ["1991-92", 1610612757], ["1986-87", 1610612738], ["2010-11", 1610612748], ["2013-14", 1610612748],
+];
+
+// Time especial: campeão, ritmo de 60 vitórias em 82 jogos (vale para as temporadas mais curtas) ou da lista acima.
+const ehEspecial = (time, temporada) =>
+  time.campeao ||
+  time.vitorias / (time.vitorias + time.derrotas) >= 60 / 82 ||
+  TIMES_ESPECIAIS.some(([temp, id]) => temp === temporada && id === time.id);
+
 const ehClassico = (escolha) =>
   CLASSICOS.some((c) =>
     [[c.a, c.b], [c.b, c.a]].some(([x, y]) =>
@@ -164,7 +191,15 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     />
   ));
 
-  const jogoGrande = Boolean(timeA?.campeao && timeB?.campeao) || ehClassico(escolha);
+  // VS dourado: dois campeões. Prata: um dos clássicos, ou dois times especiais.
+  const brilhoDoVs =
+    timeA && timeB
+      ? timeA.campeao && timeB.campeao
+        ? "de-ouro"
+        : ehClassico(escolha) || (ehEspecial(timeA, escolha.a.temporada) && ehEspecial(timeB, escolha.b.temporada))
+          ? "de-prata"
+          : ""
+      : "";
 
   const indiceDaEra = eras.findIndex((e) => e.nome === escolha.era);
   const eraAtual = eras[indiceDaEra];
@@ -241,7 +276,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
 
         <div className="duelo">
           {cartas[0]}
-          <div className={`versus ${jogoGrande ? "de-ouro" : ""}`} aria-hidden="true">
+          <div className={`versus ${brilhoDoVs}`} aria-hidden="true">
             <span>vs</span>
             <small>{t("melhor_de_7")}</small>
           </div>

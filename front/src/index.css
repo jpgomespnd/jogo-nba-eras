@@ -2653,18 +2653,28 @@ button.mini:hover {
   transform: rotate(-6deg);
 }
 
-/* Jogo grande (dois campeões ou um clássico): o VS vira ouro, com um brilho que passa uma vez. */
-.duelo .versus.de-ouro > span {
+/* Dois campeões: o VS vira ouro. Clássico ou dois times especiais: prata. Um brilho passa uma vez. */
+.duelo .versus:is(.de-ouro, .de-prata) > span {
   position: relative;
   overflow: hidden;
+  animation: vs-ouro-acende 400ms ease-out;
+}
+
+.duelo .versus.de-ouro > span {
   background: linear-gradient(180deg, #fff1b8 0%, #ffd45c 35%, #f0a91c 70%, #c47f0c 100%);
   color: #3a2200;
   border-color: #3a2200;
   box-shadow: 0 0 18px rgba(242, 182, 50, 0.7);
-  animation: vs-ouro-acende 400ms ease-out;
 }
 
-.duelo .versus.de-ouro > span::after {
+.duelo .versus.de-prata > span {
+  background: linear-gradient(180deg, #ffffff 0%, #e3e6ea 35%, #b4bac2 70%, #7d848d 100%);
+  color: #1f2328;
+  border-color: #1f2328;
+  box-shadow: 0 0 16px rgba(205, 212, 222, 0.75);
+}
+
+.duelo .versus:is(.de-ouro, .de-prata) > span::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -2675,7 +2685,7 @@ button.mini:hover {
 
 @keyframes vs-ouro-acende {
   from {
-    box-shadow: 0 0 0 rgba(242, 182, 50, 0);
+    box-shadow: 0 0 0 transparent;
   }
 }
 
@@ -2686,8 +2696,8 @@ button.mini:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .duelo .versus.de-ouro > span,
-  .duelo .versus.de-ouro > span::after {
+  .duelo .versus:is(.de-ouro, .de-prata) > span,
+  .duelo .versus:is(.de-ouro, .de-prata) > span::after {
     animation: none;
   }
 }
