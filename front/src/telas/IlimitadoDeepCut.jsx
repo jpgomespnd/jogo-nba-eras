@@ -79,6 +79,7 @@ export default function IlimitadoDeepCut() {
           jogadores={jogadores}
           nomes={nomes}
           aoMudar={mudar}
+          indice={estado.certas % 5}
           depois={
             tijolo ? (
               <>

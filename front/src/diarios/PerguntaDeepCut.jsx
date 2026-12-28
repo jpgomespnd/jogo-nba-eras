@@ -3,26 +3,13 @@ import FotoDoJogador from "../componentes/FotoDoJogador.jsx";
 import { useIdioma, useTexto } from "../idioma.js";
 import BuscaJogador from "./BuscaJogador.jsx";
 import { CHUTES, chutar, faltam, NIVEIS, SEGUNDOS } from "./deepCut.js";
-
-// A distância de cada arremesso, da bandeja ao Deep Cut, com o nível desta resposta aceso.
-export function Quadra({ nivel }) {
-  const t = useTexto();
-  return (
-    <ol className="dc-quadra" aria-label={t("deepcut_distancias")}>
-      {NIVEIS.map((n, k) => (
-        <li key={n.chave} className={k === nivel ? "aceso" : ""} aria-current={k === nivel ? "true" : undefined}>
-          <span className="dc-nivel-nome">{t(`deepcut_nivel_${n.chave}`)}</span>
-          <span className="placar-numero">+{n.pontos}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+import QuadraDeepCut from "./QuadraDeepCut.jsx";
 
 // Uma pergunta: o texto, o relógio de 24 segundos e a busca; no fim, onde caiu o arremesso.
 // resposta: { inicio, chutes, acerto, nivel, fim } (deepCut.js). aoMudar recebe a resposta nova. depois: o botão
-// que aparece quando a pergunta acaba (próxima pergunta, ver resultado...).
-export default function PerguntaDeepCut({ pergunta, resposta, rotulo, jogadores, nomes, aoMudar, depois }) {
+// que aparece quando a pergunta acaba (próxima pergunta, ver resultado...). indice: a posição da pergunta no dia (muda o
+// ângulo do arremesso na quadra); anteriores: os arremessos das perguntas já fechadas, marcados no chão.
+export default function PerguntaDeepCut({ pergunta, resposta, rotulo, jogadores, nomes, aoMudar, depois, indice = 2, anteriores = [] }) {
   const t = useTexto();
   const idioma = useIdioma();
   const [agora, setAgora] = useState(Date.now);
@@ -52,7 +39,7 @@ export default function PerguntaDeepCut({ pergunta, resposta, rotulo, jogadores,
             role="timer"
             aria-label={t("deepcut_relogio", { n: Math.ceil(restante) })}
           >
-            <span className="placar-numero">{Math.ceil(restante)}</span>
+            <span className="dc-led placar-numero">{String(Math.ceil(restante)).padStart(2, "0")}</span>
             <span className="dc-barra" aria-hidden="true">
               <span style={{ width: `${(restante / SEGUNDOS) * 100}%` }} />
             </span>
@@ -70,9 +57,15 @@ export default function PerguntaDeepCut({ pergunta, resposta, rotulo, jogadores,
               </span>
             ))}
           </p>
+          <QuadraDeepCut arremessos={anteriores} erros={resposta.chutes.length} />
         </>
       ) : (
         <div className="dc-fim">
+          <QuadraDeepCut
+            arremessos={[...anteriores, { nivel: resposta.nivel, pergunta: indice }]}
+            voa={anteriores.length}
+            aceso={resposta.nivel}
+          />
           {resposta.acerto !== null ? (
             <p className="dc-acerto">
               <FotoDoJogador id={resposta.acerto} nome={nomes.get(resposta.acerto)} tamanho={44} />
@@ -86,7 +79,6 @@ export default function PerguntaDeepCut({ pergunta, resposta, rotulo, jogadores,
           ) : (
             <p className="dc-nivel-grande dc-tijolo">{t("deepcut_tijolo")}</p>
           )}
-          <Quadra nivel={resposta.nivel} />
           {depois}
         </div>
       )}

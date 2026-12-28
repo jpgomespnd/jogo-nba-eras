@@ -2303,38 +2303,147 @@
   color: var(--alerta);
 }
 
-/* As cinco distâncias, da bandeja ao Deep Cut; a do arremesso fica acesa. */
-.dc-quadra {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* A quadra vista de cima: anéis de distância em volta do aro, mais quentes quanto mais longe. */
+.dc-campo {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
 }
 
-.dc-quadra li {
+.dc-piso {
+  fill: var(--painel-2);
+}
+
+.dc-anel {
+  stroke: none;
+  fill: color-mix(in srgb, var(--destaque) var(--quente), var(--painel-2));
+  transition: fill 300ms ease;
+}
+
+.dc-anel-0 { --quente: 4%; }
+.dc-anel-1 { --quente: 10%; }
+.dc-anel-2 { --quente: 17%; }
+.dc-anel-3 { --quente: 25%; }
+.dc-anel-4 { --quente: 34%; }
+
+.dc-anel.aceso {
+  fill: var(--destaque);
+}
+
+.dc-linhas,
+.dc-aro {
+  fill: none;
+  stroke: var(--forte, var(--texto));
+  stroke-width: 2;
+}
+
+.dc-aro circle {
+  stroke: var(--destaque);
+  stroke-width: 4;
+}
+
+/* Chute errado: a bola bate no aro e o aro treme. */
+.dc-aro.treme {
+  animation: dc-treme 420ms ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes dc-treme {
+  20% { transform: translateX(-5px) rotate(-4deg); }
+  45% { transform: translateX(4px) rotate(3deg); }
+  70% { transform: translateX(-2px); }
+}
+
+.dc-rotulos text {
+  fill: var(--texto-suave);
+  font-family: var(--fonte-dado, var(--fonte-texto));
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--painel-2);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.dc-rotulos text.aceso {
+  fill: var(--sobre-destaque, #111);
+  stroke: var(--destaque);
+}
+
+.dc-bola circle {
+  fill: var(--destaque);
+  stroke: var(--forte, var(--texto));
+  stroke-width: 2;
+}
+
+.dc-bola path {
+  fill: none;
+  stroke: var(--forte, var(--texto));
+  stroke-width: 1.5;
+}
+
+.dc-marca-saida {
+  fill: none;
+  stroke: var(--forte, var(--texto));
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.dc-marca circle {
+  fill: var(--destaque);
+  stroke: var(--forte, var(--texto));
+  stroke-width: 2;
+}
+
+.dc-marca text {
+  fill: var(--sobre-destaque, #111);
+  font-family: var(--fonte-numero);
+  font-size: 18px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.dc-marca.tijolo path {
+  fill: none;
+  stroke: var(--alerta);
+  stroke-width: 4;
+}
+
+/* O relógio de posse em LED, como em cima da tabela. */
+.dc-led {
+  padding: 2px 10px;
+  background: #0b0b0b;
+  color: #ff5a1f;
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 8px rgb(255 90 31 / 0.6);
+}
+
+.dc-relogio.acabando .dc-led {
+  color: #ff3b30;
+  text-shadow: 0 0 10px rgb(255 59 48 / 0.8);
+}
+
+.dc-mapa {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 4px;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  color: var(--texto-suave);
-  font-size: 0.8rem;
-  text-align: center;
+  gap: 10px;
 }
 
-.dc-quadra li.aceso {
-  border: 2px solid var(--destaque);
-  background: var(--destaque);
-  color: var(--sobre-destaque, #111);
-  font-weight: 700;
-}
+@media (prefers-reduced-motion: reduce) {
+  .dc-aro.treme {
+    animation: none;
+  }
 
-.dc-nivel-nome {
-  line-height: 1.1;
+  .dc-anel {
+    transition: none;
+  }
 }
 
 /* No fim: cada pergunta e a lista de respostas certas. */
@@ -2395,9 +2504,4 @@
   text-decoration: underline;
 }
 
-@media (max-width: 520px) {
-  .dc-quadra li {
-    padding: 6px 2px;
-    font-size: 0.7rem;
-  }
-}
+

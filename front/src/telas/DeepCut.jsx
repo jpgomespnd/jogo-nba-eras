@@ -15,9 +15,13 @@ import {
 import MolduraDiario from "../diarios/MolduraDiario.jsx";
 import Numeros from "../diarios/Numeros.jsx";
 import PerguntaDeepCut from "../diarios/PerguntaDeepCut.jsx";
+import QuadraDeepCut from "../diarios/QuadraDeepCut.jsx";
 import RespostasDeepCut from "../diarios/RespostasDeepCut.jsx";
 import { useDia } from "../diarios/useDia.js";
 import { useTexto } from "../idioma.js";
+
+// Os arremessos do dia para a quadra: um por pergunta fechada, no nível em que caiu (null é tijolo).
+const arremessosDe = (respostas) => respostas.map((r, k) => ({ nivel: r.nivel, pergunta: k }));
 
 // "Deep Cut" do dia. O progresso de cada dia: { respostas: [uma por pergunta aberta], terminou, acertou, pontos }.
 // Uma pergunta só abre (e o relógio só começa) quando quem joga toca no botão.
@@ -88,6 +92,10 @@ export default function DeepCut() {
           <Numeros numeros={estatisticas(progresso, n)} acertos="deepcut_dias_vencidos" />
           <Contagem />
         </section>
+        <section className="painel dc-mapa" aria-label={t("deepcut_mapa")}>
+          <p className="diario-kicker">{t("deepcut_mapa")}</p>
+          <QuadraDeepCut arremessos={arremessosDe(respostas)} />
+        </section>
         <RespostasDeepCut perguntas={desafio.perguntas} respostas={respostas} nomes={nomes} />
       </>
     );
@@ -116,6 +124,8 @@ export default function DeepCut() {
           jogadores={jogadores}
           nomes={nomes}
           aoMudar={mudarAtual}
+          indice={atual}
+          anteriores={arremessosDe(respostas.slice(0, -1))}
           depois={
             <button
               className="botao botao-principal"
