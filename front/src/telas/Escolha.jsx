@@ -40,6 +40,14 @@ const CLASSICOS = [
   { a: ["2015-16", 1610612739], b: ["1990-91", 1610612741], era: "anos 2010" },
 ];
 
+// Jogo grande: dois campeões ou um dos clássicos. Aí o VS fica dourado.
+const ehClassico = (escolha) =>
+  CLASSICOS.some((c) =>
+    [[c.a, c.b], [c.b, c.a]].some(([x, y]) =>
+      x[0] === escolha.a.temporada && x[1] === escolha.a.id && y[0] === escolha.b.temporada && y[1] === escolha.b.id,
+    ),
+  );
+
 const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
 export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
@@ -156,6 +164,8 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     />
   ));
 
+  const jogoGrande = Boolean(timeA?.campeao && timeB?.campeao) || ehClassico(escolha);
+
   const indiceDaEra = eras.findIndex((e) => e.nome === escolha.era);
   const eraAtual = eras[indiceDaEra];
   const escolherEra = (nome) => setEscolha((e) => ({ ...e, era: nome }));
@@ -231,7 +241,7 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
 
         <div className="duelo">
           {cartas[0]}
-          <div className="versus" aria-hidden="true">
+          <div className={`versus ${jogoGrande ? "de-ouro" : ""}`} aria-hidden="true">
             <span>vs</span>
             <small>{t("melhor_de_7")}</small>
           </div>

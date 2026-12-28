@@ -580,6 +580,65 @@ select {
   text-transform: uppercase;
 }
 
+/* Estandarte de campeão: o banner de ouro pendurado no topo do cabeçalho da carta, como no teto do ginásio. */
+.carta-cabeca.com-estandarte {
+  position: relative;
+  padding-right: calc(var(--pad-d) + 86px);
+}
+
+.estandarte {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.35));
+}
+
+.estandarte-pano {
+  position: relative;
+  width: 74px;
+  padding: 8px 6px 20px;
+  background: linear-gradient(180deg, #fff1b8 0%, #ffd45c 35%, #f0a91c 70%, #c47f0c 100%);
+  color: #3a2200;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-style: normal;
+  line-height: 0.95;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.estandarte-pano::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto;
+  height: calc(100% - 14px);
+  border: 1px solid rgba(58, 34, 0, 0.3);
+  pointer-events: none;
+}
+
+.estandarte .trofeu {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 4px;
+}
+
+.estandarte b {
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.estandarte small {
+  display: block;
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1.5px solid rgba(58, 34, 0, 0.45);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 .selos .selo-vazio {
   border-color: var(--borda);
   color: var(--texto-suave);
@@ -2594,6 +2653,45 @@ button.mini:hover {
   transform: rotate(-6deg);
 }
 
+/* Jogo grande (dois campeões ou um clássico): o VS vira ouro, com um brilho que passa uma vez. */
+.duelo .versus.de-ouro > span {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fff1b8 0%, #ffd45c 35%, #f0a91c 70%, #c47f0c 100%);
+  color: #3a2200;
+  border-color: #3a2200;
+  box-shadow: 0 0 18px rgba(242, 182, 50, 0.7);
+  animation: vs-ouro-acende 400ms ease-out;
+}
+
+.duelo .versus.de-ouro > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: vs-ouro-brilho 900ms ease-out 200ms forwards;
+}
+
+@keyframes vs-ouro-acende {
+  from {
+    box-shadow: 0 0 0 rgba(242, 182, 50, 0);
+  }
+}
+
+@keyframes vs-ouro-brilho {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duelo .versus.de-ouro > span,
+  .duelo .versus.de-ouro > span::after {
+    animation: none;
+  }
+}
+
 /* No computador as cartas ficam separadas, cada uma inteira, e o VS no vão entre elas. */
 .duelo .versus small {
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -2617,6 +2715,44 @@ button.mini:hover {
 
 .cartao-jogo .placar-final {
   color: #aaa59a;
+}
+
+/* Campeão no placar de LED: troféu e "Campeão 09-10" acesos em ouro debaixo da sigla. */
+.cartao-jogo .placar.com-campeao {
+  padding-bottom: 34px;
+}
+
+/* No celular a sigla fica embaixo do número: o ouro precisa de mais espaço no fim do painel. */
+@media (max-width: 520px) {
+  .cartao-jogo .placar.com-campeao {
+    padding-bottom: 50px;
+  }
+}
+
+.campeao-no-placar {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #f2b632;
+  font-family: var(--fonte-titulo);
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(242, 182, 50, 0.55);
+}
+
+.campeao-no-placar .trofeu {
+  width: 16px;
+  height: 16px;
+  filter: drop-shadow(0 0 4px rgba(242, 182, 50, 0.6));
 }
 
 [data-era="90"] .cartao-jogo .placar-grande {

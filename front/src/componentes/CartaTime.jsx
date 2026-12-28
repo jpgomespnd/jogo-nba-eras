@@ -1,4 +1,5 @@
 import { campanha, comSinal, numero } from "../formato.js";
+import { Estandarte } from "./Campeao.jsx";
 import FotoDoJogador from "./FotoDoJogador.jsx";
 import { useTexto } from "../idioma.js";
 
@@ -29,7 +30,7 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
 
       {time ? (
         <>
-          <div className="carta-cabeca">
+          <div className={`carta-cabeca ${time.campeao ? "com-estandarte" : ""}`}>
             <div className="sigla" aria-hidden="true" translate="no">
               {time.sigla}
             </div>
@@ -40,8 +41,8 @@ export default function CartaTime({ lado, rotulo, temporadas, temporada, times, 
               <p className="carta-campanha">
                 {t("campanha", { campanha: <span className="placar-numero">{campanha(time)}</span>, temporada, saldo: comSinal(time.saldo) })}
               </p>
-              {time.campeao && <p className="selo-campeao">{t("campeao", { temporada })}</p>}
             </div>
+            {time.campeao && <Estandarte temporada={temporada} />}
           </div>
           <ul className="selos" aria-label={t("estilo_de_jogo")}>
             {time.selos.length ? (
