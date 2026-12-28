@@ -6,6 +6,7 @@ import { lerProgresso } from "./diarios/base.js";
 import { TELAS_ILIMITADAS } from "./diarios/ilimitado.js";
 import { JOGO_ALVO } from "./diarios/alvo.js";
 import { JOGO_CONECTAR } from "./diarios/conectar.js";
+import { JOGO_DEEP_CUT } from "./diarios/deepCut.js";
 import { JOGO_CONEXOES } from "./diarios/conexoes.js";
 import { JOGOS_DA_QUADRA } from "./diarios/quadra.js";
 import { JOGO_RANKING } from "./diarios/ranking.js";
@@ -15,6 +16,8 @@ import { ContextoIdioma, idiomaSalvo, salvarIdioma } from "./idioma.js";
 import Carreira from "./telas/Carreira.jsx";
 import IlimitadoAlvo from "./telas/IlimitadoAlvo.jsx";
 import IlimitadoConectar from "./telas/IlimitadoConectar.jsx";
+import IlimitadoDeepCut from "./telas/IlimitadoDeepCut.jsx";
+import DeepCut from "./telas/DeepCut.jsx";
 import IlimitadoConexoes from "./telas/IlimitadoConexoes.jsx";
 import IlimitadoMaiorMenor from "./telas/IlimitadoMaiorMenor.jsx";
 import { IlimitadoCarreira, IlimitadoQuemFez } from "./telas/IlimitadoPalpites.jsx";
@@ -60,6 +63,7 @@ const DIARIOS = [
   JOGO_RANKING,
   JOGO_CONEXOES,
   JOGO_CONECTAR,
+  JOGO_DEEP_CUT,
   ...TELAS_ILIMITADAS,
 ];
 const DIARIO = DIARIOS.includes(diarioDoLink()) ? diarioDoLink() : null;
@@ -209,6 +213,10 @@ export default function App() {
     pagina = <JogoDeConectar />;
   } else if (tela === `${JOGO_CONECTAR}-ilimitado`) {
     pagina = <IlimitadoConectar />;
+  } else if (tela === JOGO_DEEP_CUT) {
+    pagina = <DeepCut />;
+  } else if (tela === `${JOGO_DEEP_CUT}-ilimitado`) {
+    pagina = <IlimitadoDeepCut />;
   } else if (tela === JOGO_CONEXOES) {
     pagina = <JogoDasConexoes />;
   } else if (tela === `${JOGO_CONEXOES}-ilimitado`) {

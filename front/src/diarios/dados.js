@@ -143,9 +143,10 @@ export function carregarMaiorMenor(n) {
 }
 
 // Which Way?, Can You Nail It? (de scripts/diario_quadra.py), Where Does He Rank? (de scripts/diario_ranking.py) e
-// What Connects Them? (de scripts/diario_conexoes.py): um índice e um arquivo por dia em cada jogo.
-const DIAS = import.meta.glob("./dados/{caminho,cravar,ranking,conexoes}/*.json", { import: "default" });
-const INDICES = import.meta.glob("./dados/{caminho,cravar,ranking,conexoes}.json", { import: "default" });
+// What Connects Them? (de scripts/diario_conexoes.py) e Deep Cut (de scripts/diario_deep_cut.py): um índice e um
+// arquivo por dia em cada jogo.
+const DIAS = import.meta.glob("./dados/{caminho,cravar,ranking,conexoes,deepcut}/*.json", { import: "default" });
+const INDICES = import.meta.glob("./dados/{caminho,cravar,ranking,conexoes,deepcut}.json", { import: "default" });
 
 export const carregarIndice = (jogo) => INDICES[`./dados/${jogo}.json`]();
 

@@ -2,6 +2,7 @@ import { JOGO_ALVO } from "./alvo.js";
 import { JOGO_CONECTAR, iconeDe } from "./conectar.js";
 import { JOGO_CONEXOES } from "./conexoes.js";
 import { JOGO_CONFRONTO } from "./confronto.js";
+import { JOGO_DEEP_CUT } from "./deepCut.js";
 import {
   carregarAlvo,
   carregarConectar,
@@ -36,6 +37,7 @@ export const JOGOS = [
   { jogo: JOGO_RANKING, texto: "ranking", fim: quandoTermina((r) => `${r.pontos}/${TAMANHO}`) },
   { jogo: JOGO_CONEXOES, texto: "conexoes", fim: quandoTermina((r) => `${r.achados}/4`) },
   { jogo: JOGO_CONECTAR, texto: "conectar", fim: quandoTermina((r) => (r.acertou ? iconeDe(r.aMais) : "X")) },
+  { jogo: JOGO_DEEP_CUT, texto: JOGO_DEEP_CUT, fim: quandoTermina((r) => `${r.pontos} pts`) },
 ];
 
 // O dia #1 de cada jogo: { jogo: data }.
@@ -51,6 +53,7 @@ export async function carregarInicios() {
     carregarIndice(JOGO_RANKING),
     carregarIndice(JOGO_CONEXOES),
     carregarConectar(),
+    carregarIndice(JOGO_DEEP_CUT),
   ]);
   return Object.fromEntries(JOGOS.map(({ jogo }, k) => [jogo, inicios[k].inicio]));
 }
