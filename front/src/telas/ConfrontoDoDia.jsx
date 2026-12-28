@@ -53,15 +53,24 @@ function CartaDoTime({ time, lado }) {
   );
 }
 
-// O cartaz da luta: os dois times nas cores da camisa, com o selo "VS" carimbado no meio.
+// O cartaz da luta: os dois times nas cores da camisa, com o selo "VS" carimbado no meio, e embaixo a faixa com a era
+// em que a série é jogada, como o "onde e quando" de um pôster.
 function Cartaz({ dia }) {
+  const t = useTexto();
   return (
     <div className="confronto-times">
-      <CartaDoTime time={dia.a} lado="a" />
-      <span className="confronto-x" aria-hidden="true">
-        VS
-      </span>
-      <CartaDoTime time={dia.b} lado="b" />
+      <div className="confronto-duelo">
+        <CartaDoTime time={dia.a} lado="a" />
+        <span className="confronto-x" aria-hidden="true">
+          VS
+        </span>
+        <CartaDoTime time={dia.b} lado="b" />
+      </div>
+      <p className="confronto-era">
+        <span className="confronto-era-rotulo">{t("confronto_faixa_rotulo")}</span>{" "}
+        <strong className="confronto-era-nome">{rotuloDaEra(dia.era)}</strong>{" "}
+        <span className="confronto-era-detalhe">{t("confronto_faixa_detalhe")}</span>
+      </p>
     </div>
   );
 }
@@ -361,9 +370,10 @@ export default function ConfrontoDoDia({ aoAssistir, aoRessimular }) {
   } else {
     corpo = (
       <>
-        <p className="confronto-contexto">
-          {t("confronto_contexto", { era: rotuloDaEra(dia.era) })}
-        </p>
+        {/* Antes de começar, a era vai na faixa do cartaz; depois, nesta linha. */}
+        {(palpite.terminou || palpite.comecou) && (
+          <p className="confronto-contexto">{t("confronto_contexto", { era: rotuloDaEra(dia.era) })}</p>
+        )}
         {palpite.terminou ? (
           <>
             <SeusPalpites dia={dia} palpite={palpite} />

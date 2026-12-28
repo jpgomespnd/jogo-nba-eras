@@ -501,13 +501,52 @@
 
 /* O cartaz: dois blocos colados, cada um na cor da camisa do time, e o "VS" carimbado por cima. */
 .confronto-times {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   border: 2px solid var(--texto);
   border-radius: var(--raio);
   overflow: hidden;
   box-shadow: var(--relevo);
+}
+
+.confronto-duelo {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* A faixa da era, colada embaixo dos times: preta, com a era grande em amarelo. */
+.confronto-era {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 2px solid var(--texto);
+  background: #161616;
+  color: #fff;
+  text-align: center;
+}
+
+.confronto-era-rotulo {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.confronto-era-nome {
+  font-family: var(--fonte-titulo);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #ffc94d;
+}
+
+.confronto-era-detalhe {
+  font-size: 0.8rem;
+  color: #d6d6d6;
 }
 
 .confronto-x {
@@ -869,49 +908,111 @@
   text-transform: uppercase;
 }
 
-/* A pilha de acertos seguidos: cada acerto novo põe uma carta em cima, que cai girando. */
-.mm-pilha {
-  position: relative;
+/* A sequência de acertos em chamas: a chama nasce num pulo a cada acerto e as línguas de dentro tremem. */
+.mm-fogo {
+  display: block;
   width: 48px;
-  height: 58px;
-  margin-left: auto;
+  height: 60px;
+  margin: -8px 0 -8px auto;
   flex: none;
+  animation: mm-fogo-nasce 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: 50% 100%;
 }
 
-.mm-pilha > * {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  width: 38px;
-  height: 50px;
-  box-sizing: border-box;
-  border: 2px solid var(--texto);
-  background: var(--painel);
+.mm-fogo.quente {
+  width: 54px;
+  height: 68px;
 }
 
-.mm-pilha > :nth-child(1) {
-  transform: rotate(8deg);
+.mm-fogo.pegando-fogo {
+  width: 60px;
+  height: 76px;
 }
 
-.mm-pilha > :nth-child(2) {
-  transform: rotate(-5deg);
+.mm-fogo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.mm-pilha strong {
-  top: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--destaque);
-  color: var(--sobre-destaque);
+.mm-fogo-fora {
+  fill: #f03e3e;
+  stroke: var(--texto);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.mm-fogo-meio,
+.mm-fogo-miolo {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.mm-fogo-meio {
+  fill: #ff922b;
+  animation: mm-fogo-treme 0.9s ease-in-out infinite alternate;
+}
+
+.mm-fogo-miolo {
+  fill: #ffd43b;
+  animation: mm-fogo-treme 0.6s ease-in-out infinite alternate-reverse;
+}
+
+.mm-fogo text {
   font-family: var(--fonte-titulo);
-  font-size: 1.5rem;
-  animation: mm-carta 0.35s ease-out;
+  font-weight: 800;
+  font-size: 30px;
+  text-anchor: middle;
+  fill: var(--texto);
+  stroke: #ffd43b;
+  stroke-width: 4px;
+  paint-order: stroke;
 }
 
-@keyframes mm-carta {
+/* As faíscas só aparecem com a sequência quente, e sobem sem parar. */
+.mm-fogo-faiscas {
+  display: none;
+  fill: #ff922b;
+}
+
+.mm-fogo.quente .mm-fogo-faiscas,
+.mm-fogo.pegando-fogo .mm-fogo-faiscas {
+  display: inline;
+}
+
+.mm-fogo-faiscas circle {
+  animation: mm-fogo-faisca 1.4s ease-out infinite;
+}
+
+.mm-fogo-faiscas circle:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.mm-fogo-faiscas circle:nth-child(3) {
+  animation-delay: 0.9s;
+}
+
+@keyframes mm-fogo-nasce {
   from {
-    transform: translateY(-14px) rotate(-14deg);
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes mm-fogo-treme {
+  to {
+    transform: scale(0.92, 1.08) skewX(-3deg);
+  }
+}
+
+@keyframes mm-fogo-faisca {
+  from {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-10px);
     opacity: 0;
   }
 }
@@ -1098,7 +1199,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mm-pilha strong {
+  .mm-fogo,
+  .mm-fogo-meio,
+  .mm-fogo-miolo,
+  .mm-fogo-faiscas circle {
     animation: none;
   }
 }
@@ -1329,6 +1433,14 @@
   .confronto-x {
     font-size: 1.3rem;
     padding: 3px 8px;
+  }
+
+  .confronto-era-nome {
+    font-size: 1.8rem;
+  }
+
+  .confronto-era-detalhe {
+    flex-basis: 100%;
   }
 }
 

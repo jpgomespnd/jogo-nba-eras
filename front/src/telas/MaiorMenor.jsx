@@ -123,14 +123,32 @@ export function BotoesMaisMenos({ nome, valor, aoResponder }) {
   );
 }
 
-// A sequência de acertos vira uma pilha de cartas: duas tortas atrás e a da frente com o número.
-function PilhaDeAcertos({ n }) {
+// A sequência de acertos pega fogo: o número dentro de uma chama, que cresce e solta faíscas quanto mais longa a
+// sequência (2 a 3: acesa; 4 a 6: quente; 7 ou mais: pegando fogo).
+function FogoDosAcertos({ n }) {
   const t = useTexto();
+  const calor = n >= 7 ? "pegando-fogo" : n >= 4 ? "quente" : "acesa";
   return (
-    <span className="mm-pilha" role="img" aria-label={t("mm_seguidas", { n })}>
-      <span aria-hidden="true" />
-      <span aria-hidden="true" />
-      <strong aria-hidden="true">×{n}</strong>
+    <span className={`mm-fogo ${calor}`} role="img" aria-label={t("mm_seguidas", { n })}>
+      <svg viewBox="0 0 64 80" aria-hidden="true">
+        <g className="mm-fogo-faiscas">
+          <circle cx="12" cy="22" r="2.2" />
+          <circle cx="53" cy="16" r="1.8" />
+          <circle cx="47" cy="6" r="1.4" />
+        </g>
+        <path
+          className="mm-fogo-fora"
+          d="M32 3c4 11 20 19 20 41a20 20 0 0 1-40 0c0-11 6-17 9-25 3 6 5 9 8 10 1-9-1-17 3-26z"
+        />
+        <path
+          className="mm-fogo-meio"
+          d="M32 22c3 8 14 13 14 27a14 14 0 0 1-28 0c0-7 4-11 6-16 2 4 3 6 6 7 0-6 0-11 2-18z"
+        />
+        <path className="mm-fogo-miolo" d="M32 40c2 5 8 8 8 15a8 8 0 0 1-16 0c0-4 2-6 4-9 1 2 2 3 3 3 0-3 0-6 1-9z" />
+        <text x="32" y="64">
+          {n}
+        </text>
+      </svg>
     </span>
   );
 }
@@ -237,7 +255,7 @@ export default function MaiorMenor() {
         <div className="mm-topo">
           <p className="mm-rodada">{t("mm_rodada", { n: k + 1 })}</p>
           <p className="mm-placar">{t("mm_acertos", { n: acertos })}</p>
-          {emSequencia >= 2 && !mostrarFim && <PilhaDeAcertos key={emSequencia} n={emSequencia} />}
+          {emSequencia >= 2 && !mostrarFim && <FogoDosAcertos key={emSequencia} n={emSequencia} />}
         </div>
         <Progresso respostas={estado.respostas} atual={mostrarFim ? null : k} />
         {mostrarFim ? (
