@@ -3419,3 +3419,21 @@
   background: #ff3b30;
   box-shadow: 0 0 8px #ff3b30;
 }
+
+/* Placar do dia na central: quantos jogos de hoje já terminaram e o botão de compartilhar o dia inteiro. */
+.placar-do-dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: -8px;
+}
+
+.placar-do-dia p {
+  font-weight: 600;
+}
+
+.placar-do-dia .botao {
+  padding-block: 6px;
+}

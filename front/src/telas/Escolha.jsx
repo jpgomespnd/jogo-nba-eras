@@ -19,6 +19,27 @@ function buscarTimes(temporada, idioma) {
   return timesPorTemporada.get(chave);
 }
 
+// Chance de o jogo aleatório ser um clássico.
+const CHANCE_DE_CLASSICO = 0.25;
+const caiuClassico = () => Math.random() < CHANCE_DE_CLASSICO;
+
+// Séries famosas que nunca aconteceram: de vez em quando o jogo aleatório cai numa delas. [temporada, id] de cada
+// time e a era.
+const CLASSICOS = [
+  { a: ["1995-96", 1610612741], b: ["2016-17", 1610612744], era: "anos 2010" },
+  { a: ["1985-86", 1610612738], b: ["1986-87", 1610612747], era: "anos 80" },
+  { a: ["2000-01", 1610612747], b: ["1996-97", 1610612741], era: "anos 90" },
+  { a: ["1988-89", 1610612765], b: ["2016-17", 1610612744], era: "anos 80" },
+  { a: ["2012-13", 1610612748], b: ["1995-96", 1610612741], era: "anos 90" },
+  { a: ["1970-71", 1610612749], b: ["2022-23", 1610612743], era: "anos 2020" },
+  { a: ["1971-72", 1610612747], b: ["2023-24", 1610612738], era: "anos 70" },
+  { a: ["1993-94", 1610612745], b: ["2003-04", 1610612765], era: "anos 2000" },
+  { a: ["2013-14", 1610612759], b: ["1996-97", 1610612762], era: "anos 90" },
+  { a: ["2005-06", 1610612756], b: ["2014-15", 1610612744], era: "anos 2020" },
+  { a: ["1982-83", 1610612755], b: ["2008-09", 1610612747], era: "anos 2000" },
+  { a: ["2015-16", 1610612739], b: ["1990-91", 1610612741], era: "anos 2010" },
+];
+
 const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
 export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
@@ -71,8 +92,13 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     });
   }
 
-  // Jogo aleatório: sorteia os dois times (temporada e franquia) e a era em que a série é jogada.
+  // Jogo aleatório: sorteia os dois times (temporada e franquia) e a era em que a série é jogada. Uma vez em quatro,
+  // é um clássico que nunca aconteceu.
   async function sortearJogo() {
+    if (caiuClassico()) {
+      sortearClassico();
+      return;
+    }
     setSorteando(true);
     try {
       const sorteio = { era: sortear(eras).nome };
@@ -87,6 +113,13 @@ export default function Escolha({ escolha, setEscolha, aoComecar, focarEra }) {
     } finally {
       setSorteando(false);
     }
+  }
+
+  // Um clássico, sem repetir o que está na tela.
+  function sortearClassico() {
+    const mesmo = (c) => c.a[0] === escolha.a.temporada && c.a[1] === escolha.a.id && c.b[0] === escolha.b.temporada;
+    const c = sortear(CLASSICOS.filter((c) => !mesmo(c)));
+    setEscolha((e) => ({ ...e, a: { temporada: c.a[0], id: c.a[1] }, b: { temporada: c.b[0], id: c.b[1] }, era: c.era }));
   }
 
   if (erro || !temporadas.length) {

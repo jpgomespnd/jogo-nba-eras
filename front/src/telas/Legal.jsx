@@ -3,7 +3,7 @@ import { useIdioma } from "../idioma.js";
 
 // Termos de uso e privacidade, em inglês e português. O texto fica aqui (e não em idioma.js) porque é longo e
 // só aparece nestas duas páginas. Atualize ATUALIZADO_EM quando mudar o conteúdo.
-const ATUALIZADO_EM = { en: "December 14, 2026", pt: "14 de dezembro de 2026" };
+const ATUALIZADO_EM = { en: "December 28, 2026", pt: "28 de dezembro de 2026" };
 const ISSUES = "https://github.com/jpgomespnd/jogo-nba-eras/issues";
 
 const Link = ({ href, children }) => (
@@ -47,9 +47,10 @@ const TEXTOS = {
     en: {
       titulo: "Privacy",
       secoes: [
-        ["In short", <>No sign-up, no cookies, no ads and no tracking. We do not collect your name, email or any personal data.</>],
+        ["In short", <>No sign-up, no cookies, no ads and no tracking across sites. We do not collect your name, email or any personal data.</>],
         ["What stays on your device", <>Your daily game results, streaks and preferences (like language) are saved only in your browser (local storage). They are never sent to us. To erase them, clear this site's data in your browser.</>],
         ["Technical logs", <>The site runs on Cloudflare and the simulator on Render. Like any server, they may record technical data such as IP address, browser and time of access, for security and to keep the service running. We do not use this data to identify anyone.</>],
+        ["Visit counts", <>We count visits with <Link href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</Link>, which uses no cookies and does not identify or follow you: we only see totals, like how many people opened each page.</>],
         ["Photos", <>Player photos load from NBA servers (cdn.nba.com) and, when there is no NBA photo, from Wikimedia servers. Both receive the normal request data any website receives. See the <Link href="https://www.nba.com/privacy-policy">NBA privacy policy</Link> and the <Link href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia privacy policy</Link>.</>],
         ["Sharing", <>When you share a result, the text and link go only where you choose to send them. The link carries the game or series, never your data.</>],
         ["Your rights", <>Since we hold no personal data, there is nothing for us to delete. If you have a question about privacy, including your rights under the LGPD or GDPR, open an issue on <Link href={ISSUES}>GitHub</Link>.</>],
@@ -59,9 +60,10 @@ const TEXTOS = {
     pt: {
       titulo: "Privacidade",
       secoes: [
-        ["Em resumo", <>Sem cadastro, sem cookies, sem anúncios e sem rastreamento. Não coletamos seu nome, e-mail nem nenhum dado pessoal.</>],
+        ["Em resumo", <>Sem cadastro, sem cookies, sem anúncios e sem rastreamento entre sites. Não coletamos seu nome, e-mail nem nenhum dado pessoal.</>],
         ["O que fica no seu aparelho", <>Os resultados dos jogos diários, as sequências e as preferências (como o idioma) ficam salvos só no seu navegador (armazenamento local). Nada disso é enviado para nós. Para apagar, limpe os dados deste site no navegador.</>],
         ["Registros técnicos", <>O site roda na Cloudflare e o simulador na Render. Como qualquer servidor, eles podem registrar dados técnicos, como endereço IP, navegador e horário de acesso, por segurança e para manter o serviço no ar. Não usamos esses dados para identificar ninguém.</>],
+        ["Contagem de visitas", <>Contamos as visitas com o <Link href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</Link>, que não usa cookies e não identifica nem segue você: só vemos totais, como quantas pessoas abriram cada página.</>],
         ["Fotos", <>As fotos dos jogadores carregam dos servidores da NBA (cdn.nba.com) e, quando não há foto da NBA, dos servidores da Wikimedia. Os dois recebem os dados normais de qualquer acesso a um site. Veja a <Link href="https://www.nba.com/privacy-policy">política de privacidade da NBA</Link> e a <Link href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">da Wikimedia</Link>.</>],
         ["Compartilhar", <>Quando você compartilha um resultado, o texto e o link vão só para onde você escolher. O link leva o jogo ou a série, nunca dados seus.</>],
         ["Seus direitos", <>Como não guardamos dados pessoais, não há nada nosso para apagar. Se tiver alguma dúvida sobre privacidade, inclusive sobre seus direitos pela LGPD ou GDPR, abra uma issue no <Link href={ISSUES}>GitHub</Link>.</>],

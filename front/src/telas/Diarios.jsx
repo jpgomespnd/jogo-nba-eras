@@ -3,6 +3,7 @@ import { Aviso, Rodape, Topo } from "../componentes/Moldura.jsx";
 import { useTexto } from "../idioma.js";
 import { estatisticas, lerProgresso, numeroDoDia, useHoje } from "../diarios/base.js";
 import { JOGO_CONFRONTO } from "../diarios/confronto.js";
+import BotaoCompartilharDiario from "../diarios/BotaoCompartilharDiario.jsx";
 import Contagem from "../diarios/Contagem.jsx";
 import { iniciosDosJogos, JOGOS } from "../diarios/lista.js";
 import { ContextoNavegar } from "../navegacao.js";
@@ -57,6 +58,37 @@ function Quadro({ jogo, texto, fim, inicio, hoje }) {
   );
 }
 
+// O resultado de hoje de cada jogo já terminado: [{ texto, resultado }].
+function feitosHoje(inicios, hoje) {
+  return JOGOS.flatMap(({ jogo, texto, fim }) => {
+    const r = lerProgresso(jogo)[numeroDoDia(inicios[jogo], hoje)];
+    const resultado = r ? fim(r) : null;
+    return resultado ? [{ texto, resultado }] : [];
+  });
+}
+
+// O placar do dia: quantos jogos de hoje já terminaram e, com pelo menos um, o dia inteiro para compartilhar.
+function PlacarDoDia({ inicios, hoje }) {
+  const t = useTexto();
+  const feitos = feitosHoje(inicios, hoje);
+  const [, mes, dia] = hoje.split("-");
+  const texto = [
+    t("diarios_dia_compartilhar", { data: `${dia}/${mes}`, n: feitos.length, total: JOGOS.length }),
+    ...feitos.map((f) => `✓ ${t(`${f.texto}_titulo`)}: ${f.resultado}`),
+  ].join("\n");
+  return (
+    <div className="placar-do-dia">
+      <p>
+        {t("diarios_dia", {
+          n: <b className="placar-numero">{feitos.length}</b>,
+          total: <b className="placar-numero">{JOGOS.length}</b>,
+        })}
+      </p>
+      {feitos.length > 0 && <BotaoCompartilharDiario jogo="diarios" texto={texto} rotulo={t("diarios_compartilhar_dia")} />}
+    </div>
+  );
+}
+
 // Os jogos diários em duas colunas: todos cabem na primeira tela, sem rolar.
 export default function Diarios() {
   const t = useTexto();
@@ -79,6 +111,7 @@ export default function Diarios() {
           <h1 className="chamada-titulo">{t("diarios_titulo")}</h1>
           <Contagem />
         </header>
+        {inicios && <PlacarDoDia inicios={inicios} hoje={hoje} />}
         {inicios ? (
           <ul className="quadros">
             {JOGOS.map((j) => (
